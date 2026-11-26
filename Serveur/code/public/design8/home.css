@@ -1,0 +1,144 @@
+/* JMH 8 · Accueil */
+
+.home-page { display: flex; flex-direction: column; gap: 36px; }
+.home-page > * { min-width: 0; }
+
+/* Ordre de lecture : affiche, chiffres, reprendre, nouveautés, musique, souvenirs, collections */
+.d8-hero { order: 0; }
+#refonteGreeting { order: 1; }
+.home-stats { order: 2; }
+.home-columns { order: 3; }
+.home-latest-section { order: 4; }
+.home-page > .home-section:not(.home-latest-section) { order: 5; }
+.home-memory-section { order: 6; }
+.home-suggestion-section { order: 7; }
+#homeLoadStatus { order: 8; }
+.home-hero { display: none; } /* ancienne illustration décorative, remplacée par l'affiche */
+
+/* ---------- Grande affiche ---------- */
+.d8-hero {
+  position: relative; overflow: hidden; isolation: isolate;
+  min-height: clamp(360px, 46vw, 560px);
+  margin: -20px calc(var(--page-pad) * -1) 0;
+  display: flex; align-items: flex-end; gap: 40px;
+  padding: 48px var(--page-pad) 44px;
+}
+.d8-hero-backdrop { position: absolute; inset: -40px; z-index: -2; background: var(--surface) center 30% / cover no-repeat; filter: blur(42px) saturate(130%); transform: scale(1.1); opacity: .9; }
+.d8-hero::after { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(90deg, var(--bg) 0%, color-mix(in srgb, var(--bg) 78%, transparent) 42%, color-mix(in srgb, var(--bg) 20%, transparent) 100%), linear-gradient(0deg, var(--bg) 0%, transparent 55%); }
+.d8-hero-copy { flex: 1; max-width: 640px; display: flex; flex-direction: column; gap: 14px; }
+.d8-hero-eyebrow { color: var(--accent); font-size: var(--text-xs); font-weight: 700; letter-spacing: .16em; text-transform: uppercase; }
+.d8-hero-title { font-size: var(--text-3xl); text-wrap: balance; }
+.d8-hero-meta { color: var(--text-muted); font-size: var(--text-l); }
+.d8-hero-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 8px; }
+.d8-hero-actions button { min-height: 48px; padding: 0 26px; font-size: var(--text-l); }
+.d8-hero-actions svg { width: 18px; height: 18px; }
+.d8-hero-poster { margin-left: auto; width: clamp(150px, 16vw, 230px); aspect-ratio: 2 / 3; flex: none; border-radius: var(--radius-l); background: var(--surface-2) center / cover no-repeat; box-shadow: var(--shadow-l); }
+
+/* ---------- Bonjour + horloge ---------- */
+#refonteGreeting { display: flex; justify-content: space-between; align-items: flex-end; gap: 24px; }
+.r-hello { font-family: var(--font-display); font-size: var(--text-xl); font-weight: 700; letter-spacing: -.02em; }
+.r-sub { color: var(--text-muted); margin-top: 2px; }
+.r-clock { display: flex; flex-direction: column; align-items: flex-end; }
+.r-clock strong { font-size: var(--text-xl); font-variant-numeric: tabular-nums; }
+.r-clock span { color: var(--text-muted); font-size: var(--text-s); }
+
+/* ---------- Chiffres ---------- */
+.home-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+.home-stat { position: relative; display: flex; flex-direction: column; gap: 2px; padding: 18px 20px; border-radius: var(--radius-l); background: var(--surface); border: 1px solid var(--line); cursor: pointer; transition: border-color var(--speed) var(--ease), background var(--speed) var(--ease); }
+.home-stat:hover { border-color: var(--line-strong); background: var(--surface-2); }
+.home-stat strong { font-family: var(--font-display); font-size: var(--text-2xl); line-height: 1.1; font-variant-numeric: tabular-nums; }
+.home-stat span { color: var(--text-muted); font-size: var(--text-s); }
+.home-stat svg { position: absolute; top: 18px; right: 18px; width: 20px; height: 20px; color: var(--accent); fill: none; stroke: currentColor; stroke-width: 1.8; }
+
+/* ---------- Titres de section ---------- */
+.home-section { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.home-section-title, .enhanced-section-heading { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; }
+.home-section-title span, .home-eyebrow { display: block; color: var(--accent); font-size: var(--text-xs); font-weight: 700; letter-spacing: .14em; text-transform: uppercase; margin-bottom: 4px; }
+.home-section-title h2, .enhanced-section-heading h2, .home-music-panel h2 { font-size: var(--text-xl); }
+.home-link { flex: none; border: 0; background: none; color: var(--text-muted); font-weight: 600; padding: 6px 0; }
+.home-link:hover { color: var(--accent); }
+.home-empty { color: var(--text-muted); padding: 20px; border: 1px dashed var(--line); border-radius: var(--radius-l); grid-column: 1 / -1; }
+
+/* ---------- Affiches ---------- */
+.home-film-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 20px 16px; }
+.home-film-card { display: flex; flex-direction: column; gap: 8px; padding: 0; border: 0; background: none; text-align: left; color: var(--text); min-width: 0; }
+.home-film-art { position: relative; aspect-ratio: 2 / 3; border-radius: var(--radius); overflow: hidden; background: linear-gradient(160deg, var(--surface-3), var(--surface)); box-shadow: var(--shadow); transition: transform var(--speed) var(--ease), box-shadow var(--speed) var(--ease); }
+.home-film-art img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.home-film-initial { position: absolute; inset: 0; display: grid; place-items: center; font-family: var(--font-display); font-size: 54px; font-weight: 800; color: var(--text-faint); }
+.home-card-play { position: absolute; left: 10px; right: 10px; bottom: 10px; padding: 8px 10px; border-radius: var(--radius-s); background: var(--accent); color: var(--accent-ink); font-size: var(--text-s); font-weight: 700; text-align: center; opacity: 0; transform: translateY(6px); transition: opacity var(--speed) var(--ease), transform var(--speed) var(--ease); }
+.home-film-card:hover .home-film-art, .home-film-card:focus-visible .home-film-art { transform: translateY(-4px); box-shadow: var(--shadow-l); }
+.home-film-card:hover .home-card-play, .home-film-card:focus-visible .home-card-play { opacity: 1; transform: none; }
+.home-film-card strong { font-size: var(--text-m); font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.home-film-card small { color: var(--text-muted); margin-top: -6px; }
+.home-film-card:focus-visible { box-shadow: none; }
+.home-film-card:focus-visible .home-film-art { box-shadow: var(--focus); }
+
+/* ---------- Reprendre + ambiance musicale ---------- */
+.home-columns { display: grid; grid-template-columns: minmax(0, 2fr) minmax(280px, 1fr); gap: 20px; align-items: start; }
+.home-music-panel { padding: 24px; border-radius: var(--radius-l); background: radial-gradient(400px 260px at 100% 0%, var(--accent-soft), transparent 70%), var(--surface); border: 1px solid var(--line); gap: 12px; }
+.home-music-panel p { color: var(--text-muted); }
+.home-music-panel > button { width: 100%; }
+#homeMusicMix { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.home-shortcuts { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; padding-top: 12px; border-top: 1px solid var(--line); color: var(--text-muted); font-size: var(--text-s); }
+.home-shortcuts button { border: 0; background: none; padding: 4px 0; min-height: 0; color: var(--text); font-weight: 600; }
+.home-shortcuts button:hover { color: var(--accent); background: none; }
+
+/* ---------- Titres musicaux ---------- */
+.home-track-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 10px; }
+.home-track-card { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); text-align: left; color: var(--text); min-width: 0; }
+.home-track-card:hover { background: var(--surface-2); border-color: var(--line-strong); }
+.home-track-art { display: grid; place-items: center; width: 44px; height: 44px; flex: none; border-radius: var(--radius-s); background: var(--surface-3) center / cover; color: var(--accent); overflow: hidden; }
+.home-track-art img { width: 100%; height: 100%; object-fit: cover; }
+.home-track-copy { display: flex; flex-direction: column; min-width: 0; flex: 1; }
+.home-track-copy strong { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.home-track-copy small { color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.home-track-play { display: grid; place-items: center; width: 34px; height: 34px; flex: none; border-radius: 50%; background: var(--surface-3); color: var(--text); font-size: 12px; transition: background var(--speed) var(--ease); }
+.home-track-card:hover .home-track-play { background: var(--accent); color: var(--accent-ink); }
+
+/* ---------- Souvenirs ---------- */
+.home-memory-section, .home-suggestion-section { display: flex; flex-direction: column; gap: 16px; }
+.home-memory-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 14px; }
+.home-memory-card { position: relative; aspect-ratio: 4 / 3; padding: 0; border: 0; border-radius: var(--radius-l); overflow: hidden; background: var(--surface-2); text-align: left; color: #fff; }
+.home-memory-card img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform 400ms var(--ease); }
+.home-memory-card:hover img { transform: scale(1.04); }
+.home-memory-card > span { position: absolute; left: 0; right: 0; bottom: 0; display: flex; flex-direction: column; padding: 32px 14px 12px; background: linear-gradient(transparent, rgba(0, 0, 0, .8)); }
+.home-memory-card strong { font-size: var(--text-s); }
+.home-memory-card small { color: rgba(255, 255, 255, .75); }
+
+/* ---------- Collections ---------- */
+.home-collection-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 14px; }
+.home-collection-card { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; padding: 20px; border: 1px solid var(--line); border-radius: var(--radius-l); background: var(--surface); text-align: left; color: var(--text); }
+.home-collection-card:hover { border-color: var(--accent); }
+.home-collection-card svg { width: 26px; height: 26px; color: var(--accent); fill: none; stroke: currentColor; stroke-width: 1.8; margin-bottom: 6px; }
+.home-collection-card strong { font-size: var(--text-l); }
+.home-collection-card span { color: var(--text-muted); font-size: var(--text-s); }
+.home-collection-card small { color: var(--accent); font-weight: 600; margin-top: 4px; }
+
+/* Rangées pleine largeur : les listes de l'accueil ont un nombre fixe d'éléments */
+.home-latest-section .home-film-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+.home-memory-grid, .home-collection-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.home-track-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+@media (max-width: 1100px) {
+  .home-latest-section .home-film-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .home-memory-grid, .home-collection-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .home-track-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+/* ---------- Salon TV ---------- */
+html[data-design="salon"] .d8-hero { margin-top: 0; border-radius: var(--radius-l); margin-left: 0; margin-right: 0; }
+html[data-design="salon"] .home-film-grid { grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); }
+html[data-design="salon"] .home-film-card:focus-visible .home-film-art,
+html[data-design="salon"] .home-film-card:hover .home-film-art { transform: scale(1.06); box-shadow: 0 0 0 4px var(--accent), 0 0 40px color-mix(in srgb, var(--accent) 40%, transparent); }
+
+/* ---------- Téléphone ---------- */
+@media (max-width: 760px) {
+  .home-page { gap: 28px; }
+  .d8-hero { min-height: 420px; flex-direction: column; align-items: stretch; justify-content: flex-end; padding-top: 24px; gap: 0; }
+  .d8-hero-poster { display: none; }
+  .d8-hero-actions button { flex: 1; }
+  .home-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .home-columns { grid-template-columns: 1fr; }
+  .home-film-grid, .home-latest-section .home-film-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px 10px; }
+  .home-track-grid { grid-template-columns: 1fr; }
+  #refonteGreeting .r-clock { display: none; }
+}
