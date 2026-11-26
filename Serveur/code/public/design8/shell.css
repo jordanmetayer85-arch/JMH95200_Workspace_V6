@@ -1,0 +1,138 @@
+/* JMH 8 · Coquille de l'application : écran de connexion, menu principal, barre d'outils, pages.
+   Nuit Cinéma : barre de menu horizontale en haut (« Plus » regroupe les rubriques secondaires).
+   Salon TV    : rail d'icônes à gauche, gros focus.
+   Téléphone   : barre d'onglets en bas dans les deux designs. */
+
+/* ---------- Écran de connexion ---------- */
+#loginView { min-height: 100vh; display: grid; place-items: center; padding: 24px; background: radial-gradient(1200px 700px at 70% 0%, color-mix(in srgb, var(--accent) 16%, transparent), transparent 60%), var(--bg); }
+
+/* ---------- Structure ---------- */
+.app { min-height: 100vh; }
+.app > main { min-width: 0; padding-top: var(--nav-height); padding-left: var(--rail-width); }
+
+/* ---------- Menu principal : Nuit Cinéma (barre du haut) ---------- */
+.sidebar {
+  position: fixed; z-index: 50; inset: 0 0 auto 0; height: var(--nav-height);
+  display: flex; align-items: center; gap: 28px; padding: 0 var(--page-pad);
+  background: linear-gradient(var(--bg) 0%, color-mix(in srgb, var(--bg) 82%, transparent) 100%);
+  backdrop-filter: blur(18px) saturate(140%);
+  border-bottom: 1px solid color-mix(in srgb, var(--line) 60%, transparent);
+}
+.brand-block { display: flex; align-items: center; gap: 10px; flex: none; }
+.brand-mark { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 10px; background: var(--accent); color: var(--accent-ink); }
+.brand-mark svg { width: 18px; height: 18px; }
+.brand-copy strong { font-family: var(--font-display); font-size: 19px; font-weight: 800; letter-spacing: -.02em; white-space: nowrap; }
+.brand-copy span { display: none; }
+.main-nav { display: flex; align-items: center; gap: 4px; min-width: 0; flex: 1; }
+.nav-divider { display: none; }
+.main-nav .nav {
+  display: inline-flex; align-items: center; gap: 8px; height: 38px; padding: 0 12px;
+  border: 0; border-radius: var(--radius-pill); background: transparent;
+  color: var(--text-muted); font-size: var(--text-m); font-weight: 500; white-space: nowrap;
+  transition: color var(--speed) var(--ease), background var(--speed) var(--ease);
+}
+.main-nav .nav svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; display: none; }
+.main-nav .nav:hover { color: var(--text); background: var(--surface); }
+.main-nav .nav.active { color: var(--text); font-weight: 700; }
+html[data-design="nuit"] .main-nav .nav.active { box-shadow: inset 0 -2px 0 var(--accent); border-radius: 0; }
+
+/* Menu « Plus » (créé par design8.js) */
+.d8-more-toggle { display: inline-flex; align-items: center; gap: 6px; height: 38px; padding: 0 12px; border: 0; border-radius: var(--radius-pill); background: transparent; color: var(--text-muted); font-weight: 500; }
+.d8-more-toggle:hover, .d8-more-toggle[aria-expanded="true"] { color: var(--text); background: var(--surface); }
+.d8-more-toggle::after { content: ""; width: 7px; height: 7px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: translateY(-2px) rotate(45deg); }
+.d8-more-panel { position: absolute; top: calc(var(--nav-height) - 6px); min-width: 240px; padding: 8px; display: none; flex-direction: column; gap: 2px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-l); box-shadow: var(--shadow-l); }
+.d8-more-panel.open { display: flex; }
+.d8-more-panel .nav { width: 100%; justify-content: flex-start; border-radius: var(--radius) !important; box-shadow: none !important; }
+.d8-more-panel .nav svg { display: block !important; }
+
+/* Profil */
+.profile-card { display: flex; align-items: center; gap: 10px; flex: none; }
+.profile-copy { display: none; }
+.profile-card .avatar { width: 36px; height: 36px; }
+.profile-card #logoutBtn { width: 36px; height: 36px; }
+
+/* ---------- Barre d'outils de page ---------- */
+.topbar { position: fixed; z-index: 51; top: 0; right: calc(var(--page-pad) + 96px); height: var(--nav-height); display: flex; align-items: center; pointer-events: none; }
+.topbar > * { pointer-events: auto; }
+.page-heading { display: none; }
+.topbar-actions { display: flex; align-items: center; gap: 8px; }
+.workspace-clock { color: var(--text-muted); font-size: var(--text-s); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.global-search { position: relative; display: flex; align-items: center; gap: 8px; height: 38px; width: min(280px, 26vw); padding: 0 14px; border: 1px solid var(--line); border-radius: var(--radius-pill); background: var(--surface); color: var(--text-muted); }
+.global-search input { border: 0 !important; background: transparent !important; box-shadow: none !important; min-height: 0 !important; padding: 0 !important; height: 100%; }
+.global-search-submit { flex: none; width: 22px; height: 22px; padding: 0; border: 0; background: transparent; color: var(--text-muted); }
+.global-search-results { position: absolute; top: calc(100% + 8px); right: 0; width: 380px; max-height: 60vh; overflow: auto; padding: 8px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-l); box-shadow: var(--shadow-l); }
+.global-search-result { display: flex; align-items: center; gap: 12px; width: 100%; padding: 8px 10px; border: 0; border-radius: var(--radius); background: transparent; text-align: left; }
+.global-search-result:hover, .global-search-result:focus-visible { background: var(--surface-2); }
+.global-search-result-icon { display: grid; place-items: center; width: 34px; height: 34px; border-radius: var(--radius-s); background: var(--surface-2); color: var(--accent); flex: none; }
+.global-search-result strong { display: block; font-size: var(--text-m); }
+.global-search-result small { color: var(--text-muted); }
+.global-search-results p { padding: 10px; color: var(--text-muted); font-size: var(--text-s); }
+#themeToggle { display: none; }
+.role-pill { display: none; }
+.profile-menu { position: absolute; top: calc(100% + 8px); right: 0; min-width: 220px; padding: 8px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-l); box-shadow: var(--shadow-l); }
+
+/* Navigation précédent/suivant */
+.jmh-navigation { display: flex; align-items: center; gap: 10px; padding: 10px var(--page-pad) 0; color: var(--text-muted); font-size: var(--text-s); }
+.jmh-nav-group { display: flex; align-items: center; gap: 2px; }
+.jmh-navigation-button { width: 32px; height: 32px; display: grid; place-items: center; padding: 0; border: 0; border-radius: var(--radius-pill); background: transparent; color: var(--text-muted); }
+.jmh-navigation-button:hover:not(:disabled) { background: var(--surface); color: var(--text); }
+.jmh-navigation-button svg { width: 18px; height: 18px; }
+.jmh-nav-sep { width: 1px; height: 16px; background: var(--line); margin: 0 4px; }
+.jmh-navigation-trail { display: flex; align-items: center; gap: 6px; min-width: 0; overflow: hidden; }
+.jmh-navigation-crumb { border: 0; background: none; padding: 4px 6px; border-radius: var(--radius-s); color: var(--text-muted); white-space: nowrap; }
+.jmh-navigation-crumb:hover { color: var(--text); background: var(--surface); }
+.jmh-navigation-state { margin-left: auto; }
+
+/* Bandeau des transferts */
+.media-transfer-banner { margin: 12px var(--page-pad) 0; padding: 12px 16px; border-radius: var(--radius); background: var(--surface); border: 1px solid var(--line); }
+
+/* ---------- Pages ---------- */
+.page { padding: 20px var(--page-pad) 64px; animation: jmh-page-in 260ms var(--ease); }
+@keyframes jmh-page-in { from { opacity: 0; transform: translateY(6px); } }
+
+/* ---------- Salon TV : rail d'icônes ---------- */
+html[data-design="salon"] .sidebar {
+  inset: 0 auto 0 0; width: var(--rail-width); height: auto; flex-direction: column; justify-content: flex-start;
+  gap: 18px; padding: 22px 0; background: var(--bg-raised); border-bottom: 0; border-right: 1px solid var(--line);
+}
+html[data-design="salon"] .brand-copy { display: none; }
+html[data-design="salon"] .brand-mark { width: 52px; height: 52px; border-radius: 16px; }
+html[data-design="salon"] .main-nav { flex-direction: column; gap: 8px; overflow-y: auto; overflow-x: hidden; padding: 4px 0; }
+html[data-design="salon"] .main-nav .nav { width: 64px; height: 64px; padding: 0; justify-content: center; border-radius: var(--radius); }
+html[data-design="salon"] .main-nav .nav span:not(.notification-badge) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+html[data-design="salon"] .main-nav .nav svg { display: block; width: 26px; height: 26px; }
+html[data-design="salon"] .main-nav .nav.active { background: var(--accent); color: var(--accent-ink); }
+html[data-design="salon"] .main-nav .nav:focus-visible { box-shadow: var(--focus); transform: scale(1.06); }
+html[data-design="salon"] .d8-more-toggle, html[data-design="salon"] .d8-more-panel { display: none !important; }
+html[data-design="salon"] .main-nav .nav.d8-more-item { display: inline-flex; }
+html[data-design="salon"] .profile-card { flex-direction: column; }
+html[data-design="salon"] .topbar { position: static; height: auto; padding: 18px var(--page-pad) 0; justify-content: flex-end; }
+html[data-design="salon"] .global-search { height: 48px; width: min(420px, 40vw); font-size: var(--text-m); }
+
+/* ---------- Téléphone ---------- */
+@media (max-width: 760px) {
+  :root, html[data-design] { --nav-height: 56px; --rail-width: 0px; --page-pad: 16px; }
+  .sidebar, html[data-design="salon"] .sidebar {
+    inset: auto 0 0 0; width: auto; height: 68px; flex-direction: row; gap: 0; padding: 0 6px env(safe-area-inset-bottom);
+    background: color-mix(in srgb, var(--bg-raised) 92%, transparent); border-top: 1px solid var(--line); border-right: 0;
+  }
+  .brand-block, .profile-card { display: none; }
+  .main-nav, html[data-design="salon"] .main-nav { flex-direction: row; justify-content: space-around; gap: 0; overflow: visible; }
+  .main-nav .nav, html[data-design="salon"] .main-nav .nav { flex-direction: column; gap: 3px; width: auto; height: 58px; padding: 0 6px; font-size: 11px; border-radius: var(--radius) !important; box-shadow: none !important; background: transparent !important; color: var(--text-muted) !important; }
+  .main-nav .nav svg, html[data-design="salon"] .main-nav .nav svg { display: block; width: 22px; height: 22px; }
+  .main-nav .nav span:not(.notification-badge), html[data-design="salon"] .main-nav .nav span:not(.notification-badge) { position: static; width: auto; height: auto; clip: auto; overflow: visible; }
+  .main-nav .nav.active { color: var(--accent) !important; }
+  .main-nav .nav { min-width: 0; max-width: 72px; }
+  .main-nav .nav span:not(.notification-badge) { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 66px; }
+  .d8-more-toggle, html[data-design="salon"] .d8-more-toggle { display: inline-flex !important; flex-direction: column; gap: 3px; height: 58px; font-size: 11px; }
+  .d8-more-toggle::after { display: none; }
+  .d8-more-toggle::before { content: "⋯"; font-size: 22px; line-height: 22px; }
+  .d8-more-panel, html[data-design="salon"] .d8-more-panel { position: fixed; top: auto !important; bottom: 76px; right: 10px !important; left: 10px !important; display: none; }
+  .d8-more-panel.open { display: flex !important; }
+  .app > main { padding-top: var(--nav-height); padding-bottom: 84px; }
+  .topbar, html[data-design="salon"] .topbar { position: fixed; inset: 0 0 auto 0; right: 0; height: var(--nav-height); padding: 0 12px; justify-content: stretch; background: var(--bg); border-bottom: 1px solid var(--line); }
+  .topbar-actions { width: 100%; }
+  .global-search, html[data-design="salon"] .global-search { flex: 1; width: auto; }
+  .workspace-clock { display: none; }
+  .jmh-navigation { display: none; }
+}

@@ -1,0 +1,92 @@
+/* JMH 8 · Jetons de design.
+   Deux designs partagent les mêmes composants :
+   - « nuit »  : Nuit Cinéma (défaut) — noir profond, ambre chaud, menu en haut, médias en grand.
+   - « salon » : Salon TV — bleu nuit, turquoise, rail d'icônes, focus très visible pour la télécommande.
+   Le design actif est porté par l'attribut data-design sur <html> (voir design8.js). */
+
+:root,
+html[data-design="nuit"] {
+  color-scheme: dark;
+  --font: "Outfit", "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+  --font-display: "Outfit", "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif;
+
+  --bg: #07070a;
+  --bg-raised: #0d0d12;
+  --surface: #121218;
+  --surface-2: #1b1b24;
+  --surface-3: #252532;
+  --line: #262633;
+  --line-strong: #383848;
+  --text: #f5f3ef;
+  --text-muted: #9a97a6;
+  --text-faint: #6f6c7c;
+  --accent: #ffb547;
+  --accent-ink: #1a1206;
+  --accent-soft: rgba(255, 181, 71, .14);
+  --accent-2: #ff5f6d;
+  --ok: #4fd18b;
+  --warn: #ffb547;
+  --danger: #ff5f6d;
+  --scrim: rgba(4, 4, 8, .72);
+
+  --radius-s: 8px;
+  --radius: 10px;
+  --radius-l: 16px;
+  --radius-pill: 999px;
+  --shadow: 0 18px 40px -18px rgba(0, 0, 0, .75);
+  --shadow-l: 0 40px 90px -30px rgba(0, 0, 0, .9);
+  --focus: 0 0 0 3px var(--bg), 0 0 0 5px var(--accent);
+
+  --nav-height: 64px;
+  --rail-width: 0px;
+  --page-pad: clamp(16px, 3vw, 40px);
+  --text-xs: 12px;
+  --text-s: 13px;
+  --text-m: 15px;
+  --text-l: 18px;
+  --text-xl: 24px;
+  --text-2xl: 34px;
+  --text-3xl: clamp(34px, 4.4vw, 60px);
+  --ease: cubic-bezier(.2, .8, .2, 1);
+  --speed: 180ms;
+}
+
+html[data-design="salon"] {
+  --font: "Sora", "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+  --font-display: "Sora", "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif;
+
+  --bg: #05060a;
+  --bg-raised: #0a0e18;
+  --surface: #10131c;
+  --surface-2: #1a1f2e;
+  --surface-3: #242b3e;
+  --line: #2a3146;
+  --line-strong: #3a4360;
+  --text: #ffffff;
+  --text-muted: #97a0b8;
+  --text-faint: #6c7590;
+  --accent: #2ee6c5;
+  --accent-ink: #032019;
+  --accent-soft: rgba(46, 230, 197, .14);
+  --accent-2: #ffd23f;
+  --ok: #2ee6c5;
+  --warn: #ffd23f;
+  --danger: #ff6b7d;
+
+  --radius-s: 10px;
+  --radius: 14px;
+  --radius-l: 20px;
+  --focus: 0 0 0 4px var(--bg), 0 0 0 7px var(--accent);
+
+  --nav-height: 0px;
+  --rail-width: 96px;
+  --text-m: 16px;
+  --text-l: 20px;
+  --text-xl: 26px;
+  --text-2xl: 38px;
+  --text-3xl: clamp(38px, 4.8vw, 68px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root { --speed: 0ms; }
+}
