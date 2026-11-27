@@ -1,17 +1,17 @@
 # Graph Report - JMH95200_Workspace_V6  (2026-11-27)
 
 ## Corpus Check
-- 171 files · ~116,621 words
+- 172 files · ~117,138 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 57 file(s) not represented in the graph (top: .css 23, (none) 14, .woff2 4)
 
 ## Summary
-- 1912 nodes · 3360 edges · 150 communities (108 shown, 42 thin omitted)
+- 1923 nodes · 3373 edges · 152 communities (109 shown, 43 thin omitted)
 - Extraction: 88% EXTRACTED · 12% INFERRED · 0% AMBIGUOUS · INFERRED: 417 edges (avg confidence: 0.85)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `8ad7a903`
+- Built from commit: `ffad8cb7`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -34,7 +34,7 @@
 - createDesktopUpdater
 - code/public/refonte.js
 - app/public/owner-qr.js
-- createMusicRouter
+- createCinemaRouter
 - createAtelierRouter
 - code/package.json
 - code/electron-main.js
@@ -73,12 +73,14 @@
 - design74.js
 - code/public/workspace-core.js
 - authority-bootstrap.js
-- secure-transport.js
+- music-server.js
 - secure-server.js
+- readJson
 - api
+- preparer-cle.js
 - code/public/navigation.js
+- createCredentialVault
 - ref_node_fs
-- music-covers.js
 - finitions.js
 - app/remote-access-server.js
 - code/music-library-storage.js
@@ -173,7 +175,7 @@
 ## Import Cycles
 - None detected.
 
-## Communities (150 total, 42 thin omitted)
+## Communities (152 total, 43 thin omitted)
 
 ### Community 0 - "index.js"
 Cohesion: 0.06
@@ -216,8 +218,8 @@ Cohesion: 0.10
 Nodes (55): addedTime(), addToPlaylist(), albumButton(), albumSection(), announce(), applyEqualizer(), art(), captureView() (+47 more)
 
 ### Community 12 - "serveur-installation.js"
-Cohesion: 0.24
-Nodes (8): createClientVpn(), handle(), status(), directPublicIp(), http, https, probeProxy(), tls
+Cohesion: 0.22
+Nodes (9): createClientVpn(), handle(), status(), normalizeVpn(), directPublicIp(), http, https, probeProxy() (+1 more)
 
 ### Community 13 - "createAuthority"
 Cohesion: 0.12
@@ -239,9 +241,9 @@ Nodes (29): buildMenu(), fitMenu(), placePanel(), refit(), set(), setOpen(), acc
 Cohesion: 0.09
 Nodes (3): QRCode(), render(), require()
 
-### Community 18 - "createMusicRouter"
-Cohesion: 0.10
-Nodes (35): AUDIO_TYPES, createMusicRouter(), absoluteExisting(), availableFile(), catalog(), concurrentMap(), deriveMetadata(), findTrack() (+27 more)
+### Community 18 - "createCinemaRouter"
+Cohesion: 0.07
+Nodes (48): createCinemaRouter(), absoluteExisting(), availableFile(), catalog(), findMovie(), importReferences(), preferenceKey(), preferences() (+40 more)
 
 ### Community 19 - "createAtelierRouter"
 Cohesion: 0.42
@@ -253,7 +255,7 @@ Nodes (35): express-session, multer, socket.io, ws, buildMemoryGroups(), crypto,
 
 ### Community 21 - "code/electron-main.js"
 Cohesion: 0.09
-Nodes (35): probeNasServer(), { app, BrowserWindow, shell, dialog, ipcMain, globalShortcut, safeStorage, session, net, Menu, clipboard }, atelierClient, checkNetworkFile, clientVpn, configureCertificateTrust(), configuredOrigin(), configuring (+27 more)
+Nodes (36): probeNasServer(), { app, BrowserWindow, shell, dialog, ipcMain, globalShortcut, safeStorage, session, net, Menu, clipboard }, atelierClient, checkNetworkFile, clientVpn, configureCertificateTrust(), configuredOrigin(), configuring (+28 more)
 
 ### Community 22 - "request-security.js"
 Cohesion: 0.22
@@ -272,8 +274,8 @@ Cohesion: 0.57
 Nodes (6): build(), cover(), draw(), drawLibrary(), drawNow(), tint()
 
 ### Community 26 - "ref_path"
-Cohesion: 0.29
-Nodes (7): createStorageSearch(), build(), search(), warm(), fs, normalize(), path
+Cohesion: 0.53
+Nodes (5): createStorageSearch(), build(), search(), warm(), normalize()
 
 ### Community 27 - "ref_node_crypto"
 Cohesion: 0.18
@@ -284,8 +286,8 @@ Cohesion: 0.17
 Nodes (29): closeDialog(), configurePlayback(), destroy(), detectNative(), editMovie(), favoriteMovie(), importMovies(), init() (+21 more)
 
 ### Community 32 - "nas-server.cjs"
-Cohesion: 0.24
-Nodes (9): configureNas(), crypto, existingDirectory(), fs, path, startNas(), closeServer(), getLocalIps() (+1 more)
+Cohesion: 0.40
+Nodes (5): configureNas(), crypto, existingDirectory(), fs, path
 
 ### Community 33 - "atelier-client.js"
 Cohesion: 0.23
@@ -316,12 +318,12 @@ Cohesion: 0.15
 Nodes (10): fs, path, {spawn}, childProcess, createBrowserTranscoder(), describe(), stream(), fs (+2 more)
 
 ### Community 40 - "JMH OS Salon"
-Cohesion: 0.33
-Nodes (5): Ce que fait le système, Installer (test dans VMware ou sur un PC), JMH OS Salon, Limites de la version 0.1, Organisation des fichiers
+Cohesion: 0.29
+Nodes (6): Ce que fait le système, Installer avec une clé USB Ventoy (sans le PC), Installer (test dans VMware ou sur un PC), JMH OS Salon, Limites de la version 0.1, Organisation des fichiers
 
 ### Community 41 - "code/atelier-service.js"
-Cohesion: 0.33
-Nodes (10): createAtelierService(), englishPrompt(), image(), imageSize(), management(), pollinations(), request(), secrets() (+2 more)
+Cohesion: 0.29
+Nodes (11): createAtelierService(), englishPrompt(), image(), imageSize(), management(), pollinations(), request(), secrets() (+3 more)
 
 ### Community 42 - "bureau.js"
 Cohesion: 0.20
@@ -336,8 +338,8 @@ Cohesion: 0.15
 Nodes (8): fs, path, fs, createStorageUsage(), get(), scan(), fs, path
 
 ### Community 47 - "readJson"
-Cohesion: 0.13
-Nodes (23): atelier, authority, backfillUserPermissions(), canAccessStorage(), createNotification(), effectivePermissions(), hasPermission(), normalizePermissions() (+15 more)
+Cohesion: 0.21
+Nodes (12): canAccessStorage(), effectivePermissions(), hasPermission(), normalizeStoragePath(), publicUser(), refreshSession(), requireAdmin(), requireAuth() (+4 more)
 
 ### Community 48 - "gallery-server.js"
 Cohesion: 0.14
@@ -356,16 +358,16 @@ Cohesion: 0.19
 Nodes (19): categoryFolder(), createFilmUploadRouter(), space(), writable(), createFilmWatcher(), file(), run(), scan() (+11 more)
 
 ### Community 54 - "createPosterService"
-Cohesion: 0.05
-Nodes (64): cleanTitle(), createPosterService(), download(), fetchOne(), file(), findFilmPage(), fromTmdb(), fromWikipedia() (+56 more)
+Cohesion: 0.06
+Nodes (62): cleanTitle(), createPosterService(), download(), fetchOne(), file(), findFilmPage(), fromTmdb(), fromWikipedia() (+54 more)
 
 ### Community 57 - "createMusicDurationIndex"
-Cohesion: 0.70
-Nodes (4): createMusicDurationIndex(), duration(), record(), schedule()
+Cohesion: 0.36
+Nodes (6): createMusicDurationIndex(), duration(), record(), schedule(), crypto, fs
 
 ### Community 58 - "ref_fs"
-Cohesion: 0.17
-Nodes (8): crypto, fs, path, crypto, fs, fs, path, targets
+Cohesion: 0.14
+Nodes (11): crypto, fs, path, crypto, fs, path, fs, path (+3 more)
 
 ### Community 59 - "code/moderation-appeals.js"
 Cohesion: 0.23
@@ -383,29 +385,33 @@ Nodes (19): applyAppSettings(), appSettings, bindWorkspaceControls(), checkUpdat
 Cohesion: 0.22
 Nodes (7): bcrypt, bootstrap(), crypto, fs, path, atomic(), ensureAuthorityKeys()
 
-### Community 63 - "secure-transport.js"
-Cohesion: 0.39
-Nodes (7): crypto, https, normalizePin(), pinnedAgent(), publicKeyPin(), tls, verifyPinnedCertificate()
+### Community 63 - "music-server.js"
+Cohesion: 0.18
+Nodes (15): AUDIO_TYPES, crypto, DEFAULT_LIMITS, fs, INLINE_TYPES, path, clean(), fs (+7 more)
 
 ### Community 64 - "secure-server.js"
 Cohesion: 0.29
 Nodes (4): crypto, fs, https, path
 
+### Community 65 - "readJson"
+Cohesion: 0.24
+Nodes (11): atelier, authority, backfillUserPermissions(), createNotification(), normalizePermissions(), notifyUsers(), passwordFlow, readJson() (+3 more)
+
 ### Community 66 - "api"
 Cohesion: 0.22
 Nodes (19): api(), escapeHtml(), eventAudience(), formatDate(), loadAnnouncements(), loadAudit(), loadDashboard(), loadEventAttendees() (+11 more)
+
+### Community 67 - "preparer-cle.js"
+Cohesion: 0.20
+Nodes (8): conf, DIST, { execFileSync }, fs, [lecteur, image], nomIso, path, travail
 
 ### Community 68 - "code/public/navigation.js"
 Cohesion: 0.25
 Nodes (14): anchorOf(), apply(), beforeSubview(), capture(), checkSubview(), commitSubview(), ensure(), go() (+6 more)
 
 ### Community 70 - "ref_node_fs"
-Cohesion: 0.15
-Nodes (9): crypto, fs, path, fs, http, os, path, {spawn} (+1 more)
-
-### Community 73 - "music-covers.js"
-Cohesion: 0.15
-Nodes (26): artistsOf(), cleanTrackTitle(), createMusicCoverService(), fetchOne(), file(), grouping(), needs(), remember() (+18 more)
+Cohesion: 0.17
+Nodes (8): crypto, fs, path, fs, http, os, path, {spawn}
 
 ### Community 74 - "finitions.js"
 Cohesion: 0.24
@@ -444,8 +450,8 @@ Cohesion: 0.24
 Nodes (11): createAtelierClient(), command(), identity(), installed(), launch(), local(), crypto, {execFile} (+3 more)
 
 ### Community 104 - "getStorageRoot"
-Cohesion: 0.29
-Nodes (8): ensureAllUserFolders(), ensureTrashDir(), ensureUserFolder(), fileInfo(), getStorageRoot(), loadConfig(), resolveStoragePath(), storageRelative()
+Cohesion: 0.18
+Nodes (12): startNas(), closeServer(), ensureAllUserFolders(), ensureTrashDir(), ensureUserFolder(), fileInfo(), getLocalIps(), getStorageRoot() (+4 more)
 
 ### Community 105 - "loadStorage"
 Cohesion: 0.23
@@ -464,8 +470,8 @@ Cohesion: 0.29
 Nodes (7): create(), passwordKey(), recoveryRaw(), recoveryText(), resetPassword(), supervise(), unlock()
 
 ### Community 112 - "code/password-onboarding.js"
-Cohesion: 0.18
-Nodes (14): createCredentialVault(), crypto, fs, path, createPasswordFlow(), begin(), challengeUser(), complete() (+6 more)
+Cohesion: 0.25
+Nodes (13): crypto, fs, path, createPasswordFlow(), begin(), challengeUser(), complete(), status() (+5 more)
 
 ### Community 113 - "code/public/atelier/app.js"
 Cohesion: 0.25
@@ -480,8 +486,8 @@ Cohesion: 0.38
 Nodes (8): act(), downloads(), health(), message(), onNavigate(), proxyStatus(), showProxyStatus(), vpn()
 
 ### Community 116 - "vpn-server.js"
-Cohesion: 0.25
-Nodes (9): createVpnRouter(), nasCall(), redeploy(), update(), crypto, fs, path, validateProfile() (+1 more)
+Cohesion: 0.17
+Nodes (14): crypto, https, publicKeyPin(), tls, verifyPinnedCertificate(), createVpnRouter(), nasCall(), redeploy() (+6 more)
 
 ### Community 123 - "nas-bridge.cjs"
 Cohesion: 0.20
@@ -516,8 +522,8 @@ Cohesion: 0.33
 Nodes (7): createPrivateVault(), config(), envelope(), locate(), manifest(), reserve(), safeDir()
 
 ### Community 138 - "ref_crypto"
-Cohesion: 0.13
-Nodes (9): crypto, express, fs, path, crypto, fs, path, createVpnMaps() (+1 more)
+Cohesion: 0.18
+Nodes (6): crypto, express, fs, path, createVpnMaps(), crypto
 
 ### Community 146 - "atelier-update/public/dictation.js"
 Cohesion: 0.36
@@ -608,22 +614,22 @@ Cohesion: 0.50
 Nodes (4): cleanupUpdateTemporary(), openRegularUpdate(), receiveUpdateInstaller(), updatePathEqual()
 
 ## Knowledge Gaps
-- **42 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **43 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `startNas()` connect `nas-server.cjs` to `code/server.js`?**
-  _High betweenness centrality (0.013) - this node is a cross-community bridge._
+- **Why does `createWindowsTools()` connect `evolution.js` to `code/public/refonte.js`, `ref_fs`?**
+  _High betweenness centrality (0.034) - this node is a cross-community bridge._
 - **Are the 13 inferred relationships involving `createAuthority()` (e.g. with `authority-server.js` and `begin()`) actually correct?**
   _`createAuthority()` has 13 INFERRED edges - model-reasoned connections that need verification._
 - **Should `index.js` be split into smaller, more focused modules?**
   _Cohesion score 0.06155632984901278 - nodes in this community are weakly interconnected._
-- **Why does `createWindowsTools()` connect `evolution.js` to `code/public/refonte.js`, `ref_fs`?**
-  _High betweenness centrality (0.013) - this node is a cross-community bridge._
+- **Why does `startNas()` connect `getStorageRoot` to `nas-server.cjs`, `code/server.js`?**
+  _High betweenness centrality (0.023) - this node is a cross-community bridge._
 - **Are the 6 inferred relationships involving `wire()` (e.g. with `addToPlaylist()` and `createPlaylist()`) actually correct?**
   _`wire()` has 6 INFERRED edges - model-reasoned connections that need verification._
 - **Should `docker-publish.yml` be split into smaller, more focused modules?**
   _Cohesion score 0.09090909090909091 - nodes in this community are weakly interconnected._
-- **Should `evolution.js` be split into smaller, more focused modules?**
-  _Cohesion score 0.14736842105263157 - nodes in this community are weakly interconnected._
+- **Why does `settings()` connect `code/public/refonte.js` to `evolution.js`?**
+  _High betweenness centrality (0.019) - this node is a cross-community bridge._

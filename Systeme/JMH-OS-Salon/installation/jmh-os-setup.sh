@@ -45,11 +45,15 @@ systemctl enable jmh-salon.service
 systemctl set-default graphical.target
 # Installations de test : rapport de démarrage et mise à jour depuis le serveur d'installation du PC.
 # « rm /etc/jmh-os-diagnostic » coupe les deux.
-echo "$SOURCE" > /etc/jmh-os-diagnostic
-for s in jmh-diagnostic jmh-maj-test; do
-  install -m 0644 "$DEST/systeme/$s.service" "/etc/systemd/system/$s.service"
-  systemctl enable "$s.service"
-done
+# Installation depuis la clé USB (source file://) : aucun PC à prévenir, ces deux services restent coupés.
+case "$SOURCE" in
+  file://*) rm -f /etc/jmh-os-diagnostic ;;
+  *) echo "$SOURCE" > /etc/jmh-os-diagnostic
+     for s in jmh-diagnostic jmh-maj-test; do
+       install -m 0644 "$DEST/systeme/$s.service" "/etc/systemd/system/$s.service"
+       systemctl enable "$s.service"
+     done ;;
+esac
 systemctl daemon-reload 2>/dev/null || true
 
 log "Bureau : trousseau de clés, Wi-Fi, son et extinction"

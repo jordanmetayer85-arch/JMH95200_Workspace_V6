@@ -1602,9 +1602,9 @@
     "semantic_hash": ""
   },
   "Systeme/JMH-OS-Salon/installation/jmh-os-setup.sh": {
-    "mtime": 1795797907.9037275,
-    "seen": 1795799122.2606666,
-    "ast_hash": "0a105624f68a2d4ddba51dc8390d783f",
+    "mtime": 1795800024.046551,
+    "seen": 1795800098.1586752,
+    "ast_hash": "3d0df8644bee5b213e827e4140e9ec33",
     "semantic_hash": ""
   },
   "Systeme/JMH-OS-Salon/outils/fabriquer-paquet.js": {
@@ -1644,9 +1644,9 @@
     "semantic_hash": ""
   },
   "Systeme/JMH-OS-Salon/README.md": {
-    "mtime": 1795781256.1503625,
-    "seen": 1795786750.8826716,
-    "ast_hash": "b79dc164824a567de0c1bf7c5854c64a",
+    "mtime": 1795800093.8652947,
+    "seen": 1795800098.1587257,
+    "ast_hash": "e37082e3639fe664e18c06976c8d7ddb",
     "semantic_hash": ""
   },
   "Serveur/code/public/design8/musique8.js": {
@@ -1683,6 +1683,12 @@
     "mtime": 1795798428.2712197,
     "seen": 1795799122.2606907,
     "ast_hash": "a2fe441eb8cfe137bbd551e4f772c4ad",
+    "semantic_hash": ""
+  },
+  "Systeme/JMH-OS-Salon/outils/preparer-cle.js": {
+    "mtime": 1795800048.2870684,
+    "seen": 1795800098.1586785,
+    "ast_hash": "bee01d28ee00a8a5d25e22415e4aca68",
     "semantic_hash": ""
   },
   "Serveur/code/package-lock.json": {
