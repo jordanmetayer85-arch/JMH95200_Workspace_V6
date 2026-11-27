@@ -39,7 +39,11 @@
     for (const button of buttons) if (!primary.includes(button.dataset.page)) { button.classList.add('d8-more-item'); panel.append(button); }
     nav.append(panel);
     // Icône manquante (bouton de l'Atelier ajouté par le code) : nécessaire pour le rail et les onglets.
-    for (const button of buttons) if (!button.querySelector('svg') && ICONS[button.dataset.page]) button.insertAdjacentHTML('afterbegin', `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${ICONS[button.dataset.page]}"/></svg>`);
+    for (const button of buttons) {
+      if (!button.querySelector('svg') && ICONS[button.dataset.page]) button.insertAdjacentHTML('afterbegin', `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${ICONS[button.dataset.page]}"/></svg>`);
+      // Libellé posé en texte brut : on l'enveloppe pour pouvoir le masquer dans le rail.
+      for (const node of [...button.childNodes]) if (node.nodeType === 3 && node.textContent.trim()) { const span = document.createElement('span'); span.textContent = node.textContent.trim(); node.replaceWith(span); }
+    }
     // En Salon TV sur grand écran, toutes les rubriques sont dans le rail ; sur téléphone, « Plus » reste utile.
     if (root.dataset.design === 'salon' && !phone.matches) for (const button of [...panel.children]) nav.insertBefore(button, toggle);
     const visible = [...panel.children].some(b => !b.hidden && !b.classList.contains('hidden') && !b.classList.contains('studio-retired'));
