@@ -1,0 +1,117 @@
+/* JMH 8 · Page Musique en trois colonnes (bibliothèque · contenu · en cours).
+   La grille est posée par musique8.js ; ici, seulement la mise en forme. */
+
+.m8-layout { display: grid; grid-template-columns: 300px minmax(0, 1fr) 320px; gap: 8px; align-items: start; }
+.m8-main { min-width: 0; display: flex; flex-direction: column; gap: 24px; }
+.m8-main > #musicContent { display: flex; flex-direction: column; gap: 24px; min-width: 0; }
+
+.m8-col {
+  position: sticky; top: calc(var(--nav-height) + 12px);
+  max-height: calc(100vh - var(--nav-height) - 128px); overflow: auto; overscroll-behavior: contain;
+  display: flex; flex-direction: column; gap: 12px; padding: 16px 12px;
+  background: var(--bg-raised); border: 1px solid var(--line); border-radius: 14px;
+  scrollbar-width: thin; scrollbar-color: var(--surface-3) transparent;
+}
+
+/* Sur grand écran, la colonne de gauche remplace le bandeau et les onglets. */
+.m8-page .music-hero, .m8-page .music-brand, .m8-page .music-tabs-bar, .m8-page .music-bottom-note { display: none; }
+
+/* ── Bibliothèque ── */
+.m8-lib-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 0 6px; }
+.m8-lib-head h2 { font-size: var(--text-l, 1.15rem); font-weight: 700; }
+.m8-create { display: inline-flex; align-items: center; gap: 6px; height: 34px; padding: 0 14px; border-radius: 999px; background: var(--surface-2); color: var(--text); font-weight: 600; }
+.m8-create:hover { background: var(--surface-3); }
+.m8-create svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; }
+.m8-chips { display: flex; gap: 8px; padding: 0 6px; }
+.m8-chip { height: 32px; padding: 0 14px; border-radius: 999px; background: var(--surface-2); color: var(--text); font-size: var(--text-s, .9rem); }
+.m8-chip:hover { background: var(--surface-3); }
+.m8-chip.is-active { background: var(--text); color: var(--bg); }
+.m8-lib-list { display: flex; flex-direction: column; gap: 2px; }
+.m8-lib-item, .m8-next-item {
+  display: flex; align-items: center; gap: 12px; width: 100%; padding: 8px; border-radius: 10px;
+  background: transparent; color: var(--text); text-align: left;
+}
+.m8-lib-item:hover, .m8-next-item:hover { background: var(--surface-2); }
+.m8-lib-item.is-active { background: var(--surface-3); }
+.m8-lib-item.is-active b { color: var(--accent); }
+.m8-lib-copy { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1; }
+.m8-lib-copy b, .m8-lib-copy small { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.m8-lib-copy b { font-weight: 600; }
+.m8-lib-copy small { color: var(--text-muted); font-size: var(--text-xs, .8rem); }
+.m8-eq { color: var(--accent); flex: none; }
+.m8-eq svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; }
+.m8-empty { padding: 12px 8px; color: var(--text-muted); font-size: var(--text-s, .9rem); }
+
+.m8-cover {
+  position: relative; flex: none; display: grid; place-items: center; overflow: hidden;
+  width: 48px; height: 48px; border-radius: 8px; background: var(--surface-2);
+}
+.m8-cover.is-round { border-radius: 50%; }
+.m8-cover-s { width: 40px; height: 40px; border-radius: 6px; }
+.m8-cover img, .m8-now-cover img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.m8-cover svg { width: 22px; height: 22px; fill: none; stroke: #fff; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.m8-cover-liked { background: linear-gradient(135deg, var(--accent-2), var(--accent)) !important; }
+.m8-cover-liked svg { fill: #fff; stroke: none; }
+.m8-cover-all { background: var(--surface-3) !important; }
+
+/* ── En cours ── */
+.m8-now { gap: 14px; padding: 18px 16px; }
+.m8-now-label { font-size: var(--text-m, 1rem); font-weight: 700; }
+.m8-now-open { display: block; width: 100%; padding: 0; border-radius: 12px; background: none; }
+.m8-now-cover { position: relative; display: block; width: 100%; aspect-ratio: 1; overflow: hidden; border-radius: 12px; box-shadow: 0 18px 40px rgb(0 0 0 / .45); }
+.m8-now-open:hover .m8-now-cover { transform: scale(1.01); }
+.m8-now-cover { transition: transform .25s ease; }
+.m8-now-title { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.m8-now-title b { font-size: 1.45rem; font-weight: 800; line-height: 1.15; overflow: hidden; text-overflow: ellipsis; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.m8-now-fav { flex: none; color: var(--accent-2); }
+.m8-now-fav svg { width: 20px; height: 20px; fill: currentColor; }
+.m8-now-artist { color: var(--text-muted); margin-top: -8px; }
+.m8-next { display: flex; flex-direction: column; gap: 4px; padding: 12px 8px 8px; border-radius: 12px; background: var(--surface); }
+.m8-next h4 { padding: 0 8px 4px; font-size: var(--text-s, .9rem); font-weight: 700; }
+.m8-now-empty { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 40px 12px; text-align: center; color: var(--text-muted); }
+.m8-now-empty b { color: var(--text); }
+.m8-now-icon { display: grid; place-items: center; width: 64px; height: 64px; border-radius: 50%; background: var(--surface-2); color: var(--accent); font-size: 28px; }
+
+/* ── Grande en-tête de playlist (centre) ── */
+.m8-page .music-playlist-hero {
+  display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: end; gap: 24px; padding: 28px;
+  border: 0; border-radius: 14px;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--accent) 26%, var(--surface)) 0%, var(--surface) 100%);
+}
+.m8-page .music-playlist-mosaic { grid-row: span 2; display: grid; grid-template-columns: 1fr 1fr; width: 200px; aspect-ratio: 1; overflow: hidden; border-radius: 10px; box-shadow: 0 18px 50px rgb(0 0 0 / .5); }
+.m8-page .music-playlist-mosaic { grid-template-rows: 1fr 1fr; }
+.m8-page .music-playlist-mosaic span { position: relative; overflow: hidden; background: linear-gradient(135deg, var(--music-one, var(--surface-2)), var(--music-two, var(--surface-3))); }
+.m8-page .music-playlist-mosaic img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.m8-page .music-playlist-hero > div:not(.music-playlist-mosaic) { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.m8-page .music-playlist-back { align-self: flex-start; margin-bottom: 8px; }
+.m8-page .music-playlist-kind { font-size: var(--text-s, .9rem); font-weight: 600; }
+.m8-page .music-playlist-hero h2 { font-size: clamp(2.2rem, 4.2vw, 4rem); font-weight: 800; line-height: 1.02; letter-spacing: -.02em; overflow-wrap: anywhere; }
+.m8-page .music-playlist-hero p { color: var(--text-muted); }
+.m8-page .music-playlist-hero > .music-button { justify-self: start; height: 52px; padding: 0 26px; border-radius: 999px; background: var(--accent); color: var(--accent-ink); font-weight: 700; }
+.m8-page .music-playlist-hero > .music-button:hover:not(:disabled) { filter: brightness(1.08); transform: scale(1.03); }
+
+/* Filtres : la recherche sur toute la largeur quand la colonne du centre est étroite. */
+@media (max-width: 1599px) and (min-width: 900px) { .m8-page .music-filters { grid-template-columns: repeat(4, minmax(0, 1fr)); } .m8-page .music-filters > :first-child { grid-column: 1 / -1; } }
+
+/* Liste des titres plus « tableau » : sans cadre, lignes arrondies. */
+.m8-page .music-track-list { border: 0; background: transparent; gap: 2px; }
+.m8-page .music-track-row { border-top: 0; border-radius: 8px; }
+
+/* ── Écrans plus étroits ── */
+@media (max-width: 1399px) { .m8-layout { grid-template-columns: 260px minmax(0, 1fr) 280px; } }
+@media (max-width: 1199px) {
+  .m8-layout { grid-template-columns: 240px minmax(0, 1fr); }
+  .m8-now { display: none; }
+}
+@media (max-width: 899px) {
+  .m8-layout { grid-template-columns: minmax(0, 1fr); }
+  .m8-lib { display: none; }
+  /* Sans colonne de gauche, on rend les onglets d'origine. */
+  .m8-page .music-tabs-bar { display: flex; }
+  .m8-page .music-playlist-hero { grid-template-columns: minmax(0, 1fr); padding: 20px; }
+  .m8-page .music-playlist-mosaic { grid-row: auto; width: 150px; }
+}
+
+/* Salon : rail à gauche, plus grand, mêmes jetons de couleur. */
+html[data-design="salon"] .m8-col { top: 24px; max-height: calc(100vh - 152px); }
+html[data-design="salon"] .m8-lib-item, html[data-design="salon"] .m8-next-item { padding: 10px; }

@@ -690,9 +690,9 @@
     "semantic_hash": ""
   },
   "Serveur/code/public/music.js": {
-    "mtime": 1795718437.4676006,
-    "seen": 1795772174.3690956,
-    "ast_hash": "d41cbf2128dec34f747965653c9cb061",
+    "mtime": 1795794386.4166102,
+    "seen": 1795794970.8994796,
+    "ast_hash": "b9e618ee47ba109eb18c9230174005f1",
     "semantic_hash": ""
   },
   "Serveur/code/public/navigation-model.js": {
@@ -1050,9 +1050,9 @@
     "semantic_hash": ""
   },
   "Serveur/code/public/index.html": {
-    "mtime": 1795779568.051557,
-    "seen": 1795780024.116135,
-    "ast_hash": "366fe00d3a2cb1330d4e37376e954550",
+    "mtime": 1795794544.992334,
+    "seen": 1795794970.899575,
+    "ast_hash": "a8e9a007aca37158c4e5e1168c930842",
     "semantic_hash": ""
   },
   "Serveur/code/public/m/index.html": {
@@ -1647,6 +1647,12 @@
     "mtime": 1795781256.1503625,
     "seen": 1795786750.8826716,
     "ast_hash": "b79dc164824a567de0c1bf7c5854c64a",
+    "semantic_hash": ""
+  },
+  "Serveur/code/public/design8/musique8.js": {
+    "mtime": 1795794413.7430453,
+    "seen": 1795794970.8994498,
+    "ast_hash": "8a98194509e11a9cce578d1693fced97",
     "semantic_hash": ""
   },
   "Serveur/code/package-lock.json": {
