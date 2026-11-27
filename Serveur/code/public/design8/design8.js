@@ -2,6 +2,7 @@
 // Chargé en premier dans <head> pour appliquer le design avant le premier affichage (pas de flash).
 (() => {
   'use strict';
+  try { localStorage.removeItem('jmh.fond.cache'); } catch {}
   const KEY = 'jmh-design';
   const DESIGNS = {
     nuit: { name: 'Nuit Cinéma', hint: 'Plein écran, immersif, médias d’abord' },

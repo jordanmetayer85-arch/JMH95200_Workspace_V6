@@ -1,5 +1,5 @@
 // JMH 6.9.0 — finitions : page de connexion personnalisable, onglet « Écran de connexion »,
-// habillage de Musiques et de Mes fichiers (classes communes définies dans finitions.css).
+// habillage de Musiques et de Mes fichiers (classes communes définies dans design8/).
 (() => {
   'use strict';
   const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -54,20 +54,11 @@
   }
   function save(patch) { login = { ...login, ...patch }; try { localStorage.setItem(KEY, JSON.stringify(login)); } catch {} applyLogin(); renderPanel(); }
 
-  // 7.1.1 : mémorise le fond réellement affiché pour que fond-precoce.js le pose dès le chargement suivant.
-  function rememberEarly(css) {
-    try {
-      const photoKey = /data:image/.test(css) ? (login.wall === 'photo' ? PHOTO : 'jmh.studio.wallpaper') : null;
-      const color = getComputedStyle(document.body).backgroundColor;
-      localStorage.setItem('jmh.fond.cache', JSON.stringify({ bg: photoKey ? 'photo' : css, photo: photoKey, dim: Math.max(0, Math.min(80, +login.dim || 0)) / 100, color }));
-    } catch {}
-  }
   function applyLogin() {
     const view = $('#loginView'); if (!view) return;
     let bg = $('.jmh-login-bg', view), dim = $('.jmh-login-dim', view);
     if (!bg) { bg = document.createElement('div'); bg.className = 'jmh-login-bg'; dim = document.createElement('div'); dim.className = 'jmh-login-dim'; view.prepend(bg, dim); }
     bg.style.background = wallCss(login.wall) || '#0b0d18';
-    rememberEarly(bg.style.background);
     view.style.setProperty('--jmh-login-blur', Math.max(0, Math.min(30, +login.blur || 0)) + 'px');
     view.style.setProperty('--jmh-login-dim', String(Math.max(0, Math.min(80, +login.dim || 0)) / 100));
     view.style.setProperty('--jmh-login-card', String(Math.max(20, Math.min(100, +login.card || 58)) / 100));
@@ -157,10 +148,6 @@
   }
 
   applyLogin();
-  // Le vrai fond est en place : le fond provisoire de fond-precoce.js n'est plus utile.
-  requestAnimationFrame(() => document.documentElement.classList.remove('jmh-early'));
-  // Un changement de fond pendant la session est mémorisé avant la déconnexion ou la fermeture.
-  window.addEventListener('pagehide', () => applyLogin());
   let tries = 0; const t = setInterval(() => { if (buildPanel() || ++tries > 120) clearInterval(t); }, 500);
   window.addEventListener('storage', e => { if (e.key === KEY || e.key === PHOTO) { login = read(); applyLogin(); renderPanel(); } });
   window.JMHLoginScreen = { get: () => ({ ...login }), set: save, apply: applyLogin };

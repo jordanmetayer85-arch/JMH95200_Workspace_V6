@@ -226,7 +226,7 @@
     // WORKSPACE_PAGES est une constante globale (pas une propriété de window).
     if (typeof WORKSPACE_PAGES === 'object' && WORKSPACE_PAGES) WORKSPACE_PAGES.downloadsPage = ['Importer', 'Musiques et films, directement sur ton NAS.'];
     const choices = $('.studio-import-choices', page), youtube = $('#downloadForm', page)?.closest('.panel');
-    // Pas de balise <header> : styles.css impose 78 px à toutes les balises header.
+    // Un <div> plutôt qu'un <header> : l'en-tête reste hors des styles de la barre principale.
     const hero = node('div', 'studio-heading d74-hero d74-import-hero');
     const copy = node('div', 'd74-hero-copy'); copy.append(node('span', 'studio-eyebrow', 'IMPORTS & TÉLÉCHARGEMENTS'), node('h1', '', 'Ajoute à ta bibliothèque.'), node('p', '', 'Tes musiques et tes films arrivent directement sur le NAS, prêts à être lus sur tous tes appareils.'));
     hero.append(copy);

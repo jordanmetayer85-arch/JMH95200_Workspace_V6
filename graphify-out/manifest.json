@@ -210,9 +210,9 @@
     "semantic_hash": ""
   },
   "Serveur/code/build-info.json": {
-    "mtime": 1795718437.33342,
-    "seen": 1795772174.3689702,
-    "ast_hash": "194da310dcbfe849afc9501c3f37801e",
+    "mtime": 1795773305.5185995,
+    "seen": 1795774200.8788233,
+    "ast_hash": "473b32013e806a90ccdaa0de2eb7cde0",
     "semantic_hash": ""
   },
   "Serveur/code/catalog-response.js": {
@@ -420,9 +420,9 @@
     "semantic_hash": ""
   },
   "Serveur/code/package.json": {
-    "mtime": 1795718437.3557613,
-    "seen": 1795772174.3690197,
-    "ast_hash": "c31d8eb4fdc3b26e8a63263432302814",
+    "mtime": 1795773305.5185995,
+    "seen": 1795774200.8788757,
+    "ast_hash": "cac2e53ec234e6de2230b566ff2f5d8f",
     "semantic_hash": ""
   },
   "Serveur/code/password-onboarding.js": {
@@ -570,9 +570,9 @@
     "semantic_hash": ""
   },
   "Serveur/code/public/design74.js": {
-    "mtime": 1795718437.4312212,
-    "seen": 1795772174.3690572,
-    "ast_hash": "c899e55a9d9c47c4c20730de81f1ddb5",
+    "mtime": 1795773479.114905,
+    "seen": 1795774200.8789148,
+    "ast_hash": "c24648ce006837f8f21656d0da54fb5f",
     "semantic_hash": ""
   },
   "Serveur/code/public/design75.js": {
@@ -606,15 +606,9 @@
     "semantic_hash": ""
   },
   "Serveur/code/public/finitions.js": {
-    "mtime": 1795718437.4377942,
-    "seen": 1795772174.369073,
-    "ast_hash": "e872b13c0f74e9979bfe881177330555",
-    "semantic_hash": ""
-  },
-  "Serveur/code/public/fond-precoce.js": {
-    "mtime": 1795718437.4393785,
-    "seen": 1795772174.3690743,
-    "ast_hash": "f386ee9b3f44bf6a7588025e11a66a84",
+    "mtime": 1795773479.1138809,
+    "seen": 1795774200.8789325,
+    "ast_hash": "75bd03bea3cb5c14556c2f46cbfab178",
     "semantic_hash": ""
   },
   "Serveur/code/public/galerie71.js": {
@@ -1056,9 +1050,9 @@
     "semantic_hash": ""
   },
   "Serveur/code/public/index.html": {
-    "mtime": 1795772648.4252174,
-    "seen": 1795773217.971103,
-    "ast_hash": "ef702fdb87d5be5254620c18c917b08d",
+    "mtime": 1795773305.508396,
+    "seen": 1795774200.8790598,
+    "ast_hash": "3f10a2a6174b6b94e3e7da93f7cf7f4a",
     "semantic_hash": ""
   },
   "Serveur/code/public/m/index.html": {
@@ -1572,9 +1566,9 @@
     "semantic_hash": ""
   },
   "Serveur/code/public/design8/design8.js": {
-    "mtime": 1795772030.7582526,
-    "seen": 1795772174.3690627,
-    "ast_hash": "6158bfe96e9996e70c9b6ebfe53b5f04",
+    "mtime": 1795773479.114905,
+    "seen": 1795774200.87892,
+    "ast_hash": "1bc879ac4c0655494e94641db15c988a",
     "semantic_hash": ""
   },
   "Serveur/code/public/design8/home8.js": {

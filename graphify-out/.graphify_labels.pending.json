@@ -31,7 +31,6 @@
   "29": "code/public/cinema.js",
   "30": "cinema8.js",
   "31": "home8.js",
-  "32": "ref_crypto",
   "33": "atelier-client.js",
   "34": "nas-server.cjs",
   "35": "code/desktop-updater.js",
@@ -64,7 +63,7 @@
   "92": "code/desktop-health.js",
   "94": "enterApp",
   "95": "FileStore",
-  "102": "atelier-update.js",
+  "102": "createConnectorUpdater",
   "103": "createAtelierClient",
   "104": "getStorageRoot",
   "105": "loadStorage",
@@ -139,7 +138,6 @@
   "227": "code/atelier-gateway.cjs",
   "228": "demo.js",
   "229": "Stop-DesktopAgent.ps1",
-  "230": "fond-precoce.js",
   "231": "code/public/pwa.js",
   "232": "themes72.js"
 }

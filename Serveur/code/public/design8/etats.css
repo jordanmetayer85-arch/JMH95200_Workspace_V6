@@ -70,3 +70,16 @@ body.jmh-mini-playing .jmh-mini-bars i { animation: jmh-bars 1s ease-in-out infi
   .music-dock-center { min-width: 0; }
   .music-play-controls { gap: 2px; }
 }
+
+/* Les messages passent au-dessus du lecteur de musique au lieu de le recouvrir. */
+body:has(.music-dock:not(.hidden)) #toast { bottom: 132px; }
+@media (max-width: 760px) { body:has(.music-dock:not(.hidden)) #toast { bottom: 172px; } }
+
+/* Préférences de l'utilisateur (Paramètres > Affichage et Accessibilité). */
+.reduce-motion *, .reduce-motion *::before, .reduce-motion *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; scroll-behavior: auto !important; } }
+.energy-saving * { animation: none !important; }
+.energy-saving :is(.login-card, .d8-more-panel, #savedAccountMenu) { backdrop-filter: none; }
+.gallery-always-names .gallery-tile > span { opacity: 1; }
+.gallery-tile :is(img, video) { object-fit: var(--gallery-fit, cover); }
+.eq71 .eq71-tip { left: var(--eq71-tip, 50%); margin-left: -6px; }
