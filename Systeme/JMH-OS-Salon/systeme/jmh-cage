@@ -12,5 +12,8 @@ export WLR_NO_HARDWARE_CURSORS=1
 if systemd-detect-virt --quiet --vm; then
   export WLR_RENDERER=pixman
 fi
+# Pavé tactile : toucher pour cliquer et défilement à deux doigts (Cage ne les règle pas lui-même).
+# Seul Cage charge ce module : JMH le retire de son environnement.
+[ -f /opt/jmh/jmh-pave-tactile.so ] && export LD_PRELOAD=/opt/jmh/jmh-pave-tactile.so
 # -d : pas de décorations de fenêtre ; -s : autorise le changement d'écran (Ctrl+Alt+F2 pour la maintenance).
 exec /usr/bin/cage -d -s -- /opt/jmh/jmh-session

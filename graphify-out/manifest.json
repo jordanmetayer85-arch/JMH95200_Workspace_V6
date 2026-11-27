@@ -1602,9 +1602,9 @@
     "semantic_hash": ""
   },
   "Systeme/JMH-OS-Salon/installation/jmh-os-setup.sh": {
-    "mtime": 1795810257.1227493,
-    "seen": 1795810803.2741365,
-    "ast_hash": "f056ca254b091657d4d316b14c02b453",
+    "mtime": 1795811006.5748158,
+    "seen": 1795811355.0871644,
+    "ast_hash": "0adced83cede1b8b110fa4b5595af7f2",
     "semantic_hash": ""
   },
   "Systeme/JMH-OS-Salon/outils/fabriquer-paquet.js": {
@@ -1620,9 +1620,9 @@
     "semantic_hash": ""
   },
   "Systeme/JMH-OS-Salon/systeme/jmh-cage": {
-    "mtime": 1795786975.690163,
-    "seen": 1795787393.8204143,
-    "ast_hash": "c68463c783b8550d5322039f2ca3cdb2",
+    "mtime": 1795810990.2842846,
+    "seen": 1795811355.0871708,
+    "ast_hash": "ab80c1d49cd9dd669b3591f0a02e38ee",
     "semantic_hash": ""
   },
   "Systeme/JMH-OS-Salon/systeme/jmh-diagnostic": {
@@ -1638,9 +1638,9 @@
     "semantic_hash": ""
   },
   "Systeme/JMH-OS-Salon/systeme/jmh-session": {
-    "mtime": 1795798705.130672,
-    "seen": 1795799122.260676,
-    "ast_hash": "1b09f3fe4114f7613b9fff0ef6a9a5f3",
+    "mtime": 1795810998.3090167,
+    "seen": 1795811355.087175,
+    "ast_hash": "59d82e23273781ffd656ab40f7b62226",
     "semantic_hash": ""
   },
   "Systeme/JMH-OS-Salon/README.md": {
@@ -1656,21 +1656,21 @@
     "semantic_hash": ""
   },
   "Serveur/code/os-salon-preload.js": {
-    "mtime": 1795810424.386138,
-    "seen": 1795810803.273979,
-    "ast_hash": "6f64337c26f1addc58f9e30e28eef719",
+    "mtime": 1795811028.796274,
+    "seen": 1795811355.0870438,
+    "ast_hash": "3f58f0fe0d383d6d5c50e8b5282eae2e",
     "semantic_hash": ""
   },
   "Serveur/code/os-salon.js": {
-    "mtime": 1795810380.415902,
-    "seen": 1795810803.2739809,
-    "ast_hash": "4d27b32605162f493bb338eedc7aebc2",
+    "mtime": 1795811027.550027,
+    "seen": 1795811355.087046,
+    "ast_hash": "625f104f1f9305d49915023e1a635f12",
     "semantic_hash": ""
   },
   "Serveur/code/os-salon/bureau.js": {
-    "mtime": 1795810652.113791,
-    "seen": 1795810803.273985,
-    "ast_hash": "e901106be0728e2d6c98c7beffcc87bf",
+    "mtime": 1795811043.0785937,
+    "seen": 1795811355.08705,
+    "ast_hash": "135bebfa15c1b8eefe09c431e67f9556",
     "semantic_hash": ""
   },
   "Systeme/JMH-OS-Salon/outils/vnc.js": {
@@ -1680,9 +1680,9 @@
     "semantic_hash": ""
   },
   "Serveur/code/os-salon/bureau.html": {
-    "mtime": 1795810424.3871489,
-    "seen": 1795810803.274167,
-    "ast_hash": "7b8011577b4a577bc6030bb553675770",
+    "mtime": 1795811031.2735472,
+    "seen": 1795811355.0871925,
+    "ast_hash": "f4d70dcf334ecac255f9721f0e68488a",
     "semantic_hash": ""
   },
   "Systeme/JMH-OS-Salon/outils/preparer-cle.js": {
@@ -1695,6 +1695,12 @@
     "mtime": 1795810342.5100555,
     "seen": 1795810803.273983,
     "ast_hash": "0e4d4d88e40fe3f53c4351afc6689dc5",
+    "semantic_hash": ""
+  },
+  "Systeme/JMH-OS-Salon/systeme/pave-tactile.c": {
+    "mtime": 1795810971.779917,
+    "seen": 1795811355.0871766,
+    "ast_hash": "d9e54677c4afcce13d18fe792d64af3e",
     "semantic_hash": ""
   },
   "Serveur/code/package-lock.json": {

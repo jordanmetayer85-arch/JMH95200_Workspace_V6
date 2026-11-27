@@ -4,6 +4,8 @@
 # Si JMH se ferme, systemd la relance (jmh-salon.service, Restart=always).
 # --enable-logging=stderr : les messages d'Electron vont dans le journal du système (journalctl -u jmh-salon).
 export ELECTRON_OZONE_PLATFORM_HINT=x11
+# Le module du pavé tactile ne sert qu’à Cage.
+unset LD_PRELOAD
 # Attend que le réseau soit prêt (30 s au plus) : JMH se charge depuis le NAS.
 nm-online -q -t 30 2>/dev/null || true
 

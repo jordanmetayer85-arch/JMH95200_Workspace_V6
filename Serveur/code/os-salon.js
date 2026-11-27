@@ -300,6 +300,32 @@ function createOsSalon({ app, health }) {
     return { ok: true, present: true, niveau: Math.round(niveaux.reduce((a, b) => a + b, 0) / niveaux.length), enCharge: statut === 'Charging', plein: statut === 'Full', secteur };
   });
 
+  // ── Météo (Open-Meteo : service libre et gratuit, sans compte ni clé) ──
+  const fichierMeteo = () => path.join(require('electron').app.getPath('userData'), 'jmh-os-meteo.json');
+  const CIEL = [[0, 'Ciel dégagé'], [1, 'Peu nuageux'], [2, 'Éclaircies'], [3, 'Couvert'], [48, 'Brouillard'], [57, 'Bruine'],
+    [67, 'Pluie'], [77, 'Neige'], [82, 'Averses'], [86, 'Averses de neige'], [99, 'Orage']];
+  const ciel = code => (CIEL.find(([max]) => code <= max) || CIEL[CIEL.length - 1])[1];
+  async function json(url) {
+    const r = await fetch(url, { signal: AbortSignal.timeout(8000) });
+    if (!r.ok) throw Error('Service météo indisponible.');
+    return r.json();
+  }
+  handle('meteo', async (action, valeur) => {
+    const fsx = require('fs');
+    if (action === 'ville') {
+      const nom = String(valeur || '').trim().slice(0, 80);
+      if (!nom) { try { fsx.unlinkSync(fichierMeteo()); } catch {} return { ok: true, ville: null }; }
+      const g = await json('https://geocoding-api.open-meteo.com/v1/search?count=1&language=fr&format=json&name=' + encodeURIComponent(nom));
+      const v = g.results?.[0]; if (!v) throw Error('Ville introuvable : ' + nom);
+      fsx.writeFileSync(fichierMeteo(), JSON.stringify({ nom: v.name, lat: v.latitude, lon: v.longitude }));
+    }
+    let ville = null; try { ville = JSON.parse(fsx.readFileSync(fichierMeteo(), 'utf8')); } catch {}
+    if (!ville) return { ok: true, ville: null };
+    const m = await json(`https://api.open-meteo.com/v1/forecast?latitude=${ville.lat}&longitude=${ville.lon}&current=temperature_2m,weather_code&daily=temperature_2m_max,temperature_2m_min&timezone=auto&forecast_days=1`);
+    return { ok: true, ville: ville.nom, temperature: Math.round(m.current.temperature_2m), ciel: ciel(m.current.weather_code),
+      max: Math.round(m.daily.temperature_2m_max[0]), min: Math.round(m.daily.temperature_2m_min[0]) };
+  });
+
   // ── Bluetooth (BlueZ) : enceintes et casques ──
   // Une session « bluetoothctl » reste ouverte pendant la recherche et l'association (agent « sans code »),
   // les autres commandes passent par des appels courts.

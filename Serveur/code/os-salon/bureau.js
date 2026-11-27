@@ -11,6 +11,7 @@
     web: async () => ({ ok: true }), onWeb() {},
     bluetooth: async () => ({ ok: true, present: true, allume: true, recherche: false, appareils: [{ mac: 'AA:BB:CC:DD:EE:01', nom: 'JBL Flip 5', apparie: true, connecte: true }, { mac: 'AA:BB:CC:DD:EE:02', nom: 'Enceinte salon', apparie: false, connecte: false }] }),
     batterie: async () => ({ ok: true, present: true, niveau: 72, enCharge: false, secteur: false }),
+    meteo: async () => ({ ok: true, ville: 'Montmorency', temperature: 8, ciel: 'Couvert', min: 4, max: 11 }),
     applis: async () => ({ ok: true, installees: ['netflix', 'spotify', 'youtube'], catalogue: [
       { id: 'netflix', nom: 'Netflix', type: 'Films et séries', couleur: '#e50914' }, { id: 'youtube', nom: 'YouTube', type: 'Vidéos', couleur: '#ff0033' },
       { id: 'spotify', nom: 'Spotify', type: 'Musique', couleur: '#1ed760', texte: '#000000' }, { id: 'deezer', nom: 'Deezer', type: 'Musique', couleur: '#a238ff' },
@@ -147,6 +148,21 @@
     const hr = d.getHours(); $('salut').textContent = hr < 5 ? 'Bonne nuit' : hr < 12 ? 'Bonjour' : hr < 18 ? 'Bon après-midi' : 'Bonsoir';
   }
   horloge(); setInterval(horloge, 5000);
+
+  // ── Météo ──
+  function afficherMeteo(r) {
+    if (!r.ok) { toast(r.error || 'Météo indisponible.'); return; }
+    $('meteoTexte').textContent = r.ville ? `${r.temperature}° · ${r.ciel} · ${r.min}° / ${r.max}° · ${r.ville}` : 'Météo : choisir une ville';
+  }
+  const meteo = () => os.meteo('lire').then(afficherMeteo).catch(() => {});
+  $('meteo').addEventListener('click', () => { $('meteoVille').hidden = false; $('meteo').hidden = true; $('meteoNom').focus(); });
+  $('meteoVille').addEventListener('submit', async e => {
+    e.preventDefault();
+    const r = await os.meteo('ville', $('meteoNom').value);
+    $('meteoVille').hidden = true; $('meteo').hidden = false;
+    afficherMeteo(r);
+  });
+  meteo(); setInterval(meteo, 20 * 60 * 1000);
 
   // ── Infos système ──
   os.info().then(i => {

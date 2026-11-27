@@ -17,6 +17,11 @@
       <p class="accueil-salut" id="salut">Bonsoir</p>
       <h1 class="accueil-heure" id="grandeHeure">--:--</h1>
       <p class="accueil-date" id="grandeDate"></p>
+      <button class="meteo" id="meteo" type="button" title="Changer de ville"><span id="meteoTexte">Météo : choisir une ville</span></button>
+      <form class="meteo-ville" id="meteoVille" autocomplete="off" hidden>
+        <input id="meteoNom" type="text" placeholder="Ville (ex. Montmorency)" aria-label="Ville pour la météo" maxlength="80">
+        <button class="petit" type="submit">OK</button>
+      </form>
       <div class="tuiles" role="list">
         <button class="tuile tuile-jmh" data-action="ouvrir-jmh" role="listitem">
           <img src="../public/assets/jmh-app-512.png" alt="">

@@ -66,6 +66,13 @@ apt-get install -y --no-install-recommends bluez libspa-0.2-bluetooth rfkill >/d
 getent group bluetooth >/dev/null && usermod -aG bluetooth jmh
 rfkill unblock bluetooth 2>/dev/null || true
 systemctl enable bluetooth.service >/dev/null 2>&1 || true
+# Pavé tactile : Cage ne le règle pas (toucher pour cliquer coupé). Un petit module, compilé ici, s'en charge.
+if [ ! -f "$DEST/jmh-pave-tactile.so" ] || ! cmp -s "$DEST/systeme/pave-tactile.c" "$DEST/pave-tactile.c"; then
+  apt-get install -y --no-install-recommends gcc libc6-dev libinput-dev >/dev/null 2>&1 || log "(outils de compilation non installés : réseau ?)"
+  if gcc -shared -fPIC -O2 -Wl,-z,lazy -o "$DEST/jmh-pave-tactile.so" "$DEST/systeme/pave-tactile.c" -ldl; then
+    cp "$DEST/systeme/pave-tactile.c" "$DEST/pave-tactile.c"; log "Pavé tactile : toucher pour cliquer et défilement à deux doigts"
+  else rm -f "$DEST/jmh-pave-tactile.so"; log "(pavé tactile : module non compilé)"; fi
+fi
 # Clé du trousseau : aléatoire, propre à cette machine, chiffrée par systemd (puce TPM si présente).
 install -d -m 0700 /etc/jmh-os
 if [ ! -s /etc/jmh-os/trousseau.cred ] && [ ! -s /etc/jmh-os/trousseau.cle ]; then
