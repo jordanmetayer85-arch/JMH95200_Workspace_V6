@@ -3,7 +3,7 @@
 // La fenêtre de JMH garde sa page ; on y ajoute une seconde vue (le bureau), posée en bas ou par-dessus.
 'use strict';
 const path = require('path');
-const { execFile } = require('child_process');
+const { execFile, spawn } = require('child_process');
 const { ipcMain, View, WebContentsView, session } = require('electron');
 
 const BAR = 60;                    // hauteur de la barre des tâches (px)
@@ -17,88 +17,103 @@ function run(cmd, args, { timeout = 20000, input } = {}) {
   });
 }
 // nmcli -t sépare les champs par « : » et échappe les « : » des valeurs par « \: ».
+const attendre = ms => new Promise(r => setTimeout(r, ms));
 const fields = line => line.split(/(?<!\\):/).map(v => v.replace(/\\:/g, ':').replace(/\\\\/g, '\\'));
 
 function createOsSalon({ app, health }) {
-  let win = null, page = null, web = null, bureau = null, mode = 'accueil', current = 'jmh', webPlein = false, hooks = {}, logged = false;
+  let win = null, page = null, bureau = null, mode = 'accueil', current = 'jmh', hooks = {}, logged = false, widevine = false;
   const ouverts = new Set();          // applications ouvertes (boutons de la barre des tâches)
+  const vues = new Map();             // applications web ouvertes : id → { vue, plein }
   const ACCUEIL_WEB = 'https://www.google.com/';
+  // Catalogue des applications (Netflix, Spotify…) : des sites ouverts chacun dans sa vue et sa session.
+  const CATALOGUE = require('./os-salon/applis.json');
+  const appli = id => id === 'web' ? { id: 'web', nom: 'Internet', url: ACCUEIL_WEB } : CATALOGUE.find(a => a.id === id);
+  const vueCourante = () => vues.get(current) || null;
+  const sessionsPretes = new WeakSet();
 
   // La vue de la page JMH n'expose pas toujours « webContents » : on passe par la fenêtre.
   const contenu = v => !v ? null : v === page ? (win && !win.isDestroyed() ? win.webContents : null) : v.webContents;
 
-  // Modes : « accueil » (bureau plein écran), « jmh » / « web » (application au-dessus de la barre), « menu » (panneau ouvert).
+  // Modes : « accueil » (bureau plein écran), « jmh » ou une application (au-dessus de la barre), « menu » (panneau ouvert).
   function layout() {
     if (!win || win.isDestroyed() || !page || !bureau) return;
     const [w, h] = win.getContentSize();
     const tout = { x: 0, y: 0, width: w, height: h }, haut = { x: 0, y: 0, width: w, height: Math.max(0, h - BAR) };
-    const appli = mode !== 'accueil';
-    page.setVisible(appli); page.setBounds(haut);
-    if (web) { web.setVisible(appli && current === 'web'); web.setBounds(webPlein ? tout : haut); }
-    bureau.setVisible(!(webPlein && current === 'web' && mode !== 'menu'));
+    const visible = mode !== 'accueil';
+    page.setVisible(visible && current === 'jmh'); page.setBounds(haut);
+    for (const [id, v] of vues) { v.vue.setVisible(visible && current === id); v.vue.setBounds(v.plein ? tout : haut); }
+    const plein = vueCourante()?.plein && mode !== 'menu' && mode !== 'accueil';
+    bureau.setVisible(!plein);
     bureau.setBounds(mode === 'accueil' || mode === 'menu' ? tout : { x: 0, y: h - BAR, width: w, height: BAR });
-    if (mode === 'accueil' || mode === 'menu') bureau.webContents.focus(); else contenu(current === 'web' && web ? web : page)?.focus();
+    if (mode === 'accueil' || mode === 'menu') bureau.webContents.focus(); else contenu(vueCourante()?.vue || page)?.focus();
     // Sous Cage (rendu logiciel), une vue redimensionnée n'est pas toujours redessinée : on force.
-    for (const t of [30, 200, 600]) setTimeout(() => { for (const v of [bureau, page, web]) { const c = contenu(v); if (c && !c.isDestroyed()) c.invalidate(); } }, t);
+    for (const t of [30, 200, 600]) setTimeout(() => { for (const v of [bureau, page, ...[...vues.values()].map(x => x.vue)]) { const c = contenu(v); if (c && !c.isDestroyed()) c.invalidate(); } }, t);
     if (!logged) { logged = true; console.log('[JMH OS] bureau', JSON.stringify({ mode, current, fenetre: [w, h], page: page.getBounds(), bureau: bureau.getBounds() })); }
   }
   async function setMode(next) {
     if (next === 'barre') next = ouverts.has(current) ? current : 'accueil';
-    next = ['accueil', 'menu', 'jmh', 'web'].includes(next) ? next : 'jmh';
-    if (next === 'web') ouvrirWeb();
+    if (!['accueil', 'menu', 'jmh'].includes(next) && !appli(next)) next = 'jmh';
+    const estAppli = !['accueil', 'menu', 'jmh'].includes(next);
+    if (estAppli) ouvrirAppli(next);
     // Sous Cage, la transparence entre deux vues s'affiche en noir : pour le menu, le bureau couvre tout
     // et montre en fond une image figée de l'application ouverte.
     if (next === 'menu' && mode !== 'menu' && mode !== 'accueil') {
-      const vue = current === 'web' && web ? web : page;
+      const vue = vueCourante()?.vue || page;
       try { const image = await contenu(vue).capturePage(); bureau?.webContents.send('os:fond', image.isEmpty() ? '' : image.toDataURL()); } catch { bureau?.webContents.send('os:fond', ''); }
     }
-    if (next === 'jmh' || next === 'web') { current = next; ouverts.add(next); }
+    if (next !== 'accueil' && next !== 'menu') { current = next; ouverts.add(next); }
     mode = next;
     logged = false; layout(); setTimeout(layout, 100);
     bureau?.webContents.send('os:mode', { mode, app: current, ouverts: [...ouverts] });
+    etatWeb();
   }
   const toggleMenu = () => setMode(mode === 'menu' ? 'barre' : 'menu');
-  // Fermer une application : le navigateur est détruit (pages, sons, mémoire) ; JMH est rechargé (la lecture s'arrête).
+  // Fermer une application : sa vue est détruite (pages, sons, mémoire) ; JMH est rechargé (la lecture s'arrête).
   async function fermerAppli(nom) {
-    if (nom === 'web' && web) {
-      const vue = web; web = null; webPlein = false;
-      try { win?.contentView.removeChildView(vue); } catch {}
-      try { vue.webContents.close(); } catch {}
+    const v = vues.get(nom);
+    if (v) {
+      vues.delete(nom);
+      try { win?.contentView.removeChildView(v.vue); } catch {}
+      try { v.vue.webContents.close(); } catch {}
     } else if (nom === 'jmh' && win && !win.isDestroyed()) win.webContents.reload();
     ouverts.delete(nom);
-    const autre = nom === 'web' ? 'jmh' : 'web';
-    if (current === nom) current = ouverts.has(autre) ? autre : 'jmh';
+    if (current === nom) current = [...ouverts].pop() || 'jmh';
     await setMode(mode === 'accueil' || !ouverts.has(current) ? 'accueil' : current);
   }
   const touches = (event, input) => { if (input.type === 'keyDown' && input.key === 'Meta') { event.preventDefault(); toggleMenu(); } };
 
-  // ── Navigateur internet : moteur Chromium d'Electron, session séparée de JMH (cookies et comptes à part) ──
+  // ── Internet et applications : moteur Chromium d'Electron, une session par application (comptes séparés de JMH) ──
   function etatWeb() {
-    if (!web || !bureau) return;
-    const c = web.webContents, h = c.navigationHistory;
-    bureau.webContents.send('os:web', { url: c.getURL(), titre: c.getTitle(), retour: h.canGoBack(), avant: h.canGoForward(), charge: c.isLoading() });
+    const v = vueCourante(); if (!v || !bureau) return;
+    const c = v.vue.webContents, h = c.navigationHistory;
+    bureau.webContents.send('os:web', { id: current, url: c.getURL(), titre: c.getTitle(), retour: h.canGoBack(), avant: h.canGoForward(), charge: c.isLoading() });
   }
-  function ouvrirWeb(url) {
+  function preparerSession(ses) {
+    if (sessionsPretes.has(ses)) return; sessionsPretes.add(ses);
+    // Sans « Electron » dans l'identifiant, les sites traitent la page comme Chrome.
+    ses.setUserAgent(ses.getUserAgent().replace(/\s?Electron\/\S+/, '').replace(/\s?jmh95200[^\s]*\/\S+/i, ''));
+    // « mediaKeySystem » : lecture protégée (Widevine) pour Netflix, Spotify, Disney+…
+    ses.setPermissionRequestHandler((_c, permission, callback) => callback(['fullscreen', 'clipboard-sanitized-write', 'pointerLock', 'mediaKeySystem'].includes(permission)));
+    guardDownloads(ses);
+  }
+  function ouvrirAppli(id, url) {
     if (!win) return;
-    if (!web) {
-      const ses = session.fromPartition('persist:navigateur');
-      // Sans « Electron » dans l'identifiant, Google et les autres traitent la page comme Chrome.
-      ses.setUserAgent(ses.getUserAgent().replace(/\s?Electron\/\S+/, '').replace(/\s?jmh95200[^\s]*\/\S+/i, ''));
-      ses.setPermissionRequestHandler((_c, permission, callback) => callback(['fullscreen', 'clipboard-sanitized-write', 'pointerLock'].includes(permission)));
-      guardDownloads(ses);
-      web = new WebContentsView({ webPreferences: { session: ses, contextIsolation: true, nodeIntegration: false, sandbox: true } });
-      web.setBackgroundColor('#ffffff');
-      const root = win.contentView; root.addChildView(web, root.children.indexOf(bureau));
-      const c = web.webContents;
-      c.setWindowOpenHandler(({ url: cible }) => { if (/^https?:/.test(cible)) c.loadURL(cible); return { action: 'deny' }; });
-      for (const e of ['did-navigate', 'did-navigate-in-page', 'page-title-updated', 'did-start-loading', 'did-stop-loading']) c.on(e, etatWeb);
-      c.on('enter-html-full-screen', () => { webPlein = true; layout(); });
-      c.on('leave-html-full-screen', () => { webPlein = false; layout(); });
-      c.on('before-input-event', touches);
-      c.loadURL(url || ACCUEIL_WEB).catch(() => {});
-      return;
-    }
-    if (url) web.webContents.loadURL(url).catch(() => {});
+    const a = appli(id); if (!a) return;
+    const existante = vues.get(id);
+    if (existante) { if (url) existante.vue.webContents.loadURL(url).catch(() => {}); return; }
+    const ses = session.fromPartition(id === 'web' ? 'persist:navigateur' : 'persist:appli-' + id);
+    preparerSession(ses);
+    const vue = new WebContentsView({ webPreferences: { session: ses, contextIsolation: true, nodeIntegration: false, sandbox: true } });
+    const v = { vue, plein: false }; vues.set(id, v);
+    vue.setBackgroundColor(id === 'web' ? '#ffffff' : '#000000');
+    const root = win.contentView; root.addChildView(vue, root.children.indexOf(bureau));
+    const c = vue.webContents;
+    c.setWindowOpenHandler(({ url: cible }) => { if (/^https?:/.test(cible)) c.loadURL(cible); return { action: 'deny' }; });
+    for (const e of ['did-navigate', 'did-navigate-in-page', 'page-title-updated', 'did-start-loading', 'did-stop-loading']) c.on(e, () => { if (current === id) etatWeb(); });
+    c.on('enter-html-full-screen', () => { v.plein = true; layout(); });
+    c.on('leave-html-full-screen', () => { v.plein = false; layout(); });
+    c.on('before-input-event', touches);
+    c.loadURL(url || a.url).catch(() => {});
   }
   function adresse(texte) {
     const t = String(texte || '').trim(); if (!t) return ACCUEIL_WEB;
@@ -106,10 +121,24 @@ function createOsSalon({ app, health }) {
     if (/^[^\s]+\.[a-z]{2,}(\/.*)?$/i.test(t)) return 'https://' + t;
     return 'https://www.google.com/search?q=' + encodeURIComponent(t);
   }
+  // Applications ajoutées à l'écran d'accueil (fichier propre à cette machine).
+  const fichierApplis = () => path.join(app.getPath('userData'), 'jmh-os-applis.json');
+  function installees() {
+    try { const l = JSON.parse(require('fs').readFileSync(fichierApplis(), 'utf8')); return Array.isArray(l) ? l.filter(id => appli(id)) : []; } catch { return []; }
+  }
 
   // Branche le bureau sur la fenêtre principale de JMH (appelé à chaque création de fenêtre).
   function attach(window, options = {}) {
-    hooks = options; win = window; web = null; webPlein = false; current = 'jmh'; ouverts.clear();
+    hooks = options; win = window; vues.clear(); current = 'jmh'; ouverts.clear();
+    // Moteur castLabs : le module Widevine (lecture protégée) est préparé une fois au démarrage.
+    if (!widevine) {
+      widevine = true;
+      const { components } = require('electron');
+      if (components?.whenReady) components.whenReady()
+        .then(() => console.log('[JMH OS] Widevine prêt', JSON.stringify(components.status?.() || {})))
+        .catch(error => console.log('[JMH OS] Widevine indisponible :', error?.message || error));
+      else console.log('[JMH OS] moteur sans Widevine : Netflix et Spotify ne liront pas les contenus protégés');
+    }
     page = win.contentView;                         // vue de la page JMH
     const root = new View();
     try { win.setContentView(root); root.addChildView(page); }
@@ -130,7 +159,7 @@ function createOsSalon({ app, health }) {
     const enPlace = () => {
       if (!win || win.isDestroyed() || !page) return;
       const [w, h] = win.getContentSize(), b = page.getBounds();
-      const wb = web && !webPlein ? web.getBounds() : null;
+      const v = vueCourante(), wb = v && !v.plein ? v.vue.getBounds() : null;
       if (b.width !== w || b.height !== Math.max(0, h - BAR) || b.y !== 0 || (wb && wb.height !== Math.max(0, h - BAR))) layout();
     };
     page.on?.('bounds-changed', () => setImmediate(enPlace));
@@ -153,7 +182,7 @@ function createOsSalon({ app, health }) {
         deviceScaleFactor: 0, viewSize: voulu, scale: 1 });
     };
     const garde = setInterval(() => { enPlace(); tailleReelle(); }, 1500);
-    win.once('closed', () => { clearInterval(garde); win = null; page = null; web = null; bureau = null; });
+    win.once('closed', () => { clearInterval(garde); btStop(); win = null; page = null; vues.clear(); bureau = null; });
     // L'écran d'accueil d'abord ; la page JMH se charge derrière.
     mode = 'accueil'; layout();
     win.webContents.on('did-finish-load', protectPage);
@@ -183,7 +212,14 @@ function createOsSalon({ app, health }) {
   });
 
   handle('mode', async next => { await setMode(next); return { ok: true, mode }; });
-  handle('fermer', async nom => { if (!['jmh', 'web'].includes(nom)) throw Error('Application inconnue.'); await fermerAppli(nom); return { ok: true }; });
+  handle('fermer', async nom => { if (nom !== 'jmh' && !appli(nom)) throw Error('Application inconnue.'); await fermerAppli(nom); return { ok: true }; });
+  handle('applis', async () => ({ ok: true, catalogue: CATALOGUE, installees: installees() }));
+  handle('applis-installer', async (id, oui) => {
+    if (!CATALOGUE.some(a => a.id === id)) throw Error('Application inconnue.');
+    const liste = installees().filter(x => x !== id); if (oui) liste.push(id);
+    require('fs').writeFileSync(fichierApplis(), JSON.stringify(liste));
+    return { ok: true, installees: liste };
+  });
   handle('jmh', async action => {
     if (!win || win.isDestroyed()) return { ok: false, error: 'JMH n’est pas ouvert.' };
     if (action === 'recharger') { win.webContents.reload(); await setMode('jmh'); }
@@ -191,12 +227,15 @@ function createOsSalon({ app, health }) {
     return { ok: true };
   });
   handle('web', async (action, valeur) => {
-    if (action === 'aller') { const url = adresse(valeur); if (web) web.webContents.loadURL(url).catch(() => {}); else ouvrirWeb(url); await setMode('web'); }
-    else if (!web) await setMode('web');
-    else if (action === 'retour') web.webContents.navigationHistory.goBack();
-    else if (action === 'avant') web.webContents.navigationHistory.goForward();
-    else if (action === 'recharger') { if (web.webContents.isLoading()) web.webContents.stop(); else web.webContents.reload(); }
-    else if (action === 'accueil') web.webContents.loadURL(ACCUEIL_WEB).catch(() => {});
+    // La barre d'adresse et les favoris ouvrent toujours « Internet » ; les boutons agissent sur l'application affichée.
+    if (action === 'aller') { const url = adresse(valeur); if (vues.has('web')) vues.get('web').vue.webContents.loadURL(url).catch(() => {}); else ouvrirAppli('web', url); await setMode('web'); return { ok: true }; }
+    const v = vueCourante();
+    if (!v) { await setMode('web'); return { ok: true }; }
+    const c = v.vue.webContents;
+    if (action === 'retour') c.navigationHistory.goBack();
+    else if (action === 'avant') c.navigationHistory.goForward();
+    else if (action === 'recharger') { if (c.isLoading()) c.stop(); else c.reload(); }
+    else if (action === 'accueil') c.loadURL(appli(current)?.url || ACCUEIL_WEB).catch(() => {});
     etatWeb(); return { ok: true };
   });
   handle('info', async () => {
@@ -245,6 +284,94 @@ function createOsSalon({ app, health }) {
     const r = await run('wpctl', ['get-volume', '@DEFAULT_AUDIO_SINK@']);
     const m = r.out.match(/Volume:\s*([\d.]+)/);
     return { ok: !!m, volume: m ? Number(m[1]) : 0, muet: /MUTED/.test(r.out) };
+  });
+
+  // ── Batterie (ordinateurs portables) : lue dans /sys, rien à installer ──
+  handle('batterie', async () => {
+    const fsx = require('fs'), base = '/sys/class/power_supply';
+    let noms = []; try { noms = fsx.readdirSync(base); } catch {}
+    const lire = (n, f) => { try { return fsx.readFileSync(base + '/' + n + '/' + f, 'utf8').trim(); } catch { return ''; } };
+    // « scope = Device » : pile d'une souris ou d'un casque, pas la batterie de l'ordinateur.
+    const bats = noms.filter(n => lire(n, 'type') === 'Battery' && lire(n, 'scope') !== 'Device');
+    const niveaux = bats.map(b => Number(lire(b, 'capacity'))).filter(n => Number.isFinite(n));
+    if (!niveaux.length) return { ok: true, present: false };
+    const statut = lire(bats[0], 'status');
+    const secteur = noms.some(n => lire(n, 'type') === 'Mains' && lire(n, 'online') === '1');
+    return { ok: true, present: true, niveau: Math.round(niveaux.reduce((a, b) => a + b, 0) / niveaux.length), enCharge: statut === 'Charging', plein: statut === 'Full', secteur };
+  });
+
+  // ── Bluetooth (BlueZ) : enceintes et casques ──
+  // Une session « bluetoothctl » reste ouverte pendant la recherche et l'association (agent « sans code »),
+  // les autres commandes passent par des appels courts.
+  let btSession = null, btArret = null;
+  function btDemarrer() {
+    if (!btSession || btSession.exitCode !== null) {
+      btSession = spawn('bluetoothctl', [], { env: { ...process.env, LC_ALL: 'C.UTF-8' } });
+      btSession.on('error', () => { btSession = null; });
+      btSession.stdout.on('data', () => {}); btSession.stderr.on('data', () => {});
+      btSession.stdin.write('agent NoInputNoOutput\ndefault-agent\n');
+    }
+    clearTimeout(btArret); btArret = setTimeout(btStop, 120000);
+    return btSession;
+  }
+  function btStop() {
+    const s = btSession; btSession = null; clearTimeout(btArret);
+    if (!s) return;
+    try { s.stdin.write('scan off\nquit\n'); } catch {}
+    setTimeout(() => { try { s.kill(); } catch {} }, 1500);
+  }
+  const bt = (...args) => run('bluetoothctl', args, { timeout: 15000 });
+  const estMac = v => typeof v === 'string' && /^[0-9A-F]{2}(:[0-9A-F]{2}){5}$/i.test(v);
+  async function btInfo(mac) {
+    const r = await bt('info', mac);
+    const champ = k => (r.out.match(new RegExp('^\\s*' + k + ':\\s*(.+)$', 'm')) || [])[1] || '';
+    return { nom: champ('Alias') || champ('Name') || mac, apparie: champ('Paired') === 'yes', connecte: champ('Connected') === 'yes' };
+  }
+  // Le son part vers l'enceinte dès qu'elle est connectée.
+  async function sortieSon(nom) {
+    for (let i = 0; i < 8; i++) {
+      const st = await run('wpctl', ['status']);
+      const bloc = (st.out.split(/Sinks:/)[1] || '').split(/Sources:|Filters:|Streams:/)[0];
+      const ligne = bloc.split('\n').find(l => l.includes(nom));
+      const id = ligne && (ligne.match(/(\d+)\.\s/) || [])[1];
+      if (id) { await run('wpctl', ['set-default', id]); return true; }
+      await attendre(1000);
+    }
+    return false;
+  }
+  async function btConnecter(mac) {
+    const s = btDemarrer();
+    let info = await btInfo(mac);
+    if (!info.apparie) {
+      s.stdin.write('pair ' + mac + '\n');
+      for (let i = 0; i < 25 && !(info = await btInfo(mac)).apparie; i++) await attendre(1000);
+      if (!info.apparie) throw Error('Association refusée : mets l’appareil en mode appairage (souvent un appui long sur son bouton Bluetooth), puis réessaie.');
+    }
+    await bt('trust', mac);
+    for (let i = 0; i < 12 && !(info = await btInfo(mac)).connecte; i++) { if (i % 4 === 0) await bt('connect', mac); await attendre(1000); }
+    if (!info.connecte) throw Error('Associé, mais la connexion a échoué. Rallume l’appareil et réessaie.');
+    await sortieSon(info.nom);
+  }
+  handle('bluetooth', async (action, cible) => {
+    let show = await bt('show');
+    if (!show.ok || /No default controller|not available/i.test(show.out + show.err)) return { ok: true, present: false };
+    if (action === 'allumer' || action === 'eteindre') { await bt('power', action === 'allumer' ? 'on' : 'off'); if (action === 'eteindre') btStop(); show = await bt('show'); }
+    const allume = /Powered:\s*yes/.test(show.out);
+    if (action === 'chercher' && allume) btDemarrer().stdin.write('scan on\n');
+    if (action === 'arreter') btStop();
+    if (['connecter', 'deconnecter', 'oublier'].includes(action)) {
+      if (!estMac(cible)) throw Error('Appareil inconnu.');
+      if (action === 'connecter') await btConnecter(cible);
+      else await bt(action === 'oublier' ? 'remove' : 'disconnect', cible);
+    }
+    const lister = async filtre => (await bt('devices', ...(filtre ? [filtre] : []))).out.split('\n')
+      .map(l => l.match(/^Device\s+(\S+)\s+(.+)$/)).filter(Boolean).map(m => ({ mac: m[1], nom: m[2].trim() }));
+    const [tous, apparies, connectes] = await Promise.all([lister(), lister('Paired'), lister('Connected')]);
+    const P = new Set(apparies.map(d => d.mac)), C = new Set(connectes.map(d => d.mac));
+    // Sans nom, bluetoothctl affiche l'adresse (AA-BB-…) : ces appareils-là ne sont pas proposés.
+    const appareils = tous.filter(d => P.has(d.mac) || !/^([0-9A-F]{2}-){5}[0-9A-F]{2}$/i.test(d.nom))
+      .map(d => ({ ...d, apparie: P.has(d.mac), connecte: C.has(d.mac) }));
+    return { ok: true, present: true, allume, recherche: !!btSession, appareils };
   });
 
   // ── Alimentation ──

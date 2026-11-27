@@ -25,9 +25,10 @@
         <button class="tuile tuile-web" data-action="ouvrir-web" role="listitem"><span class="ico" data-ico="web"></span><b>Internet</b><small>Google, YouTube…</small></button>
         <button class="tuile" data-panneau="wifi" role="listitem"><span class="ico" data-ico="wifi"></span><b>Réseau</b><small id="tuileReseau">…</small></button>
         <button class="tuile" data-panneau="son" role="listitem"><span class="ico" data-ico="son"></span><b>Son</b><small id="tuileSon">…</small></button>
-        <button class="tuile" data-action="connexion" role="listitem"><span class="ico" data-ico="nas"></span><b>Connexion au NAS</b><small>Adresse du serveur</small></button>
+        <button class="tuile tuile-applis" data-panneau="applis" role="listitem"><span class="ico" data-ico="applis"></span><b>Applications</b><small>Netflix, Spotify…</small></button>
         <button class="tuile" data-panneau="alimentation" role="listitem"><span class="ico" data-ico="power"></span><b>Éteindre</b><small>ou redémarrer</small></button>
       </div>
+      <div class="mes-applis" id="mesApplis" aria-label="Mes applications" hidden></div>
       <div class="favoris" aria-label="Sites favoris">
         <button data-url="https://www.google.com/">Google</button>
         <button data-url="https://www.youtube.com/">YouTube</button>
@@ -51,9 +52,11 @@
       <button data-action="ouvrir-jmh"><span class="ico" data-ico="jmh"></span>JMH95200</button>
       <button data-action="ouvrir-web"><span class="ico" data-ico="web"></span>Internet</button>
       <div class="menu-favoris"><button data-url="https://www.google.com/">Google</button><button data-url="https://www.youtube.com/">YouTube</button><button data-url="https://www.facebook.com/">Facebook</button></div>
+      <button data-panneau="applis"><span class="ico" data-ico="applis"></span>Applications</button>
       <button data-action="recharger"><span class="ico" data-ico="reload"></span>Recharger JMH</button>
       <button data-panneau="wifi"><span class="ico" data-ico="wifi"></span>Réseau et Wi-Fi</button>
       <button data-panneau="son"><span class="ico" data-ico="son"></span>Son</button>
+      <button data-panneau="bluetooth" id="menuBt" hidden><span class="ico" data-ico="bluetooth"></span>Bluetooth</button>
       <button data-action="connexion"><span class="ico" data-ico="nas"></span>Connexion au NAS</button>
     </nav>
     <div class="menu-pied">
@@ -65,6 +68,19 @@
     <div class="panneau-tete"><h2>Réseau</h2><label class="bascule" id="wifiBascule" hidden><input type="checkbox" id="wifiOn"><span></span>Wi-Fi</label></div>
     <p class="etat" id="reseauEtat">Recherche…</p>
     <div class="reseaux" id="reseaux"></div>
+  </section>
+
+  <section class="panneau panneau-centre" id="panneau-applis" aria-label="Applications" hidden>
+    <div class="panneau-tete"><h2>Applications</h2></div>
+    <p class="etat">Ajoute tes applications à l’écran d’accueil. Chacune garde son propre compte.</p>
+    <div class="catalogue" id="catalogue"></div>
+  </section>
+
+  <section class="panneau panneau-droite" id="panneau-bluetooth" aria-label="Bluetooth" hidden>
+    <div class="panneau-tete"><h2>Bluetooth</h2><label class="bascule" id="btBascule" hidden><input type="checkbox" id="btOn"><span></span>Activé</label></div>
+    <p class="etat" id="btEtat">…</p>
+    <div class="reseaux" id="btAppareils"></div>
+    <button class="petit bt-chercher" id="btChercher" hidden>Rechercher des appareils</button>
   </section>
 
   <section class="panneau panneau-droite" id="panneau-son" aria-label="Son" hidden>
@@ -93,15 +109,19 @@
       <button class="barre-app" data-action="ouvrir-web" id="btnWeb"><span class="ico" data-ico="web"></span><span>Internet</span></button>
       <button class="barre-fermer" data-fermer="web" aria-label="Fermer Internet" title="Fermer"><span class="ico" data-ico="stop"></span></button>
     </div>
+    <div class="taches" id="tachesApplis"></div>
     <form class="barre-web" id="barreWeb" autocomplete="off">
       <button type="button" data-web="retour" aria-label="Page précédente"><span class="ico" data-ico="gauche"></span></button>
       <button type="button" data-web="avant" aria-label="Page suivante"><span class="ico" data-ico="droite"></span></button>
       <button type="button" data-web="recharger" aria-label="Recharger"><span class="ico" data-ico="reload" id="icoRecharger"></span></button>
+      <span class="titre-appli" id="titreAppli"></span>
       <input id="adresseWeb" type="text" spellcheck="false" placeholder="Rechercher sur Google ou taper une adresse" aria-label="Adresse ou recherche">
     </form>
     <div class="barre-espace"></div>
     <button class="barre-icone" data-panneau="wifi" id="icoReseau" aria-label="Réseau"><span class="ico" data-ico="wifi"></span></button>
+    <button class="barre-icone" data-panneau="bluetooth" id="icoBt" aria-label="Bluetooth" hidden><span class="ico" data-ico="bluetooth"></span></button>
     <button class="barre-icone" data-panneau="son" id="icoSon" aria-label="Son"><span class="ico" data-ico="son"></span></button>
+    <div class="barre-batterie" id="batterie" hidden><span class="pile"><i></i></span><b id="batVal"></b></div>
     <div class="barre-heure"><b id="heure">--:--</b><small id="date"></small></div>
     <button class="barre-icone" data-panneau="alimentation" aria-label="Éteindre"><span class="ico" data-ico="power"></span></button>
   </nav>

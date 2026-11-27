@@ -29,7 +29,7 @@ const client = new Set([
   'windows-audio.cs', 'vpn-launcher.ps1', 'vpn-proxy.ps1',
   'public/assets/icon.png', 'public/assets/icon-512.png', 'public/assets/jmh-app-512.png',
   // Bureau de JMH OS Salon (barre des tâches, accueil) : chargé par os-salon.js.
-  'os-salon-preload.js', 'os-salon/bureau.html', 'os-salon/bureau.css', 'os-salon/bureau.js',
+  'os-salon-preload.js', 'os-salon/bureau.html', 'os-salon/bureau.css', 'os-salon/bureau.js', 'os-salon/applis.json',
   'public/design8/fonts/sora-latin-wght-normal.woff2', 'public/design8/fonts/sora-latin-ext-wght-normal.woff2', 'public/design8/fonts/OFL-Sora.txt'
 ].filter(f => fs.existsSync(path.join(CODE, f))));
 

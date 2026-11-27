@@ -1,0 +1,16 @@
+[
+  { "id": "netflix", "nom": "Netflix", "type": "Films et séries", "url": "https://www.netflix.com/browse", "couleur": "#e50914" },
+  { "id": "youtube", "nom": "YouTube", "type": "Vidéos", "url": "https://www.youtube.com/", "couleur": "#ff0033" },
+  { "id": "spotify", "nom": "Spotify", "type": "Musique", "url": "https://open.spotify.com/", "couleur": "#1ed760", "texte": "#000000" },
+  { "id": "deezer", "nom": "Deezer", "type": "Musique", "url": "https://www.deezer.com/fr/", "couleur": "#a238ff" },
+  { "id": "disney", "nom": "Disney+", "type": "Films et séries", "url": "https://www.disneyplus.com/fr-fr", "couleur": "#0e3b8c" },
+  { "id": "prime", "nom": "Prime Video", "type": "Films et séries", "url": "https://www.primevideo.com/", "couleur": "#1a98ff" },
+  { "id": "canal", "nom": "Canal+", "type": "Télévision", "url": "https://www.canalplus.com/", "couleur": "#1b1b1b" },
+  { "id": "francetv", "nom": "france.tv", "type": "Télévision", "url": "https://www.france.tv/", "couleur": "#2c2cff" },
+  { "id": "arte", "nom": "Arte", "type": "Télévision", "url": "https://www.arte.tv/fr/", "couleur": "#fa481c" },
+  { "id": "twitch", "nom": "Twitch", "type": "Directs", "url": "https://www.twitch.tv/", "couleur": "#9146ff" },
+  { "id": "crunchyroll", "nom": "Crunchyroll", "type": "Animés", "url": "https://www.crunchyroll.com/fr", "couleur": "#ff640a" },
+  { "id": "applemusic", "nom": "Apple Music", "type": "Musique", "url": "https://music.apple.com/fr/", "couleur": "#fa2d48" },
+  { "id": "soundcloud", "nom": "SoundCloud", "type": "Musique", "url": "https://soundcloud.com/", "couleur": "#ff5500" },
+  { "id": "facebook", "nom": "Facebook", "type": "Réseau social", "url": "https://www.facebook.com/", "couleur": "#1877f2" }
+]

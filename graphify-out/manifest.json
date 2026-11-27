@@ -1602,15 +1602,15 @@
     "semantic_hash": ""
   },
   "Systeme/JMH-OS-Salon/installation/jmh-os-setup.sh": {
-    "mtime": 1795809055.553799,
-    "seen": 1795809168.05953,
-    "ast_hash": "0c077edb98874cea5a2d0413ee578010",
+    "mtime": 1795810257.1227493,
+    "seen": 1795810803.2741365,
+    "ast_hash": "f056ca254b091657d4d316b14c02b453",
     "semantic_hash": ""
   },
   "Systeme/JMH-OS-Salon/outils/fabriquer-paquet.js": {
-    "mtime": 1795809000.5065172,
-    "seen": 1795809168.0595315,
-    "ast_hash": "70a6899499f5d8ff36bf406d9b682033",
+    "mtime": 1795810424.3866434,
+    "seen": 1795810803.2741382,
+    "ast_hash": "f689d527636ddf9d4ba2916b596c2fea",
     "semantic_hash": ""
   },
   "Systeme/JMH-OS-Salon/outils/serveur-installation.js": {
@@ -1656,21 +1656,21 @@
     "semantic_hash": ""
   },
   "Serveur/code/os-salon-preload.js": {
-    "mtime": 1795807815.0602236,
-    "seen": 1795809168.0593839,
-    "ast_hash": "6e8580b0480ad1fbf86f00becaaf6a29",
+    "mtime": 1795810424.386138,
+    "seen": 1795810803.273979,
+    "ast_hash": "6f64337c26f1addc58f9e30e28eef719",
     "semantic_hash": ""
   },
   "Serveur/code/os-salon.js": {
-    "mtime": 1795808983.3323183,
-    "seen": 1795809168.0593867,
-    "ast_hash": "c40736a62829f4a4230845fc9d4c422c",
+    "mtime": 1795810380.415902,
+    "seen": 1795810803.2739809,
+    "ast_hash": "4d27b32605162f493bb338eedc7aebc2",
     "semantic_hash": ""
   },
   "Serveur/code/os-salon/bureau.js": {
-    "mtime": 1795807815.0617263,
-    "seen": 1795809168.059388,
-    "ast_hash": "1b8b9e2f7091fc086e0adba45ae7d239",
+    "mtime": 1795810652.113791,
+    "seen": 1795810803.273985,
+    "ast_hash": "e901106be0728e2d6c98c7beffcc87bf",
     "semantic_hash": ""
   },
   "Systeme/JMH-OS-Salon/outils/vnc.js": {
@@ -1680,15 +1680,21 @@
     "semantic_hash": ""
   },
   "Serveur/code/os-salon/bureau.html": {
-    "mtime": 1795807815.0607257,
-    "seen": 1795809168.059562,
-    "ast_hash": "7007ad91a797e7512f5436feeb1a8425",
+    "mtime": 1795810424.3871489,
+    "seen": 1795810803.274167,
+    "ast_hash": "7b8011577b4a577bc6030bb553675770",
     "semantic_hash": ""
   },
   "Systeme/JMH-OS-Salon/outils/preparer-cle.js": {
     "mtime": 1795809451.7566512,
     "seen": 1795809867.463199,
     "ast_hash": "82912dc7d6f65b7f3ed85b3f5ba7983b",
+    "semantic_hash": ""
+  },
+  "Serveur/code/os-salon/applis.json": {
+    "mtime": 1795810342.5100555,
+    "seen": 1795810803.273983,
+    "ast_hash": "0e4d4d88e40fe3f53c4351afc6689dc5",
     "semantic_hash": ""
   },
   "Serveur/code/package-lock.json": {

@@ -32,6 +32,8 @@ img { display: block; }
 [data-ico="gauche"] { --m: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M15 5l-7 7 7 7'/%3E%3C/svg%3E"); }
 [data-ico="droite"] { --m: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 5l7 7-7 7'/%3E%3C/svg%3E"); }
 [data-ico="stop"] { --m: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round'%3E%3Cpath d='M6 6l12 12M18 6L6 18'/%3E%3C/svg%3E"); }
+[data-ico="bluetooth"] { --m: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7 7l10 10-5 5V2l5 5L7 17'/%3E%3C/svg%3E"); }
+[data-ico="applis"] { --m: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linejoin='round'%3E%3Crect x='3.5' y='3.5' width='7' height='7' rx='2'/%3E%3Crect x='13.5' y='3.5' width='7' height='7' rx='2'/%3E%3Crect x='3.5' y='13.5' width='7' height='7' rx='2'/%3E%3Crect x='13.5' y='13.5' width='7' height='7' rx='2'/%3E%3C/svg%3E"); }
 [data-ico="lock"] { --m: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2'%3E%3Crect x='5' y='11' width='14' height='10' rx='2'/%3E%3Cpath d='M8 11V8a4 4 0 0 1 8 0v3'/%3E%3C/svg%3E"); }
 
 /* ── Écran d'accueil ── */
@@ -71,6 +73,15 @@ html[data-mode="accueil"] .accueil { display: flex; }
 .menu-favoris { display: flex; flex-wrap: wrap; gap: 6px; padding: 0 12px 8px 48px; }
 .menu-liste .menu-favoris button { display: inline-flex; width: auto; }
 .menu-favoris button { padding: 6px 12px; font-size: 13px; }
+.tuile-applis .ico { color: #ffb347; }
+/* Applications : vignette de couleur avec l'initiale (pas de logo de marque) */
+.vignette { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 12px; font-weight: 700; font-size: 20px; color: #fff; flex: none; box-shadow: inset 0 0 0 1px rgb(255 255 255 / .12); }
+.mes-applis { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 18px; max-width: 1200px; }
+.mes-applis[hidden] { display: none; }
+.mes-applis .appli { display: flex; flex-direction: column; align-items: center; gap: 8px; width: 96px; padding: 12px 6px; border-radius: 16px; font-size: 13px; color: var(--text); transition: background .15s, transform .2s var(--ease); }
+.mes-applis .appli:hover, .mes-applis .appli:focus-visible { background: rgb(255 255 255 / .08); transform: translateY(-3px); }
+.mes-applis .vignette { width: 56px; height: 56px; border-radius: 16px; font-size: 24px; }
+.mes-applis .appli span:last-child { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .accueil-bas { display: flex; justify-content: center; gap: 24px; color: var(--muted); font-size: 13px; }
 
 /* ── Barre des tâches ── */
@@ -88,6 +99,11 @@ html[data-mode="accueil"] .accueil { display: flex; }
 .barre-app.is-active::after { content: ""; position: absolute; left: 50%; bottom: 3px; width: 18px; height: 3px; margin-left: -9px; border-radius: 2px; background: var(--accent); }
 .barre-espace { flex: 1; }
 .barre-tache { display: flex; align-items: center; gap: 2px; }
+.taches { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.barre-app .vignette { width: 26px; height: 26px; border-radius: 7px; font-size: 13px; }
+.titre-appli { display: none; flex: 1; min-width: 0; padding: 0 12px; color: var(--muted); font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+html[data-courante]:not([data-courante="web"]) .barre-web input { display: none; }
+html[data-courante]:not([data-courante="web"]) .titre-appli { display: block; }
 .barre-tache[hidden] { display: none; }
 .barre-tache .barre-app { padding-right: 10px; }
 .barre-fermer { width: 30px; height: 30px !important; border-radius: 8px !important; justify-content: center; color: var(--muted); }
@@ -123,6 +139,14 @@ html[data-mode="menu"]:not(.panneau-ouvert) .voile { display: block; }
 @keyframes monte { from { opacity: 0; transform: translateY(12px); } }
 .panneau-menu { left: 10px; width: 340px; display: flex; flex-direction: column; gap: 10px; }
 .panneau-droite { right: 10px; }
+.panneau-centre { left: 50%; width: min(960px, calc(100vw - 40px)); transform: translateX(-50%); animation: none; }
+.catalogue { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 10px; }
+.carte-appli { display: flex; align-items: center; gap: 12px; padding: 12px; border-radius: 14px; background: var(--surface); }
+.carte-texte { flex: 1; min-width: 0; }
+.carte-texte b { display: block; font-size: 15px; }
+.carte-texte small { color: var(--muted); font-size: 12px; }
+.carte-actions { display: flex; gap: 6px; }
+.carte-actions .bouton { height: 32px; padding: 0 12px; border-radius: 999px; font-size: 13px; }
 .menu-tete { display: flex; align-items: center; gap: 12px; padding: 4px 6px 10px; border-bottom: 1px solid var(--line); }
 .menu-tete img { width: 44px; height: 44px; border-radius: 12px; }
 .menu-tete b { display: block; font-size: 16px; }
@@ -166,6 +190,20 @@ html[data-mode="menu"]:not(.panneau-ouvert) .voile { display: block; }
 .filaire { display: flex; align-items: center; gap: 12px; padding: 12px; border-radius: 12px; background: var(--surface); margin-bottom: 8px; }
 .filaire .ico { color: var(--accent); }
 .filaire small { display: block; color: var(--muted); font-size: 12px; }
+
+.reseau small.autre { color: var(--muted); }
+.bt-chercher { margin-top: 10px; }
+.bt-chercher[hidden], .barre-icone[hidden], #menuBt[hidden] { display: none; }
+#btAppareils form { flex-wrap: wrap; }
+
+/* Batterie (portables) */
+.barre-batterie { display: flex; align-items: center; gap: 7px; padding: 0 8px; font-size: 13px; font-variant-numeric: tabular-nums; color: var(--text); }
+.barre-batterie[hidden] { display: none; }
+.pile { position: relative; display: block; width: 24px; height: 12px; padding: 1.5px; border: 1.5px solid currentColor; border-radius: 3px; }
+.pile::after { content: ""; position: absolute; right: -4px; top: 2.5px; width: 2px; height: 4px; border-radius: 0 1px 1px 0; background: currentColor; }
+.pile i { display: block; height: 100%; width: var(--niv, 50%); border-radius: 1px; background: currentColor; }
+.barre-batterie.charge .pile i { background: var(--accent); }
+.barre-batterie.faible { color: #ff6b6b; }
 
 .son-ligne { display: flex; align-items: center; gap: 14px; padding: 8px 4px; }
 .son-ligne b { width: 44px; text-align: right; font-variant-numeric: tabular-nums; }

@@ -4,9 +4,12 @@
 set -eu
 
 SOURCE="${JMH_OS_SOURCE:?adresse des fichiers d'installation manquante}"
-ELECTRON_VERSION="44.7.2"
+# Moteur : Electron de castLabs (ECS), identique à Electron avec en plus le module Widevine (Netflix, Spotify…).
+# L'empreinte de l'archive est figée ici : un fichier modifié sur le serveur est refusé.
+ELECTRON_VERSION="44.10.1+wvcus"
 ELECTRON_ZIP="electron-v${ELECTRON_VERSION}-linux-x64.zip"
-ELECTRON_URL="https://github.com/electron/electron/releases/download/v${ELECTRON_VERSION}"
+ELECTRON_URL="https://github.com/castlabs/electron-releases/releases/download/v44.10.1%2Bwvcus/electron-v44.10.1%2Bwvcus-linux-x64.zip"
+ELECTRON_SHA256="ee726ff1e8db21a1975b827063cb9d1f6fd024122d6ae07da4661451a00daa93"
 DEST=/opt/jmh
 log() { echo "[JMH OS] $*"; }
 
@@ -24,13 +27,13 @@ rm -rf "$DEST/client" "$DEST/systeme"; mkdir -p "$DEST"
 tar -xzf "$tmp/paquet.tar.gz" -C "$DEST"
 cp "$tmp/paquet.sha256" "$DEST/paquet.sha256"
 
-log "3/7 Moteur Electron ${ELECTRON_VERSION} (téléchargé depuis le dépôt officiel, empreinte vérifiée)"
-if [ ! -x "$DEST/electron/electron" ] || [ "$(cat "$DEST/electron/version" 2>/dev/null)" != "$ELECTRON_VERSION" ]; then
-  curl -fsSL "$ELECTRON_URL/$ELECTRON_ZIP" -o "$tmp/$ELECTRON_ZIP"
-  curl -fsSL "$ELECTRON_URL/SHASUMS256.txt" -o "$tmp/SHASUMS256.txt"
-  ( cd "$tmp" && grep " \*\?$ELECTRON_ZIP\$" SHASUMS256.txt | sed 's/ \*/  /' | sha256sum -c - )
+log "3/7 Moteur Electron ${ELECTRON_VERSION} (castLabs, empreinte vérifiée)"
+if [ ! -x "$DEST/electron/electron" ] || [ "$(cat "$DEST/electron/.jmh-moteur" 2>/dev/null)" != "$ELECTRON_VERSION" ]; then
+  curl -fsSL "$ELECTRON_URL" -o "$tmp/$ELECTRON_ZIP"
+  echo "$ELECTRON_SHA256  $tmp/$ELECTRON_ZIP" | sha256sum -c -
   rm -rf "$DEST/electron"; mkdir -p "$DEST/electron"
   unzip -q "$tmp/$ELECTRON_ZIP" -d "$DEST/electron"
+  echo "$ELECTRON_VERSION" > "$DEST/electron/.jmh-moteur"
 fi
 chown root:root "$DEST/electron/chrome-sandbox"; chmod 4755 "$DEST/electron/chrome-sandbox"
 install -m 0755 "$DEST/systeme/jmh-session" "$DEST/jmh-session"
@@ -58,6 +61,11 @@ systemctl daemon-reload 2>/dev/null || true
 
 log "Bureau : trousseau de clés, Wi-Fi, son et extinction"
 apt-get install -y --no-install-recommends gnome-keyring libsecret-1-0 dbus-user-session polkitd >/dev/null || log "(paquets du bureau non installés : réseau ?)"
+# Bluetooth : enceintes et casques (le son passe par PipeWire). Le groupe « bluetooth » donne accès à BlueZ.
+apt-get install -y --no-install-recommends bluez libspa-0.2-bluetooth rfkill >/dev/null || log "(Bluetooth non installé : réseau ?)"
+getent group bluetooth >/dev/null && usermod -aG bluetooth jmh
+rfkill unblock bluetooth 2>/dev/null || true
+systemctl enable bluetooth.service >/dev/null 2>&1 || true
 # Clé du trousseau : aléatoire, propre à cette machine, chiffrée par systemd (puce TPM si présente).
 install -d -m 0700 /etc/jmh-os
 if [ ! -s /etc/jmh-os/trousseau.cred ] && [ ! -s /etc/jmh-os/trousseau.cle ]; then

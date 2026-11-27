@@ -9,6 +9,13 @@
     wifiConnecter: async () => ({ ok: true }), wifiOublier: async () => ({ ok: true }), wifiRadio: async () => ({ ok: true }),
     son: async v => ({ ok: true, volume: typeof v === 'number' ? v : .6, muet: false }), alimentation: async () => ({ ok: false, error: 'Aperçu' }),
     web: async () => ({ ok: true }), onWeb() {},
+    bluetooth: async () => ({ ok: true, present: true, allume: true, recherche: false, appareils: [{ mac: 'AA:BB:CC:DD:EE:01', nom: 'JBL Flip 5', apparie: true, connecte: true }, { mac: 'AA:BB:CC:DD:EE:02', nom: 'Enceinte salon', apparie: false, connecte: false }] }),
+    batterie: async () => ({ ok: true, present: true, niveau: 72, enCharge: false, secteur: false }),
+    applis: async () => ({ ok: true, installees: ['netflix', 'spotify', 'youtube'], catalogue: [
+      { id: 'netflix', nom: 'Netflix', type: 'Films et séries', couleur: '#e50914' }, { id: 'youtube', nom: 'YouTube', type: 'Vidéos', couleur: '#ff0033' },
+      { id: 'spotify', nom: 'Spotify', type: 'Musique', couleur: '#1ed760', texte: '#000000' }, { id: 'deezer', nom: 'Deezer', type: 'Musique', couleur: '#a238ff' },
+      { id: 'disney', nom: 'Disney+', type: 'Films et séries', couleur: '#0e3b8c' }, { id: 'arte', nom: 'Arte', type: 'Télévision', couleur: '#fa481c' }] }),
+    applisInstaller: async (id, oui) => ({ ok: true, installees: oui ? ['netflix', 'spotify', 'youtube', id] : ['netflix', 'spotify', 'youtube'].filter(x => x !== id) }),
     onMode() {}, onToast() {}, onJmh() {}
   };
   const $ = id => document.getElementById(id);
@@ -16,13 +23,13 @@
   const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text !== undefined) n.textContent = text; return n; };
   let base = 'accueil', ouvert = null;
   const ouverts = new Set();
-  function taches() { $('tacheJmh').hidden = !ouverts.has('jmh'); $('tacheWeb').hidden = !ouverts.has('web'); }
+  function taches() { $('tacheJmh').hidden = !ouverts.has('jmh'); $('tacheWeb').hidden = !ouverts.has('web'); dessinerTaches(); }
 
   // ── Modes : accueil (plein écran), jmh / web (application au-dessus de la barre), menu (panneau ouvert) ──
   function afficher(nouvelle) {
     base = nouvelle;
     html.dataset.mode = base === 'accueil' ? 'accueil' : 'barre';
-    if (base !== 'accueil') { html.dataset.app = base; ouverts.add(base); }
+    if (base !== 'accueil') { html.dataset.app = base === 'jmh' ? 'jmh' : 'web'; html.dataset.courante = base; ouverts.add(base); }
     taches();
     $('btnAccueil').classList.toggle('is-active', base === 'accueil');
     $('btnJmh').classList.toggle('is-active', base === 'jmh');
@@ -41,6 +48,7 @@
     if (base !== 'accueil') { html.dataset.mode = 'menu'; os.mode('menu'); }
     if (nom === 'wifi') chargerReseau();
     if (nom === 'son') chargerSon();
+    if (nom === 'bluetooth') chargerBt();
     if (nom === 'alimentation') { $('alimEtat').textContent = 'Appuie deux fois pour confirmer.'; document.querySelectorAll('.alim button').forEach(b => b.classList.remove('is-confirm')); }
     setTimeout(() => p.querySelector('button, input')?.focus(), 30);
   }
@@ -59,6 +67,7 @@
 
   document.addEventListener('click', async e => {
     const f = e.target.closest('[data-fermer]'); if (f) { fermer(false); const nom = f.dataset.fermer; ouverts.delete(nom); taches(); if (base === nom) afficher('accueil'); os.fermer(nom); return; }
+    const ap = e.target.closest('[data-appli]'); if (ap) { montrer(ap.dataset.appli); return; }
     const p = e.target.closest('[data-panneau]'); if (p) { ouvrir(p.dataset.panneau); return; }
     const u = e.target.closest('[data-url]'); if (u) { fermer(false); afficher('web'); os.web('aller', u.dataset.url); return; }
     const w = e.target.closest('[data-web]'); if (w) { os.web(w.dataset.web); return; }
@@ -87,7 +96,46 @@
     document.querySelector('[data-web="retour"]').disabled = !etat.retour;
     document.querySelector('[data-web="avant"]').disabled = !etat.avant;
     $('icoRecharger').dataset.ico = etat.charge ? 'stop' : 'reload';
+    $('titreAppli').textContent = etat.titre || '';
   });
+
+  // ── Applications (Netflix, Spotify…) ──
+  let catalogue = [], installees = [];
+  const appliDe = id => catalogue.find(a => a.id === id);
+  function vignette(a) {
+    const v = el('span', 'vignette', a.nom.charAt(0).toUpperCase());
+    v.style.background = a.couleur || '#333'; v.style.color = a.texte || '#fff';
+    return v;
+  }
+  function dessinerTaches() {
+    $('tachesApplis').replaceChildren(...[...ouverts].filter(id => id !== 'jmh' && id !== 'web').map(appliDe).filter(Boolean).map(a => {
+      const t = el('div', 'barre-tache'), b = el('button', 'barre-app' + (base === a.id ? ' is-active' : '')), x = el('button', 'barre-fermer'), i = el('span', 'ico');
+      b.dataset.appli = a.id; b.append(vignette(a), el('span', '', a.nom));
+      x.dataset.fermer = a.id; x.setAttribute('aria-label', 'Fermer ' + a.nom); x.title = 'Fermer'; i.dataset.ico = 'stop'; x.append(i);
+      t.append(b, x); return t;
+    }));
+  }
+  function dessinerApplis() {
+    $('mesApplis').replaceChildren(...installees.map(appliDe).filter(Boolean).map(a => {
+      const b = el('button', 'appli'); b.dataset.appli = a.id; b.append(vignette(a), el('span', '', a.nom)); return b;
+    }));
+    $('mesApplis').hidden = !installees.length;
+    $('catalogue').replaceChildren(...catalogue.map(a => {
+      const present = installees.includes(a.id), carte = el('div', 'carte-appli'), texte = el('div', 'carte-texte'), actions = el('div', 'carte-actions');
+      texte.append(el('b', '', a.nom), el('small', '', a.type || ''));
+      const ouvrirB = el('button', 'petit', 'Ouvrir'); ouvrirB.dataset.appli = a.id;
+      const ajout = el('button', present ? 'petit' : 'bouton', present ? 'Retirer' : 'Ajouter');
+      ajout.addEventListener('click', async () => {
+        const r = await os.applisInstaller(a.id, !present);
+        if (!r.ok) { toast(r.error || 'Échec.'); return; }
+        installees = r.installees; dessinerApplis();
+        toast(present ? a.nom + ' est retiré de l’accueil.' : a.nom + ' est ajouté à l’accueil.');
+      });
+      actions.append(ouvrirB, ajout); carte.append(vignette(a), texte, actions); return carte;
+    }));
+    dessinerTaches();
+  }
+  os.applis().then(r => { if (r.ok) { catalogue = r.catalogue; installees = r.installees; dessinerApplis(); } });
 
   // ── Heure ──
   function horloge() {
@@ -180,6 +228,66 @@
   $('sonNiveau').addEventListener('input', e => { $('sonValeur').textContent = e.target.value + ' %'; clearTimeout(attenteSon); attenteSon = setTimeout(async () => afficherSon(await os.son(Number(e.target.value) / 100)), 80); });
   $('sonMuet').addEventListener('click', async () => afficherSon(await os.son('muet')));
   chargerSon();
+
+  // ── Bluetooth ──
+  let btRecherche = null;
+  function afficherBt(r) {
+    if (!r || !r.ok) return;
+    $('icoBt').hidden = $('menuBt').hidden = !r.present;
+    if (!r.present) { $('btEtat').textContent = 'Cet appareil n’a pas de Bluetooth.'; $('btBascule').hidden = $('btChercher').hidden = true; $('btAppareils').replaceChildren(); return; }
+    $('btBascule').hidden = false; $('btOn').checked = r.allume;
+    $('btChercher').hidden = !r.allume;
+    $('btChercher').textContent = r.recherche ? 'Recherche en cours…' : 'Rechercher des appareils';
+    if (!r.allume) { $('btEtat').textContent = 'Le Bluetooth est coupé.'; $('btAppareils').replaceChildren(); return; }
+    const liste = [...r.appareils].sort((a, b) => b.connecte - a.connecte || b.apparie - a.apparie || a.nom.localeCompare(b.nom));
+    $('btEtat').textContent = liste.length ? (r.recherche ? 'Choisis ton appareil (mets-le en mode appairage) :' : 'Tes appareils :') : r.recherche ? 'Recherche… mets ton enceinte en mode appairage.' : 'Aucun appareil. Lance une recherche.';
+    $('btAppareils').replaceChildren(...liste.map(d => {
+      const item = el('div', 'reseau' + (d.connecte ? ' is-active' : '')), b = el('button'), ic = el('span', 'ico');
+      b.type = 'button'; ic.dataset.ico = 'bluetooth'; b.append(ic, el('span', 'nom', d.nom));
+      if (d.connecte) b.append(el('small', '', 'Connecté')); else if (d.apparie) b.append(el('small', 'autre', 'Associé'));
+      b.addEventListener('click', () => actionsBt(item, d)); item.append(b); return item;
+    }));
+  }
+  function actionsBt(item, d) {
+    document.querySelectorAll('#btAppareils form').forEach(f => f.remove());
+    const f = el('form');
+    const bouton = (texte, action, cls = 'petit') => {
+      const x = el('button', cls, texte); x.type = 'button';
+      x.addEventListener('click', async () => {
+        f.querySelectorAll('button').forEach(y => { y.disabled = true; }); x.textContent = action === 'connecter' ? 'Connexion…' : '…';
+        const r = await os.bluetooth(action, d.mac);
+        if (!r.ok) toast(r.error || 'Échec.'); else if (action === 'connecter') toast(d.nom + ' est connecté : le son passe par lui.');
+        afficherBt(r.ok ? r : await os.bluetooth());
+      });
+      return x;
+    };
+    if (d.connecte) f.append(bouton('Déconnecter', 'deconnecter'), bouton('Oublier', 'oublier'));
+    else f.append(bouton('Connecter', 'connecter', 'bouton'), ...(d.apparie ? [bouton('Oublier', 'oublier')] : []));
+    item.append(f);
+  }
+  const chargerBt = async () => afficherBt(await os.bluetooth());
+  $('btOn').addEventListener('change', async e => afficherBt(await os.bluetooth(e.target.checked ? 'allumer' : 'eteindre')));
+  $('btChercher').addEventListener('click', async () => {
+    afficherBt(await os.bluetooth('chercher'));
+    clearInterval(btRecherche); let tours = 0;
+    btRecherche = setInterval(async () => {
+      if (ouvert !== 'bluetooth' || ++tours > 10) { clearInterval(btRecherche); btRecherche = null; afficherBt(await os.bluetooth('arreter')); return; }
+      afficherBt(await os.bluetooth());
+    }, 3000);
+  });
+  chargerBt();
+
+  // ── Batterie ──
+  async function batterie() {
+    const r = await os.batterie(), b = $('batterie');
+    if (!r.ok || !r.present) { b.hidden = true; return; }
+    b.hidden = false; $('batVal').textContent = r.niveau + ' %';
+    b.style.setProperty('--niv', Math.max(4, r.niveau) + '%');
+    b.classList.toggle('charge', r.enCharge || r.secteur);
+    b.classList.toggle('faible', r.niveau <= 15 && !r.secteur);
+    b.title = r.plein ? 'Batterie pleine' : r.enCharge ? 'En charge' : r.secteur ? 'Sur secteur' : 'Sur batterie';
+  }
+  batterie(); setInterval(batterie, 30000);
 
   // ── Éteindre / redémarrer (deux appuis) ──
   document.querySelectorAll('.alim button').forEach(b => b.addEventListener('click', async () => {
