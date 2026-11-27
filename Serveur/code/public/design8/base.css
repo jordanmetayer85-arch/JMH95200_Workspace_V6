@@ -28,7 +28,7 @@ small { font-size: var(--text-s); }
 hr { border: 0; border-top: 1px solid var(--line); margin: 16px 0; }
 ::selection { background: var(--accent); color: var(--accent-ink); }
 :focus { outline: none; }
-:focus-visible { box-shadow: var(--focus); border-radius: var(--radius-s); }
+:focus-visible { box-shadow: var(--focus); }
 
 /* Masquage : toutes les variantes historiques utilisées par le code */
 .hidden, [hidden], .studio-retired, .mobile-only { display: none !important; }
