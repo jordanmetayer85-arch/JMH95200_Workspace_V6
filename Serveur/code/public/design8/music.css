@@ -121,7 +121,7 @@ body:has(.music-dock:not(.hidden)) .app > main { padding-bottom: 100px; }
 .music-dock-track-copy span { color: var(--text-muted); font-size: var(--text-s); }
 .music-dock-center { display: flex; flex-direction: column; align-items: center; gap: 6px; min-width: 0; }
 .music-play-controls { display: flex; align-items: center; gap: 8px; }
-.music-play-button { width: 44px; height: 44px; display: grid; place-items: center; padding: 0; border: 0; border-radius: 50%; background: var(--accent); color: var(--accent-ink); box-shadow: 0 6px 18px color-mix(in srgb, var(--accent) 35%, transparent); }
+.music-play-button { width: 44px; height: 44px; display: grid; place-items: center; padding: 0; border: 0; border-radius: 50%; background: var(--accent); color: var(--accent-ink); box-shadow: 0 2px 8px rgba(0, 0, 0, .35); }
 .music-play-button:hover { transform: scale(1.05); }
 .music-play-button svg, .music-icon-button svg { width: 20px; height: 20px; }
 .jmh-ico { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
