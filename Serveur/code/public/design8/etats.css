@@ -1,0 +1,58 @@
+/* JMH 8 · États pilotés par le JavaScript (classes et attributs ajoutés ou retirés à l'exécution).
+   Repris des anciennes feuilles de style : sans ces règles, un élément masqué réapparaîtrait. */
+
+.cinema-inline-status:empty, .cinema-status:empty, .music-status:empty, .music-inline-status:empty,
+.music-player-status:empty, .music-description:empty, .login-feedback:empty, .d74-queue:empty,
+.d74-space p:empty, .jmh-navigation-trail:empty, #musicEqMessage:empty,
+.settings-search-status:empty, #storageTableBody tr.f71-tile > td:last-child:empty { display: none; }
+.d74-space:has(p:empty) { display: none; }
+.applications-group.d74-out, .studio-app-card.d74-out { display: none !important; }
+.music-dock audio { display: none; }
+
+/* Mini-lecteur : réduit dans un coin quand on quitte la rubrique Musique */
+.app .music-dock.music-dock-compact { left: auto; right: 16px; bottom: 16px; width: 340px; max-width: calc(100vw - 32px); grid-template-columns: minmax(0, 1fr) 34px; gap: 10px; padding: 12px 14px; }
+.music-dock-compact .music-dock-track { grid-column: 1; grid-row: 1; }
+.music-dock-compact .music-dock-track .music-mini-art { width: 40px; height: 40px; }
+.music-dock-compact .music-dock-center { grid-column: 1 / -1; grid-row: 2; }
+.music-dock-compact .music-play-button { width: 36px; height: 36px; }
+.music-dock-compact #musicDockFavorite, .music-dock-compact .music-dock-side, .music-dock-compact .music-seek { display: none; }
+.music-dock-compact .music-dock-library { position: static; grid-column: 2; grid-row: 1; width: 34px; height: 34px; }
+.music-dock:not(.music-dock-compact) .music-dock-library, .music-dock:not(.music-dock-compact) .jmh-mini-hide { display: none; }
+.music-dock-compact .jmh-mini-hide { right: 12px; }
+body:has(.music-dock-compact:not(.hidden)) .app > main { padding-bottom: 0; }
+
+/* Mini-lecteur rangé sur le bord droit, avec un onglet pour le faire revenir */
+body.jmh-mini-hidden .app .music-dock.music-dock-compact { transform: translateX(calc(100% + 40px)); opacity: 0; pointer-events: none; }
+.jmh-mini-tab { position: fixed; z-index: 61; right: 0; bottom: 96px; display: flex; align-items: center; gap: 8px; padding: 10px 12px; border: 1px solid var(--line); border-right: 0; border-radius: var(--radius) 0 0 var(--radius); background: var(--surface-2); color: var(--text); box-shadow: var(--shadow); transform: translateX(110%); transition: transform var(--speed) var(--ease); }
+body.jmh-mini-hidden.jmh-mini-available .jmh-mini-tab { transform: none; }
+.jmh-mini-tab svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.jmh-mini-bars { display: flex; align-items: flex-end; gap: 2px; height: 16px; }
+.jmh-mini-bars i { width: 3px; height: 6px; border-radius: 2px; background: var(--accent); }
+body.jmh-mini-playing .jmh-mini-bars i { animation: jmh-bars 1s ease-in-out infinite; }
+.jmh-mini-bars i:nth-child(2) { animation-delay: .2s; }
+.jmh-mini-bars i:nth-child(3) { animation-delay: .4s; }
+@keyframes jmh-bars { 50% { height: 16px; } }
+@media (prefers-reduced-motion: reduce) { body.jmh-mini-playing .jmh-mini-bars i { animation: none; } }
+@media (max-width: 760px) { .app .music-dock.music-dock-compact { right: 8px; left: 8px; width: auto; bottom: 76px; } .jmh-mini-tab { bottom: 150px; } }
+
+/* Filtres de la galerie : la plage de dates ne s'ouvre qu'à la demande */
+.g71-bar > label > .g71-lab { display: none; }
+.g71-bar > label.gallery-search { flex-direction: row; align-items: center; }
+.g71-bar .gallery-search > svg { bottom: auto; }
+.g71-toggle { display: inline-flex; align-items: center; gap: 8px; padding: 0 16px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface-2); color: var(--text); font-weight: 600; }
+.g71-toggle:hover { background: var(--surface-3); }
+.g71-toggle[aria-expanded="true"] { border-color: var(--accent); color: var(--accent); }
+.g71-toggle svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.g71-bar .g71-more { display: none; }
+.g71-bar.g71-open .g71-more { display: flex; flex-wrap: wrap; }
+.g71-bar .g71-more > label { flex-direction: row; align-items: center; gap: 8px; }
+.gallery-extra-volume { display: none; }
+
+@media (max-width: 760px) {
+  .file-space-tabs { align-self: stretch; }
+  .file-space-tabs button { flex: 1; height: auto; min-height: 40px; padding: 6px 10px; font-size: var(--text-s); line-height: 1.25; }
+  .storage-search-row .jmh-field { flex: 1 1 100%; }
+  .storage-search-row button { flex: 1; }
+}
+
+@media (max-width: 760px) { .gallery-filterbar > label.gallery-search { flex: 1 1 100%; } }
