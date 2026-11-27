@@ -1,0 +1,8 @@
+[Plymouth Theme]
+Name=JMH
+Description=Écran de démarrage de JMH OS Salon
+ModuleName=script
+
+[script]
+ImageDir=/usr/share/plymouth/themes/jmh
+ScriptFile=/usr/share/plymouth/themes/jmh/jmh.script

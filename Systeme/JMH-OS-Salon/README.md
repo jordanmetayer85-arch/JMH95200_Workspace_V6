@@ -1,0 +1,48 @@
+# JMH OS Salon
+
+Un ordinateur qui démarre directement sur JMH, comme un boîtier TV : pas de Windows, pas de bureau, pas d'icônes. On allume, le logo JMH apparaît, puis JMH s'ouvre en plein écran, déjà relié au NAS.
+
+Tout est libre : la base est **Debian 13**, l'affichage plein écran est assuré par **Cage** (un compositeur Wayland fait pour les bornes), et l'application est **le même client JMH que sous Windows**, lancé avec **Electron 44.7.2** pour Linux.
+
+## Ce que fait le système
+
+| Étape | Ce qui se passe |
+|---|---|
+| Allumage | GRUB est masqué, l'écran de démarrage JMH (logo qui respire) s'affiche |
+| Session | Le compte `jmh` (sans mot de passe, sans droits d'administration) ouvre Cage sur l'écran 1 |
+| Application | JMH s'ouvre en plein écran. S'il se ferme ou plante, il est relancé en 2 secondes |
+| Connexion au NAS | Adresse `https://192.168.1.27:3443` et empreinte du certificat déjà intégrées au client JMH. Au premier lancement, l'assistant de connexion de JMH s'affiche si besoin |
+| Mises à jour | Debian applique tout seul ses mises à jour de sécurité. L'interface JMH vient du NAS : elle est à jour dès que le NAS l'est |
+| Maintenance | `Ctrl + Alt + F2` ouvre une console. Le compte `jmhadmin` (mot de passe choisi à l'installation) peut administrer avec `sudo` |
+
+## Organisation des fichiers
+
+```
+installation/preseed.cfg       réponses automatiques de l'installateur Debian
+installation/jmh-os-setup.sh   transforme le Debian installé en JMH OS Salon
+systeme/jmh-salon.service      service qui lance Cage et JMH sur l'écran 1
+systeme/jmh-session            commande de lancement de JMH (Wayland)
+systeme/plymouth/              écran de démarrage JMH
+systeme/os-release-jmh         nom et version du système
+outils/fabriquer-paquet.js     prépare le dossier dist/ (client JMH + réglages)
+outils/serveur-installation.js sert dist/ pendant une installation de test
+```
+
+## Installer (test dans VMware ou sur un PC)
+
+1. Sur ce PC : `node outils/fabriquer-paquet.js` puis `node outils/serveur-installation.js`. Le serveur affiche l'adresse à utiliser.
+2. Démarrer la machine (ou la machine virtuelle) sur l'image officielle **Debian 13 netinst** (amd64).
+3. Au menu de démarrage : **Advanced options › Automated install**, puis saisir l'adresse affichée, par exemple
+   `http://192.168.1.50:8095/preseed.cfg`.
+4. L'installateur pose deux questions : le **disque** à utiliser (il sera effacé) et le **mot de passe** du compte d'administration `jmhadmin`. Tout le reste est automatique.
+5. Au redémarrage, la machine ouvre JMH.
+
+Aucun mot de passe n'est écrit dans ces fichiers. Le mot de passe de ton compte JMH se tape dans JMH, comme sur Windows.
+
+## Limites de la version 0.1
+
+- Les outils propres à Windows ne fonctionnent pas : réglage du son par Windows, dictée Windows, proxy VPN « mode Windows », page Ordinateur. Le reste de JMH fonctionne : films, musique, photos, fichiers, VPN « mode JMH ».
+- Le client JMH désactive l'accélération graphique (choix fait pour Windows). À réactiver sous Linux si la lecture des films 4K manque de fluidité.
+- Pas encore de bouton « Éteindre » dans JMH : le bouton d'alimentation de l'ordinateur éteint proprement la machine.
+- Le Wi-Fi se règle pour l'instant depuis la console de maintenance (`nmtui`). Un écran Wi-Fi dans JMH est prévu.
+- Pour une clé USB « qui s'installe toute seule » sans serveur sur le PC, une image ISO personnalisée sera fabriquée ensuite (par exemple avec GitHub Actions).

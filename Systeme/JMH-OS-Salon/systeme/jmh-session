@@ -1,0 +1,5 @@
+#!/bin/sh
+# Session du salon : lance l'application JMH (le même client que sous Windows) en plein écran dans Cage.
+# Si JMH se ferme, systemd la relance (jmh-salon.service, Restart=always).
+export ELECTRON_OZONE_PLATFORM_HINT=wayland
+exec /opt/jmh/electron/electron /opt/jmh/client --ozone-platform=wayland --jmh-os-salon

@@ -53,3 +53,6 @@ atelier-omniroute/
 *.tmp
 Sauvegardes/*.zip
 *.original-*
+
+# JMH OS Salon : dossier fabriqué par outils/fabriquer-paquet.js
+Systeme/JMH-OS-Salon/dist/

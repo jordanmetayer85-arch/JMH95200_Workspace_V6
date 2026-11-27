@@ -1,0 +1,6 @@
+NAME="JMH OS Salon"
+VERSION="0.1"
+ID=jmh-os-salon
+ID_LIKE=debian
+PRETTY_NAME="JMH OS Salon 0.1 (base Debian 13)"
+HOME_URL="https://github.com/jordanmetayer85-arch/JMH95200_Workspace_V6"

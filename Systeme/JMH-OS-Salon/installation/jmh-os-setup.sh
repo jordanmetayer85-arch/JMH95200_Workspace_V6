@@ -1,0 +1,61 @@
+#!/bin/sh
+# JMH OS Salon — transforme un Debian 13 minimal en boîtier qui démarre directement sur JMH.
+# Lancé par l'installateur (preseed), en root, dans le système installé. Rejouable sans risque.
+set -eu
+
+SOURCE="${JMH_OS_SOURCE:?adresse des fichiers d'installation manquante}"
+ELECTRON_VERSION="44.7.2"
+ELECTRON_ZIP="electron-v${ELECTRON_VERSION}-linux-x64.zip"
+ELECTRON_URL="https://github.com/electron/electron/releases/download/v${ELECTRON_VERSION}"
+DEST=/opt/jmh
+log() { echo "[JMH OS] $*"; }
+
+log "1/7 Compte du salon"
+id jmh >/dev/null 2>&1 || useradd --create-home --shell /usr/sbin/nologin --comment "JMH Salon" jmh
+for g in video audio render input; do getent group "$g" >/dev/null && usermod -aG "$g" jmh; done
+passwd -l jmh >/dev/null
+
+log "2/7 Paquet JMH (application et réglages du système)"
+tmp=$(mktemp -d)
+curl -fsSL "$SOURCE/jmh-os-paquet.tar.gz" -o "$tmp/paquet.tar.gz"
+curl -fsSL "$SOURCE/jmh-os-paquet.sha256" -o "$tmp/paquet.sha256"
+( cd "$tmp" && echo "$(cat paquet.sha256)  paquet.tar.gz" | sha256sum -c - )
+rm -rf "$DEST/client" "$DEST/systeme"; mkdir -p "$DEST"
+tar -xzf "$tmp/paquet.tar.gz" -C "$DEST"
+
+log "3/7 Moteur Electron ${ELECTRON_VERSION} (téléchargé depuis le dépôt officiel, empreinte vérifiée)"
+if [ ! -x "$DEST/electron/electron" ] || [ "$(cat "$DEST/electron/version" 2>/dev/null)" != "$ELECTRON_VERSION" ]; then
+  curl -fsSL "$ELECTRON_URL/$ELECTRON_ZIP" -o "$tmp/$ELECTRON_ZIP"
+  curl -fsSL "$ELECTRON_URL/SHASUMS256.txt" -o "$tmp/SHASUMS256.txt"
+  ( cd "$tmp" && grep " \*\?$ELECTRON_ZIP\$" SHASUMS256.txt | sed 's/ \*/  /' | sha256sum -c - )
+  rm -rf "$DEST/electron"; mkdir -p "$DEST/electron"
+  unzip -q "$tmp/$ELECTRON_ZIP" -d "$DEST/electron"
+fi
+chown root:root "$DEST/electron/chrome-sandbox"; chmod 4755 "$DEST/electron/chrome-sandbox"
+install -m 0755 "$DEST/systeme/jmh-session" "$DEST/jmh-session"
+
+log "4/7 Démarrage direct sur JMH (session Cage sur l'écran 1)"
+install -m 0644 "$DEST/systeme/jmh-salon.service" /etc/systemd/system/jmh-salon.service
+systemctl disable getty@tty1.service >/dev/null 2>&1 || true
+systemctl enable jmh-salon.service
+systemctl set-default graphical.target
+
+log "5/7 Écran de démarrage JMH"
+mkdir -p /usr/share/plymouth/themes/jmh
+cp "$DEST/systeme/plymouth/"* /usr/share/plymouth/themes/jmh/
+plymouth-set-default-theme -R jmh
+
+log "6/7 Démarrage silencieux"
+sed -i 's/^GRUB_TIMEOUT=.*/GRUB_TIMEOUT=0/' /etc/default/grub
+grep -q '^GRUB_TIMEOUT_STYLE=' /etc/default/grub && sed -i 's/^GRUB_TIMEOUT_STYLE=.*/GRUB_TIMEOUT_STYLE=hidden/' /etc/default/grub || echo 'GRUB_TIMEOUT_STYLE=hidden' >> /etc/default/grub
+sed -i 's/^GRUB_CMDLINE_LINUX_DEFAULT=.*/GRUB_CMDLINE_LINUX_DEFAULT="quiet splash loglevel=3 rd.udev.log_level=3 vt.global_cursor_default=0"/' /etc/default/grub
+sed -i 's/^GRUB_DISTRIBUTOR=.*/GRUB_DISTRIBUTOR="JMH OS Salon"/' /etc/default/grub
+update-grub
+
+log "7/7 Mises à jour de sécurité automatiques"
+printf 'APT::Periodic::Update-Package-Lists "1";\nAPT::Periodic::Unattended-Upgrade "1";\n' > /etc/apt/apt.conf.d/20auto-upgrades
+install -m 0644 "$DEST/systeme/os-release-jmh" /etc/jmh-os-release
+echo "jmh-salon" > /etc/hostname
+
+rm -rf "$tmp"
+log "Terminé. Au prochain démarrage, la machine ouvre directement JMH."

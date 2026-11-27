@@ -1,0 +1,31 @@
+# JMH OS Salon : logo JMH au centre sur fond nuit, qui respire doucement pendant le démarrage.
+Window.SetBackgroundTopColor(0.027, 0.027, 0.039);
+Window.SetBackgroundBottomColor(0.02, 0.02, 0.03);
+
+logo.image = Image("logo.png");
+taille = Math.Min(Window.GetWidth(), Window.GetHeight()) * 0.22;
+logo.image = logo.image.Scale(taille, taille);
+logo.sprite = Sprite(logo.image);
+logo.sprite.SetX(Window.GetWidth() / 2 - logo.image.GetWidth() / 2);
+logo.sprite.SetY(Window.GetHeight() / 2 - logo.image.GetHeight() / 2 - taille * 0.15);
+
+texte.image = Image.Text("JMH OS · Salon", 0.96, 0.95, 0.94, 1, "Sans 18");
+texte.sprite = Sprite(texte.image);
+texte.sprite.SetX(Window.GetWidth() / 2 - texte.image.GetWidth() / 2);
+texte.sprite.SetY(logo.sprite.GetY() + logo.image.GetHeight() + taille * 0.18);
+
+temps = 0;
+fun rafraichir() {
+  temps++;
+  logo.sprite.SetOpacity(0.72 + 0.28 * Math.Sin(temps / 18));
+}
+Plymouth.SetRefreshFunction(rafraichir);
+
+# Messages (mot de passe de disque chiffré, erreurs) : simples et centrés.
+fun afficher_message(message) {
+  msg.image = Image.Text(message, 1, 0.71, 0.28, 1, "Sans 14");
+  msg.sprite = Sprite(msg.image);
+  msg.sprite.SetX(Window.GetWidth() / 2 - msg.image.GetWidth() / 2);
+  msg.sprite.SetY(Window.GetHeight() * 0.85);
+}
+Plymouth.SetMessageFunction(afficher_message);
