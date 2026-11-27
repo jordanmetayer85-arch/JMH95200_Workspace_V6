@@ -52,6 +52,31 @@ for s in jmh-diagnostic jmh-maj-test; do
 done
 systemctl daemon-reload 2>/dev/null || true
 
+log "Bureau : trousseau de clés, Wi-Fi, son et extinction"
+apt-get install -y --no-install-recommends gnome-keyring libsecret-1-0 dbus-user-session polkitd >/dev/null || log "(paquets du bureau non installés : réseau ?)"
+# Clé du trousseau : aléatoire, propre à cette machine, chiffrée par systemd (puce TPM si présente).
+install -d -m 0700 /etc/jmh-os
+if [ ! -s /etc/jmh-os/trousseau.cred ] && [ ! -s /etc/jmh-os/trousseau.cle ]; then
+  umask 077; head -c 48 /dev/urandom | base64 -w0 > /etc/jmh-os/trousseau.tmp
+  if systemd-creds encrypt --name=jmh-trousseau /etc/jmh-os/trousseau.tmp /etc/jmh-os/trousseau.cred; then rm -f /etc/jmh-os/trousseau.tmp
+  else mv /etc/jmh-os/trousseau.tmp /etc/jmh-os/trousseau.cle; fi
+  umask 022
+fi
+mkdir -p /etc/systemd/system/jmh-salon.service.d
+if [ -s /etc/jmh-os/trousseau.cred ]; then
+  printf '[Service]
+LoadCredentialEncrypted=jmh-trousseau:/etc/jmh-os/trousseau.cred
+' > /etc/systemd/system/jmh-salon.service.d/trousseau.conf
+else
+  printf '[Service]
+LoadCredential=jmh-trousseau:/etc/jmh-os/trousseau.cle
+' > /etc/systemd/system/jmh-salon.service.d/trousseau.conf
+fi
+# Le compte du salon peut gérer le Wi-Fi, éteindre et redémarrer (sans mot de passe).
+install -d /etc/polkit-1/rules.d
+install -m 0644 "$DEST/systeme/50-jmh-salon.rules" /etc/polkit-1/rules.d/50-jmh-salon.rules
+systemctl daemon-reload 2>/dev/null || true
+
 log "Clavier français (AZERTY)"
 # En installation automatique, Debian retient parfois « us » : JMH OS Salon impose le clavier français.
 if [ -f /etc/default/keyboard ]; then

@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="fr" data-mode="accueil">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; script-src 'self'; img-src 'self' data:; font-src 'self'">
+  <title>JMH OS Salon</title>
+  <link rel="stylesheet" href="bureau.css">
+</head>
+<body>
+  <!-- Écran d'accueil (au démarrage, et avec le bouton « Accueil ») -->
+  <main class="accueil" id="accueil" aria-label="Écran d'accueil">
+    <header class="accueil-haut">
+      <img src="../public/assets/jmh-app-512.png" alt="" class="accueil-logo">
+      <span>JMH OS <b>Salon</b></span>
+    </header>
+    <section class="accueil-centre">
+      <p class="accueil-salut" id="salut">Bonsoir</p>
+      <h1 class="accueil-heure" id="grandeHeure">--:--</h1>
+      <p class="accueil-date" id="grandeDate"></p>
+      <div class="tuiles" role="list">
+        <button class="tuile tuile-jmh" data-action="ouvrir-jmh" role="listitem">
+          <img src="../public/assets/jmh-app-512.png" alt="">
+          <b>JMH95200</b><small>Films, musique, photos</small>
+        </button>
+        <button class="tuile tuile-web" data-action="ouvrir-web" role="listitem"><span class="ico" data-ico="web"></span><b>Internet</b><small>Google, YouTube…</small></button>
+        <button class="tuile" data-panneau="wifi" role="listitem"><span class="ico" data-ico="wifi"></span><b>Réseau</b><small id="tuileReseau">…</small></button>
+        <button class="tuile" data-panneau="son" role="listitem"><span class="ico" data-ico="son"></span><b>Son</b><small id="tuileSon">…</small></button>
+        <button class="tuile" data-action="connexion" role="listitem"><span class="ico" data-ico="nas"></span><b>Connexion au NAS</b><small>Adresse du serveur</small></button>
+        <button class="tuile" data-panneau="alimentation" role="listitem"><span class="ico" data-ico="power"></span><b>Éteindre</b><small>ou redémarrer</small></button>
+      </div>
+      <div class="favoris" aria-label="Sites favoris">
+        <button data-url="https://www.google.com/">Google</button>
+        <button data-url="https://www.youtube.com/">YouTube</button>
+        <button data-url="https://www.facebook.com/">Facebook</button>
+        <button data-url="https://fr.wikipedia.org/">Wikipédia</button>
+      </div>
+    </section>
+    <footer class="accueil-bas" id="infos"></footer>
+  </main>
+
+  <!-- Image figée de JMH sous le menu, puis fond cliquable qui ferme le panneau -->
+  <div class="fond" id="fond"></div>
+  <!-- Fond cliquable : ferme le panneau ouvert -->
+  <div class="voile" id="voile"></div>
+
+  <!-- Panneaux qui s'ouvrent au-dessus de la barre -->
+  <section class="panneau panneau-menu" id="panneau-menu" aria-label="Menu" hidden>
+    <div class="menu-tete"><img src="../public/assets/jmh-app-512.png" alt=""><div><b>JMH OS Salon</b><small id="menuInfos"></small></div></div>
+    <nav class="menu-liste">
+      <button data-action="accueil"><span class="ico" data-ico="home"></span>Accueil</button>
+      <button data-action="ouvrir-jmh"><span class="ico" data-ico="jmh"></span>JMH95200</button>
+      <button data-action="ouvrir-web"><span class="ico" data-ico="web"></span>Internet</button>
+      <div class="menu-favoris"><button data-url="https://www.google.com/">Google</button><button data-url="https://www.youtube.com/">YouTube</button><button data-url="https://www.facebook.com/">Facebook</button></div>
+      <button data-action="recharger"><span class="ico" data-ico="reload"></span>Recharger JMH</button>
+      <button data-panneau="wifi"><span class="ico" data-ico="wifi"></span>Réseau et Wi-Fi</button>
+      <button data-panneau="son"><span class="ico" data-ico="son"></span>Son</button>
+      <button data-action="connexion"><span class="ico" data-ico="nas"></span>Connexion au NAS</button>
+    </nav>
+    <div class="menu-pied">
+      <button data-panneau="alimentation" class="menu-power"><span class="ico" data-ico="power"></span>Éteindre ou redémarrer</button>
+    </div>
+  </section>
+
+  <section class="panneau panneau-droite" id="panneau-wifi" aria-label="Réseau" hidden>
+    <div class="panneau-tete"><h2>Réseau</h2><label class="bascule" id="wifiBascule" hidden><input type="checkbox" id="wifiOn"><span></span>Wi-Fi</label></div>
+    <p class="etat" id="reseauEtat">Recherche…</p>
+    <div class="reseaux" id="reseaux"></div>
+  </section>
+
+  <section class="panneau panneau-droite" id="panneau-son" aria-label="Son" hidden>
+    <div class="panneau-tete"><h2>Son</h2><button class="petit" id="sonMuet">Couper</button></div>
+    <div class="son-ligne"><span class="ico" data-ico="son"></span><input type="range" id="sonNiveau" min="0" max="100" step="5" aria-label="Volume"><b id="sonValeur">--</b></div>
+  </section>
+
+  <section class="panneau panneau-droite" id="panneau-alimentation" aria-label="Éteindre" hidden>
+    <div class="panneau-tete"><h2>Éteindre</h2></div>
+    <div class="alim">
+      <button data-alim="eteindre"><span class="ico" data-ico="power"></span><b>Éteindre</b></button>
+      <button data-alim="redemarrer"><span class="ico" data-ico="reload"></span><b>Redémarrer</b></button>
+    </div>
+    <p class="etat" id="alimEtat">Appuie deux fois pour confirmer.</p>
+  </section>
+
+  <!-- Barre des tâches -->
+  <nav class="barre" aria-label="Barre des tâches">
+    <button class="barre-menu" data-panneau="menu" aria-label="Menu"><img src="../public/assets/jmh-app-512.png" alt=""></button>
+    <button class="barre-app" data-action="accueil" id="btnAccueil"><span class="ico" data-ico="home"></span><span>Accueil</span></button>
+    <button class="barre-app" data-action="ouvrir-jmh" id="btnJmh"><img src="../public/assets/jmh-app-512.png" alt=""><span>JMH95200</span></button>
+    <button class="barre-app" data-action="ouvrir-web" id="btnWeb"><span class="ico" data-ico="web"></span><span>Internet</span></button>
+    <form class="barre-web" id="barreWeb" autocomplete="off">
+      <button type="button" data-web="retour" aria-label="Page précédente"><span class="ico" data-ico="gauche"></span></button>
+      <button type="button" data-web="avant" aria-label="Page suivante"><span class="ico" data-ico="droite"></span></button>
+      <button type="button" data-web="recharger" aria-label="Recharger"><span class="ico" data-ico="reload" id="icoRecharger"></span></button>
+      <input id="adresseWeb" type="text" spellcheck="false" placeholder="Rechercher sur Google ou taper une adresse" aria-label="Adresse ou recherche">
+    </form>
+    <div class="barre-espace"></div>
+    <button class="barre-icone" data-panneau="wifi" id="icoReseau" aria-label="Réseau"><span class="ico" data-ico="wifi"></span></button>
+    <button class="barre-icone" data-panneau="son" id="icoSon" aria-label="Son"><span class="ico" data-ico="son"></span></button>
+    <div class="barre-heure"><b id="heure">--:--</b><small id="date"></small></div>
+    <button class="barre-icone" data-panneau="alimentation" aria-label="Éteindre"><span class="ico" data-ico="power"></span></button>
+  </nav>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="bureau.js"></script>
+</body>
+</html>

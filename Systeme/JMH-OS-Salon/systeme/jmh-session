@@ -1,8 +1,23 @@
 #!/bin/sh
+# Affichage par XWayland : sous Cage, le mode Wayland direct redessine mal les fenêtres à plusieurs vues (bureau, JMH, navigateur).
 # Session du salon : lance l'application JMH (le même client que sous Windows) en plein écran dans Cage.
 # Si JMH se ferme, systemd la relance (jmh-salon.service, Restart=always).
 # --enable-logging=stderr : les messages d'Electron vont dans le journal du système (journalctl -u jmh-salon).
-export ELECTRON_OZONE_PLATFORM_HINT=wayland
+export ELECTRON_OZONE_PLATFORM_HINT=x11
 # Attend que le réseau soit prêt (30 s au plus) : JMH se charge depuis le NAS.
 nm-online -q -t 30 2>/dev/null || true
-exec /opt/jmh/electron/electron /opt/jmh/client --ozone-platform=wayland --enable-logging=stderr --jmh-os-salon
+
+# Trousseau de clés : JMH y chiffre les identifiants retenus (« chiffrement local »).
+# Il est déverrouillé par une clé propre à la machine, que systemd déchiffre au démarrage (TPM s'il existe).
+STORE=""
+if [ -n "${CREDENTIALS_DIRECTORY:-}" ] && [ -r "$CREDENTIALS_DIRECTORY/jmh-trousseau" ] && command -v gnome-keyring-daemon >/dev/null 2>&1; then
+  [ -n "${DBUS_SESSION_BUS_ADDRESS:-}" ] || export DBUS_SESSION_BUS_ADDRESS="unix:path=${XDG_RUNTIME_DIR:-/run/user/$(id -u)}/bus"
+  eval "$(gnome-keyring-daemon --daemonize --login < "$CREDENTIALS_DIRECTORY/jmh-trousseau")"
+  eval "$(gnome-keyring-daemon --start --components=secrets)"
+  export GNOME_KEYRING_CONTROL
+  STORE="--password-store=gnome-libsecret"
+  echo "JMH OS : trousseau de clés prêt" >&2
+else
+  echo "JMH OS : trousseau de clés indisponible" >&2
+fi
+exec /opt/jmh/electron/electron /opt/jmh/client --ozone-platform=x11 --enable-logging=stderr $STORE --jmh-os-salon

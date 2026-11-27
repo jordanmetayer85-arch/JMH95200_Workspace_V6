@@ -11,6 +11,8 @@ const health=require('./desktop-health').createDesktopHealth({app});
 app.on('child-process-gone',(_event,details)=>health.record('child-process-gone',{type:details.type,reason:details.reason,exitCode:details.exitCode}));
 let mainWindow, setupWindow, startupPromise, restarting = false, loginMigrationWarning='';
 const configuring=process.argv.includes("--configure-connection"),{normalizeProfile}=require("./installation-profile"),{pinnedAgent,verifyPinnedCertificate}=require("./secure-transport");
+// JMH OS Salon (Linux, option --jmh-os-salon) : bureau autour de JMH (barre des tâches, accueil, Wi-Fi, son, extinction).
+const osSalon=process.platform==='linux'&&process.argv.includes('--jmh-os-salon')?require('./os-salon').createOsSalon({app,health}):null;
 const setupFile = pathToFileURL(path.join(__dirname, "installation-wizard.html")).href;
 function connectionConfigPath() { return path.join(app.getPath("userData"), "connection-config.json"); }
 function readConnectionConfig() { return readClientConfig(connectionConfigPath()); }
@@ -55,6 +57,7 @@ async function startWorkspace() {
     catch (error) { openSetupWindow(error.message); return; }
     restoreVerifiedLocalLogins(config,verified);
     mainWindow=createBaseWindow();mainWindow.removeMenu();
+    if(osSalon){osSalon.attach(mainWindow,{openSetup:()=>openSetupWindow()});mainWindow.show();}
     const trustedPermission=(contents,permission,origin)=>contents===mainWindow?.webContents&&permission==='fullscreen'&&origin===targetUrl;
     mainWindow.webContents.session.setPermissionCheckHandler((contents,permission,origin)=>trustedPermission(contents,permission,origin));
     mainWindow.webContents.session.setPermissionRequestHandler((contents,permission,callback,details)=>{let origin='';try{origin=new URL(details.requestingUrl||contents.getURL()).origin;}catch{}callback(trustedPermission(contents,permission,origin));});
@@ -181,6 +184,6 @@ ipcMain.handle('credentials:save',async(event,value)=>{try{const context=await l
 ipcMain.handle('credentials:used',async(event,username)=>{try{const context=await localMediaContext(event,false);if(!context||typeof username!=='string'||context.user.username.toLocaleLowerCase('fr')!==username.trim().toLocaleLowerCase('fr'))throw Error('Compte non connecté.');return loginVault.touch(context.user.username);}catch(e){return{ok:false,error:e.message}}});
 ipcMain.handle('storage:open-file',async(event,relative)=>{try{if(typeof relative!=='string'||!relative||relative.length>1000||/[\u0000-\u001f]/.test(relative))throw Error('Fichier invalide.');const context=await localMediaContext(event,false);if(!context)throw Error('Connecte-toi à JMH.');const info=await fetchLocalMediaJson('/api/storage/open-info?path='+encodeURIComponent(relative),context.cookie,65536,3000,context.base);const share='\\\\192.168.1.27\\JMH\\',raw=info.clientPath;if(typeof raw!=='string'||/[\u0000-\u001f<>:"|?*]/.test(raw))throw Error('Chemin NAS incompatible.');const file=path.win32.normalize(raw);const allowed=['.pdf','.doc','.docx','.odt','.xls','.xlsx','.ods','.ppt','.pptx','.odp','.txt','.csv','.rtf','.png','.jpg','.jpeg','.gif','.webp','.bmp','.mp3','.flac','.m4a','.aac','.ogg','.opus','.wav','.wma','.aiff','.aif','.amr','.mpc','.mp4','.mkv','.avi','.mov','.webm','.wmv'];if(!file.toLowerCase().startsWith(share.toLowerCase())||!allowed.includes(path.win32.extname(file).toLowerCase()))throw Error('Utilise Télécharger pour ouvrir ce format.');await checkNetworkFile(file);const error=await shell.openPath(file);if(error)throw Error(error);return{ok:true};}catch(e){return{ok:false,error:e.message}}});
 const desktopUpdater=createDesktopUpdater({app,getMainWindow:()=>mainWindow,readConnectionConfig});
-ipcMain.handle("update:check",event=>desktopUpdater.check(event));ipcMain.handle("app:build",()=>desktopUpdater.getBuild());ipcMain.handle("update:download-and-run",(event,suppliedUrl)=>desktopUpdater.install(event,suppliedUrl));
-app.whenReady().then(()=>{globalShortcut.register("CommandOrControl+Shift+S",()=>openSetupWindow());if(configuring)openSetupWindow();else startWorkspace();});
+ipcMain.handle("update:check",event=>osSalon?{ok:true,available:false,action:"system-managed"}:desktopUpdater.check(event));ipcMain.handle("app:build",()=>desktopUpdater.getBuild());ipcMain.handle("update:download-and-run",(event,suppliedUrl)=>osSalon?{ok:false,error:"Sur JMH OS Salon, l’application se met à jour avec le système."}:desktopUpdater.install(event,suppliedUrl));
+app.whenReady().then(()=>{osSalon?.guardDownloads();globalShortcut.register("CommandOrControl+Shift+S",()=>openSetupWindow());if(configuring)openSetupWindow();else startWorkspace();});
 app.on("window-all-closed",()=>{if(!restarting){if(configuring)app.exit(2);else app.quit();}});app.on("activate",()=>{if(BrowserWindow.getAllWindows().length===0)startWorkspace();});app.on("before-quit",()=>globalShortcut.unregisterAll());

@@ -1,0 +1,7 @@
+// JMH OS Salon : le compte « jmh » (la session du salon) peut gérer le réseau, éteindre et redémarrer sans mot de passe.
+polkit.addRule(function (action, subject) {
+  if (subject.user !== "jmh") return polkit.Result.NOT_HANDLED;
+  if (action.id.indexOf("org.freedesktop.NetworkManager.") === 0) return polkit.Result.YES;
+  if (/^org\.freedesktop\.login1\.(power-off|reboot|suspend)(-multiple-sessions|-ignore-inhibit)?$/.test(action.id)) return polkit.Result.YES;
+  return polkit.Result.NOT_HANDLED;
+});

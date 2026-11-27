@@ -27,7 +27,10 @@ const client = new Set([
   'installation-wizard.html', 'connection-setup.html', 'connection-setup.css', 'connection-setup.js',
   // Lus directement par le client (sans require) : il plante au démarrage s'ils manquent.
   'windows-audio.cs', 'vpn-launcher.ps1', 'vpn-proxy.ps1',
-  'public/assets/icon.png', 'public/assets/icon-512.png', 'public/assets/jmh-app-512.png'
+  'public/assets/icon.png', 'public/assets/icon-512.png', 'public/assets/jmh-app-512.png',
+  // Bureau de JMH OS Salon (barre des tâches, accueil) : chargé par os-salon.js.
+  'os-salon-preload.js', 'os-salon/bureau.html', 'os-salon/bureau.css', 'os-salon/bureau.js',
+  'public/design8/fonts/sora-latin-wght-normal.woff2', 'public/design8/fonts/sora-latin-ext-wght-normal.woff2', 'public/design8/fonts/OFL-Sora.txt'
 ].filter(f => fs.existsSync(path.join(CODE, f))));
 
 fs.rmSync(DIST, { recursive: true, force: true });
@@ -35,7 +38,7 @@ fs.mkdirSync(path.join(TRAVAIL, 'client'), { recursive: true });
 for (const f of client) { const d = path.join(TRAVAIL, 'client', f); fs.mkdirSync(path.dirname(d), { recursive: true }); fs.copyFileSync(path.join(CODE, f), d); }
 
 // Réglages du système (fins de ligne Unix obligatoires pour les scripts).
-const texte = f => /\.(sh|service|plymouth|script|cfg|conf)$|jmh-(session|cage|diagnostic|maj-test)$|os-release-jmh$/.test(f);
+const texte = f => /\.(sh|service|plymouth|script|cfg|conf)$|jmh-(session|cage|diagnostic|maj-test)$|os-release-jmh$|.rules$/.test(f);
 function copier(src, dst) {
   fs.mkdirSync(path.dirname(dst), { recursive: true });
   if (texte(src)) fs.writeFileSync(dst, fs.readFileSync(src, 'utf8').replace(/\r\n/g, '\n')); else fs.copyFileSync(src, dst);
