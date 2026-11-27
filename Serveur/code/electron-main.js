@@ -67,7 +67,9 @@ async function startWorkspace() {
     mainWindow.webContents.on("will-navigate",(event,url)=>{try{if(new URL(url).origin===targetUrl)return;}catch{}event.preventDefault();});
     mainWindow.once("ready-to-show",()=>mainWindow.show());mainWindow.on("closed",()=>{mainWindow=null;});
     await clientVpn.resume();
-    try { await mainWindow.loadURL(targetUrl); }
+    // Au démarrage, le réseau peut encore changer (ERR_NETWORK_CHANGED, adresse en cours d'attribution) : on réessaie 3 fois.
+    const loadWorkspace=async(attempt=1)=>{try{await mainWindow.loadURL(targetUrl);}catch(error){if(attempt<4&&mainWindow&&!mainWindow.isDestroyed()&&/ERR_(NETWORK_CHANGED|NETWORK_IO_SUSPENDED|INTERNET_DISCONNECTED|ADDRESS_UNREACHABLE|CONNECTION_(RESET|REFUSED|TIMED_OUT))/.test(error.message)){await new Promise(r=>setTimeout(r,2000*attempt));return loadWorkspace(attempt+1);}throw error;}};
+    try { await loadWorkspace(); }
     catch(error){if(mainWindow&&!mainWindow.isDestroyed()){restarting=true;mainWindow.close();}openSetupWindow("JMH n’a pas pu s’ouvrir sur le NAS : "+error.message);}
   })().finally(()=>{startupPromise=null;restarting=false;});
   return startupPromise;

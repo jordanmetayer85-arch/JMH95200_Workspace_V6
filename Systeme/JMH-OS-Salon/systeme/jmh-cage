@@ -1,5 +1,11 @@
 #!/bin/sh
 # Lance Cage (l'affichage plein écran) puis JMH dedans.
+
+# Clavier : Cage ne lit pas le réglage de Debian, on lui passe celui choisi à l'installation (français par défaut).
+XKBLAYOUT=fr; XKBVARIANT=; XKBMODEL=pc105; XKBOPTIONS=
+[ -r /etc/default/keyboard ] && . /etc/default/keyboard
+export XKB_DEFAULT_LAYOUT="$XKBLAYOUT" XKB_DEFAULT_VARIANT="$XKBVARIANT" XKB_DEFAULT_MODEL="$XKBMODEL" XKB_DEFAULT_OPTIONS="$XKBOPTIONS"
+
 # Dans une machine virtuelle (VMware, VirtualBox…), la carte graphique simulée gère mal l'accélération :
 # on dessine alors l'écran par le processeur, ce qui évite l'écran noir.
 export WLR_NO_HARDWARE_CURSORS=1

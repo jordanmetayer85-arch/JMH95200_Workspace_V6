@@ -52,6 +52,12 @@ for s in jmh-diagnostic jmh-maj-test; do
 done
 systemctl daemon-reload 2>/dev/null || true
 
+log "Son sans grésillement (PipeWire)"
+for d in pipewire.conf.d pipewire-pulse.conf.d; do
+  mkdir -p "/etc/pipewire/$d"
+  install -m 0644 "$DEST/systeme/pipewire/$d/jmh-salon.conf" "/etc/pipewire/$d/jmh-salon.conf"
+done
+
 log "5/7 Écran de démarrage JMH"
 mkdir -p /usr/share/plymouth/themes/jmh
 cp "$DEST/systeme/plymouth/"* /usr/share/plymouth/themes/jmh/
