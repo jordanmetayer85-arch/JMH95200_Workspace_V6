@@ -11,6 +11,7 @@
     web: async () => ({ ok: true }), onWeb() {},
     bluetooth: async () => ({ ok: true, present: true, allume: true, recherche: false, appareils: [{ mac: 'AA:BB:CC:DD:EE:01', nom: 'JBL Flip 5', apparie: true, connecte: true }, { mac: 'AA:BB:CC:DD:EE:02', nom: 'Enceinte salon', apparie: false, connecte: false }] }),
     batterie: async () => ({ ok: true, present: true, niveau: 72, enCharge: false, secteur: false }),
+    sorties: async id => ({ ok: true, sorties: [{ id: '48', nom: 'Haut-parleurs', type: 'interne', actif: id !== '61' }, { id: '61', nom: 'JBL Flip 5', type: 'bluetooth', actif: id === '61' }] }),
     meteo: async () => ({ ok: true, ville: 'Montmorency', temperature: 8, ciel: 'Couvert', min: 4, max: 11 }),
     applis: async () => ({ ok: true, installees: ['netflix', 'spotify', 'youtube'], catalogue: [
       { id: 'netflix', nom: 'Netflix', type: 'Films et séries', couleur: '#e50914' }, { id: 'youtube', nom: 'YouTube', type: 'Vidéos', couleur: '#ff0033' },
@@ -22,7 +23,9 @@
   const $ = id => document.getElementById(id);
   const html = document.documentElement;
   const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text !== undefined) n.textContent = text; return n; };
-  let base = 'accueil', ouvert = null;
+  let base = 'accueil', ouvert = null, rubrique = 'wifi';
+  // Une page est visible dans son panneau ou dans la fenêtre Réglages.
+  const visible = nom => ouvert === nom || (ouvert === 'reglages' && rubrique === nom);
   const ouverts = new Set();
   function taches() { $('tacheJmh').hidden = !ouverts.has('jmh'); $('tacheWeb').hidden = !ouverts.has('web'); dessinerTaches(); }
 
@@ -50,10 +53,12 @@
     if (nom === 'wifi') chargerReseau();
     if (nom === 'son') chargerSon();
     if (nom === 'bluetooth') chargerBt();
+    if (nom === 'reglages') montrerRubrique(rubrique);
     if (nom === 'alimentation') { $('alimEtat').textContent = 'Appuie deux fois pour confirmer.'; document.querySelectorAll('.alim button').forEach(b => b.classList.remove('is-confirm')); }
     setTimeout(() => p.querySelector('button, input')?.focus(), 30);
   }
   function fermer(retour = true) {
+    if (ouvert === 'reglages') rangerRubrique();
     if (ouvert) $('panneau-' + ouvert).hidden = true;
     ouvert = null; html.classList.remove('panneau-ouvert');
     document.querySelectorAll('.barre .is-open').forEach(b => b.classList.remove('is-open'));
@@ -69,6 +74,7 @@
   document.addEventListener('click', async e => {
     const f = e.target.closest('[data-fermer]'); if (f) { fermer(false); const nom = f.dataset.fermer; ouverts.delete(nom); taches(); if (base === nom) afficher('accueil'); os.fermer(nom); return; }
     const ap = e.target.closest('[data-appli]'); if (ap) { montrer(ap.dataset.appli); return; }
+    const rb = e.target.closest('[data-rubrique]'); if (rb) { montrerRubrique(rb.dataset.rubrique); return; }
     const p = e.target.closest('[data-panneau]'); if (p) { ouvrir(p.dataset.panneau); return; }
     const u = e.target.closest('[data-url]'); if (u) { fermer(false); afficher('web'); os.web('aller', u.dataset.url); return; }
     const w = e.target.closest('[data-web]'); if (w) { os.web(w.dataset.web); return; }
@@ -152,6 +158,8 @@
   // ── Météo ──
   function afficherMeteo(r) {
     if (!r.ok) { toast(r.error || 'Météo indisponible.'); return; }
+    $('meteoResume').textContent = r.ville ? `${r.temperature}° · ${r.ciel} · ${r.min}° / ${r.max}°` : 'Aucune ville choisie';
+    if (document.activeElement !== $('meteoVilleR')) $('meteoVilleR').value = r.ville || '';
     $('meteoTexte').textContent = r.ville ? `${r.temperature}° · ${r.ciel} · ${r.min}° / ${r.max}° · ${r.ville}` : 'Météo : choisir une ville';
   }
   const meteo = () => os.meteo('lire').then(afficherMeteo).catch(() => {});
@@ -162,6 +170,7 @@
     $('meteoVille').hidden = true; $('meteo').hidden = false;
     afficherMeteo(r);
   });
+  $('meteoForm').addEventListener('submit', async e => { e.preventDefault(); $('meteoVilleR').blur(); afficherMeteo(await os.meteo('ville', $('meteoVilleR').value)); });
   meteo(); setInterval(meteo, 20 * 60 * 1000);
 
   // ── Infos système ──
@@ -169,6 +178,10 @@
     if (!i.ok) return;
     const parts = [i.host && 'Appareil : ' + i.host, i.ip && 'Adresse : ' + i.ip, i.version && 'JMH OS ' + i.version, 'JMH ' + i.app].filter(Boolean);
     $('infos').replaceChildren(...parts.map(t => el('span', '', t)));
+    $('reglagesAppareil').textContent = i.host || 'Cet appareil';
+    $('aPropos').replaceChildren(...[['Nom de l’appareil', i.host], ['Adresse sur le réseau', i.ip], ['JMH OS', i.version], ['Application JMH', i.app]].filter(([, v]) => v).map(([k, v]) => {
+      const l = el('div', 'ligne'); l.append(el('span', '', k), el('b', '', v)); return l;
+    }));
     $('menuInfos').textContent = [i.ip, 'JMH ' + i.app].filter(Boolean).join(' · ');
   });
 
@@ -187,7 +200,7 @@
     const r = await os.reseau(); dernierReseau = r;
     if (!r.ok) { $('reseauEtat').textContent = r.error || 'Réseau indisponible.'; return; }
     iconeReseau(r);
-    if (silencieux && ouvert !== 'wifi') return;
+    if (silencieux && !visible('wifi')) return;
     const liste = $('reseaux'); liste.replaceChildren();
     for (const d of r.devices.filter(d => d.type === 'ethernet')) {
       const box = el('div', 'filaire'), icone = el('span', 'ico'); icone.dataset.ico = 'ethernet'; box.append(icone);
@@ -239,7 +252,26 @@
     $('tuileSon').textContent = r.muet ? 'Coupé' : 'Volume ' + v + ' %';
     $('icoSon').querySelector('.ico').dataset.ico = r.muet || v === 0 ? 'muet' : 'son';
   }
-  const chargerSon = async () => afficherSon(await os.son());
+  const ICO_SORTIE = { bluetooth: 'bluetooth', ecran: 'ecran', interne: 'son' };
+  function afficherSorties(r) {
+    const liste = r && r.ok ? r.sorties : [];
+    $('sorties').hidden = liste.length < 2;   // une seule sortie : rien à choisir
+    $('sorties').replaceChildren(...liste.map(s => {
+      const b = el('button', 'sortie'), rond = el('span', 'rond'), i = el('span', 'ico');
+      b.type = 'button'; b.setAttribute('role', 'radio'); b.setAttribute('aria-checked', String(s.actif));
+      i.dataset.ico = ICO_SORTIE[s.type] || 'son'; rond.append(i);
+      b.append(rond, el('span', '', s.nom)); if (s.actif) b.append(el('small', '', 'Utilisée'));
+      b.addEventListener('click', async () => {
+        if (s.actif) return;
+        const r2 = await os.sorties(s.id);
+        if (!r2.ok) { toast(r2.error || 'Impossible de changer de sortie.'); return; }
+        afficherSorties(r2); chargerSonSeul(); toast('Le son passe par : ' + s.nom + '.');
+      });
+      return b;
+    }));
+  }
+  const chargerSonSeul = async () => afficherSon(await os.son());
+  const chargerSon = async () => { chargerSonSeul(); afficherSorties(await os.sorties()); };
   let attenteSon = null;
   $('sonNiveau').addEventListener('input', e => { $('sonValeur').textContent = e.target.value + ' %'; clearTimeout(attenteSon); attenteSon = setTimeout(async () => afficherSon(await os.son(Number(e.target.value) / 100)), 80); });
   $('sonMuet').addEventListener('click', async () => afficherSon(await os.son('muet')));
@@ -249,7 +281,7 @@
   let btRecherche = null;
   function afficherBt(r) {
     if (!r || !r.ok) return;
-    $('icoBt').hidden = $('menuBt').hidden = !r.present;
+    $('icoBt').hidden = $('menuBt').hidden = $('rubriqueBt').hidden = !r.present;
     if (!r.present) { $('btEtat').textContent = 'Cet appareil n’a pas de Bluetooth.'; $('btBascule').hidden = $('btChercher').hidden = true; $('btAppareils').replaceChildren(); return; }
     $('btBascule').hidden = false; $('btOn').checked = r.allume;
     $('btChercher').hidden = !r.allume;
@@ -287,16 +319,40 @@
     afficherBt(await os.bluetooth('chercher'));
     clearInterval(btRecherche); let tours = 0;
     btRecherche = setInterval(async () => {
-      if (ouvert !== 'bluetooth' || ++tours > 10) { clearInterval(btRecherche); btRecherche = null; afficherBt(await os.bluetooth('arreter')); return; }
+      if (!visible('bluetooth') || ++tours > 10) { clearInterval(btRecherche); btRecherche = null; afficherBt(await os.bluetooth('arreter')); return; }
       afficherBt(await os.bluetooth());
     }, 3000);
   });
   chargerBt();
 
+  // ── Réglages : rubriques à gauche ; la page reprend le contenu du panneau correspondant ──
+  const TITRES = { wifi: 'Wi-Fi et réseau', bluetooth: 'Bluetooth', son: 'Son', batterie: 'Batterie', general: 'Général', applis: 'Applications', meteo: 'Météo', alimentation: 'Éteindre' };
+  const maisons = new Map([...document.querySelectorAll('.contenu')].map(c => [c, c.parentNode]));
+  function rangerRubrique() {
+    const c = $('reglagesContenu').firstElementChild; if (!c) return;
+    const maison = maisons.get(c); maison.append(c);
+    if (maison.classList.contains('reglages-page')) c.hidden = true;
+  }
+  function montrerRubrique(nom) {
+    if (!TITRES[nom] || !$('contenu-' + nom)) nom = 'wifi';
+    rangerRubrique(); rubrique = nom;
+    const c = $('contenu-' + nom); c.hidden = false; $('reglagesContenu').append(c);
+    $('reglagesTitre').textContent = TITRES[nom];
+    document.querySelectorAll('[data-rubrique]').forEach(b => b.classList.toggle('is-active', b.dataset.rubrique === nom));
+    if (nom === 'wifi') chargerReseau();
+    if (nom === 'bluetooth') chargerBt();
+    if (nom === 'son') chargerSon();
+    if (nom === 'batterie') batterie();
+    if (nom === 'meteo') meteo();
+    if (nom === 'alimentation') { $('alimEtat').textContent = 'Appuie deux fois pour confirmer.'; document.querySelectorAll('.alim button').forEach(b => b.classList.remove('is-confirm')); }
+  }
+
   // ── Batterie ──
   async function batterie() {
     const r = await os.batterie(), b = $('batterie');
-    if (!r.ok || !r.present) { b.hidden = true; return; }
+    if (!r.ok || !r.present) { b.hidden = true; $('rubriqueBat').hidden = true; return; }
+    $('rubriqueBat').hidden = false; $('batNiveau').textContent = r.niveau + ' %';
+    $('batEtat').textContent = r.plein ? 'Pleine' : r.enCharge ? 'En charge' : r.secteur ? 'Branchée sur secteur' : 'Sur batterie';
     b.hidden = false; $('batVal').textContent = r.niveau + ' %';
     b.style.setProperty('--niv', Math.max(4, r.niveau) + '%');
     b.classList.toggle('charge', r.enCharge || r.secteur);

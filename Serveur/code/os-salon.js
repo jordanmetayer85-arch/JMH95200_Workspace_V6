@@ -285,6 +285,28 @@ function createOsSalon({ app, health }) {
     const m = r.out.match(/Volume:\s*([\d.]+)/);
     return { ok: !!m, volume: m ? Number(m[1]) : 0, muet: /MUTED/.test(r.out) };
   });
+  // Sorties du son (haut-parleurs, enceinte Bluetooth, écran HDMI) : liste et choix de la sortie par défaut.
+  async function listeSorties() {
+    const st = await run('wpctl', ['status']);
+    const bloc = (st.out.split(/Sinks:/)[1] || '').split(/Sources:|Filters:|Streams:/)[0];
+    const sorties = [];
+    for (const l of bloc.split('\n')) {
+      const m = l.match(/(\*)?\s*(\d+)\.\s+(.+?)\s*(\[vol:.*)?$/); if (!m) continue;
+      const ins = await run('wpctl', ['inspect', m[2]]);
+      const bluetooth = /bluez/i.test(ins.out);
+      const hdmi = /hdmi|displayport/i.test(m[3]);
+      sorties.push({ id: m[2], nom: bluetooth ? m[3] : hdmi ? 'Écran (HDMI)' : 'Haut-parleurs', detail: m[3], actif: !!m[1], type: bluetooth ? 'bluetooth' : hdmi ? 'ecran' : 'interne' });
+    }
+    return sorties;
+  }
+  handle('sorties', async id => {
+    if (id !== undefined) {
+      if (!/^\d+$/.test(String(id))) throw Error('Sortie inconnue.');
+      if (!(await listeSorties()).some(s => s.id === String(id))) throw Error('Cette sortie n’est plus disponible.');
+      await run('wpctl', ['set-default', String(id)]);
+    }
+    return { ok: true, sorties: await listeSorties() };
+  });
 
   // ── Batterie (ordinateurs portables) : lue dans /sys, rien à installer ──
   handle('batterie', async () => {

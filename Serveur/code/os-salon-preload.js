@@ -17,6 +17,7 @@ contextBridge.exposeInMainWorld('jmhOS', {
   bluetooth: (action, cible) => call('bluetooth', action, cible),
   batterie: () => call('batterie'),
   meteo: (action, valeur) => call('meteo', action, valeur),
+  sorties: id => call('sorties', id),
   onMode: fn => ipcRenderer.on('os:mode', (_e, m) => fn(m)),
   onToast: fn => ipcRenderer.on('os:toast', (_e, t) => fn(t)),
   web: (action, valeur) => call('web', action, valeur),

@@ -12,6 +12,7 @@
     <header class="accueil-haut">
       <img src="../public/assets/jmh-app-512.png" alt="" class="accueil-logo">
       <span>JMH OS <b>Salon</b></span>
+      <button class="accueil-reglages" data-panneau="reglages"><span class="ico" data-ico="reglages"></span>Réglages</button>
     </header>
     <section class="accueil-centre">
       <p class="accueil-salut" id="salut">Bonsoir</p>
@@ -63,6 +64,7 @@
       <button data-panneau="son"><span class="ico" data-ico="son"></span>Son</button>
       <button data-panneau="bluetooth" id="menuBt" hidden><span class="ico" data-ico="bluetooth"></span>Bluetooth</button>
       <button data-action="connexion"><span class="ico" data-ico="nas"></span>Connexion au NAS</button>
+      <button data-panneau="reglages"><span class="ico" data-ico="reglages"></span>Réglages</button>
     </nav>
     <div class="menu-pied">
       <button data-panneau="alimentation" class="menu-power"><span class="ico" data-ico="power"></span>Éteindre ou redémarrer</button>
@@ -70,36 +72,93 @@
   </section>
 
   <section class="panneau panneau-droite" id="panneau-wifi" aria-label="Réseau" hidden>
+    <div class="contenu" id="contenu-wifi">
     <div class="panneau-tete"><h2>Réseau</h2><label class="bascule" id="wifiBascule" hidden><input type="checkbox" id="wifiOn"><span></span>Wi-Fi</label></div>
     <p class="etat" id="reseauEtat">Recherche…</p>
     <div class="reseaux" id="reseaux"></div>
+    </div>
   </section>
 
   <section class="panneau panneau-centre" id="panneau-applis" aria-label="Applications" hidden>
+    <div class="contenu" id="contenu-applis">
     <div class="panneau-tete"><h2>Applications</h2></div>
     <p class="etat">Ajoute tes applications à l’écran d’accueil. Chacune garde son propre compte.</p>
     <div class="catalogue" id="catalogue"></div>
+    </div>
   </section>
 
   <section class="panneau panneau-droite" id="panneau-bluetooth" aria-label="Bluetooth" hidden>
+    <div class="contenu" id="contenu-bluetooth">
     <div class="panneau-tete"><h2>Bluetooth</h2><label class="bascule" id="btBascule" hidden><input type="checkbox" id="btOn"><span></span>Activé</label></div>
     <p class="etat" id="btEtat">…</p>
     <div class="reseaux" id="btAppareils"></div>
     <button class="petit bt-chercher" id="btChercher" hidden>Rechercher des appareils</button>
+    </div>
   </section>
 
   <section class="panneau panneau-droite" id="panneau-son" aria-label="Son" hidden>
+    <div class="contenu" id="contenu-son">
     <div class="panneau-tete"><h2>Son</h2><button class="petit" id="sonMuet">Couper</button></div>
+    <div class="sorties" id="sorties" role="radiogroup" aria-label="Sortie du son" hidden></div>
     <div class="son-ligne"><span class="ico" data-ico="son"></span><input type="range" id="sonNiveau" min="0" max="100" step="5" aria-label="Volume"><b id="sonValeur">--</b></div>
+    </div>
   </section>
 
   <section class="panneau panneau-droite" id="panneau-alimentation" aria-label="Éteindre" hidden>
+    <div class="contenu" id="contenu-alimentation">
     <div class="panneau-tete"><h2>Éteindre</h2></div>
     <div class="alim">
       <button data-alim="eteindre"><span class="ico" data-ico="power"></span><b>Éteindre</b></button>
       <button data-alim="redemarrer"><span class="ico" data-ico="reload"></span><b>Redémarrer</b></button>
     </div>
     <p class="etat" id="alimEtat">Appuie deux fois pour confirmer.</p>
+    </div>
+  </section>
+
+  <!-- Réglages (disposition des Réglages Système de macOS : rubriques à gauche, page à droite) -->
+  <section class="panneau panneau-reglages" id="panneau-reglages" aria-label="Réglages" hidden>
+    <aside class="reglages-cote">
+      <div class="reglages-fermer"><button data-panneau="reglages" aria-label="Fermer les réglages" title="Fermer"></button></div>
+      <div class="reglages-compte"><img src="../public/assets/jmh-app-512.png" alt=""><div><b>JMH OS Salon</b><small id="reglagesAppareil">Cet appareil</small></div></div>
+      <nav class="reglages-liste" id="reglagesListe">
+        <button data-rubrique="wifi"><i class="pastille bleu"><span class="ico" data-ico="wifi"></span></i>Wi-Fi et réseau</button>
+        <button data-rubrique="bluetooth" id="rubriqueBt" hidden><i class="pastille bleu"><span class="ico" data-ico="bluetooth"></span></i>Bluetooth</button>
+        <hr>
+        <button data-rubrique="son"><i class="pastille rose"><span class="ico" data-ico="son"></span></i>Son</button>
+        <button data-rubrique="batterie" id="rubriqueBat" hidden><i class="pastille vert"><span class="ico" data-ico="batterie"></span></i>Batterie</button>
+        <hr>
+        <button data-rubrique="general"><i class="pastille gris"><span class="ico" data-ico="reglages"></span></i>Général</button>
+        <button data-rubrique="applis"><i class="pastille orange"><span class="ico" data-ico="applis"></span></i>Applications</button>
+        <button data-rubrique="meteo"><i class="pastille ciel"><span class="ico" data-ico="meteo"></span></i>Météo</button>
+        <hr>
+        <button data-rubrique="alimentation"><i class="pastille rouge"><span class="ico" data-ico="power"></span></i>Éteindre</button>
+      </nav>
+    </aside>
+    <div class="reglages-page">
+      <h2 id="reglagesTitre">Réglages</h2>
+      <div id="reglagesContenu"></div>
+      <div class="contenu" id="contenu-general" hidden>
+        <div class="groupe" id="aPropos"></div>
+        <div class="groupe">
+          <div class="ligne"><span>Serveur JMH (NAS)</span><button class="petit" data-action="connexion">Changer…</button></div>
+          <div class="ligne"><span>Application JMH</span><button class="petit" data-action="recharger">Recharger</button></div>
+        </div>
+      </div>
+      <div class="contenu" id="contenu-batterie" hidden>
+        <div class="groupe">
+          <div class="ligne"><span>Niveau</span><b id="batNiveau">--</b></div>
+          <div class="ligne"><span>État</span><b id="batEtat">--</b></div>
+        </div>
+        <p class="etat">Le niveau s’affiche aussi dans la barre des tâches, à côté de l’heure.</p>
+      </div>
+      <div class="contenu" id="contenu-meteo" hidden>
+        <div class="groupe">
+          <div class="ligne"><span>Aujourd’hui</span><b id="meteoResume">--</b></div>
+          <form class="ligne" id="meteoForm" autocomplete="off"><span>Ville</span><input id="meteoVilleR" type="text" placeholder="ex. Montmorency" maxlength="80" aria-label="Ville pour la météo"><button class="petit" type="submit">Enregistrer</button></form>
+        </div>
+        <p class="etat">Prévisions d’Open-Meteo, service libre et gratuit. Seul le nom de la ville est envoyé.</p>
+      </div>
+    </div>
   </section>
 
   <!-- Barre des tâches -->

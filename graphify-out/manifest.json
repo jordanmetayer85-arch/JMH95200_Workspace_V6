@@ -1656,21 +1656,21 @@
     "semantic_hash": ""
   },
   "Serveur/code/os-salon-preload.js": {
-    "mtime": 1795811028.796274,
-    "seen": 1795811355.0870438,
-    "ast_hash": "3f58f0fe0d383d6d5c50e8b5282eae2e",
+    "mtime": 1795811776.1849751,
+    "seen": 1795812508.1010852,
+    "ast_hash": "97abb034afdee00f8389011d4defc17e",
     "semantic_hash": ""
   },
   "Serveur/code/os-salon.js": {
-    "mtime": 1795811027.550027,
-    "seen": 1795811355.087046,
-    "ast_hash": "625f104f1f9305d49915023e1a635f12",
+    "mtime": 1795811987.552655,
+    "seen": 1795812508.1010876,
+    "ast_hash": "c2f99af4e4d60f08bff5cf41ece2e564",
     "semantic_hash": ""
   },
   "Serveur/code/os-salon/bureau.js": {
-    "mtime": 1795811043.0785937,
-    "seen": 1795811355.08705,
-    "ast_hash": "135bebfa15c1b8eefe09c431e67f9556",
+    "mtime": 1795811987.5700622,
+    "seen": 1795812508.1010911,
+    "ast_hash": "b10e9f4e509ebef59e80a6a35f63821f",
     "semantic_hash": ""
   },
   "Systeme/JMH-OS-Salon/outils/vnc.js": {
@@ -1680,9 +1680,9 @@
     "semantic_hash": ""
   },
   "Serveur/code/os-salon/bureau.html": {
-    "mtime": 1795811031.2735472,
-    "seen": 1795811355.0871925,
-    "ast_hash": "f4d70dcf334ecac255f9721f0e68488a",
+    "mtime": 1795811928.1466763,
+    "seen": 1795812508.101259,
+    "ast_hash": "9769773618f61ed2ad95d6183e5925ab",
     "semantic_hash": ""
   },
   "Systeme/JMH-OS-Salon/outils/preparer-cle.js": {
