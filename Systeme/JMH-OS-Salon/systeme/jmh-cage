@@ -1,0 +1,10 @@
+#!/bin/sh
+# Lance Cage (l'affichage plein écran) puis JMH dedans.
+# Dans une machine virtuelle (VMware, VirtualBox…), la carte graphique simulée gère mal l'accélération :
+# on dessine alors l'écran par le processeur, ce qui évite l'écran noir.
+export WLR_NO_HARDWARE_CURSORS=1
+if systemd-detect-virt --quiet --vm; then
+  export WLR_RENDERER=pixman
+fi
+# -d : pas de décorations de fenêtre ; -s : autorise le changement d'écran (Ctrl+Alt+F2 pour la maintenance).
+exec /usr/bin/cage -d -s -- /opt/jmh/jmh-session

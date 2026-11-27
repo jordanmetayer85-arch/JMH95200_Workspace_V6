@@ -22,6 +22,7 @@ curl -fsSL "$SOURCE/jmh-os-paquet.sha256" -o "$tmp/paquet.sha256"
 ( cd "$tmp" && echo "$(cat paquet.sha256)  paquet.tar.gz" | sha256sum -c - )
 rm -rf "$DEST/client" "$DEST/systeme"; mkdir -p "$DEST"
 tar -xzf "$tmp/paquet.tar.gz" -C "$DEST"
+cp "$tmp/paquet.sha256" "$DEST/paquet.sha256"
 
 log "3/7 Moteur Electron ${ELECTRON_VERSION} (téléchargé depuis le dépôt officiel, empreinte vérifiée)"
 if [ ! -x "$DEST/electron/electron" ] || [ "$(cat "$DEST/electron/version" 2>/dev/null)" != "$ELECTRON_VERSION" ]; then
@@ -33,12 +34,23 @@ if [ ! -x "$DEST/electron/electron" ] || [ "$(cat "$DEST/electron/version" 2>/de
 fi
 chown root:root "$DEST/electron/chrome-sandbox"; chmod 4755 "$DEST/electron/chrome-sandbox"
 install -m 0755 "$DEST/systeme/jmh-session" "$DEST/jmh-session"
+install -m 0755 "$DEST/systeme/jmh-cage" "$DEST/jmh-cage"
+install -m 0755 "$DEST/systeme/jmh-diagnostic" "$DEST/jmh-diagnostic"
+install -m 0755 "$DEST/systeme/jmh-maj-test" "$DEST/jmh-maj-test"
 
 log "4/7 Démarrage direct sur JMH (session Cage sur l'écran 1)"
 install -m 0644 "$DEST/systeme/jmh-salon.service" /etc/systemd/system/jmh-salon.service
 systemctl disable getty@tty1.service >/dev/null 2>&1 || true
 systemctl enable jmh-salon.service
 systemctl set-default graphical.target
+# Installations de test : rapport de démarrage et mise à jour depuis le serveur d'installation du PC.
+# « rm /etc/jmh-os-diagnostic » coupe les deux.
+echo "$SOURCE" > /etc/jmh-os-diagnostic
+for s in jmh-diagnostic jmh-maj-test; do
+  install -m 0644 "$DEST/systeme/$s.service" "/etc/systemd/system/$s.service"
+  systemctl enable "$s.service"
+done
+systemctl daemon-reload 2>/dev/null || true
 
 log "5/7 Écran de démarrage JMH"
 mkdir -p /usr/share/plymouth/themes/jmh

@@ -35,7 +35,7 @@ fs.mkdirSync(path.join(TRAVAIL, 'client'), { recursive: true });
 for (const f of client) { const d = path.join(TRAVAIL, 'client', f); fs.mkdirSync(path.dirname(d), { recursive: true }); fs.copyFileSync(path.join(CODE, f), d); }
 
 // Réglages du système (fins de ligne Unix obligatoires pour les scripts).
-const texte = f => /\.(sh|service|plymouth|script|cfg)$|jmh-session$|os-release-jmh$/.test(f);
+const texte = f => /\.(sh|service|plymouth|script|cfg)$|jmh-(session|cage|diagnostic|maj-test)$|os-release-jmh$/.test(f);
 function copier(src, dst) {
   fs.mkdirSync(path.dirname(dst), { recursive: true });
   if (texte(src)) fs.writeFileSync(dst, fs.readFileSync(src, 'utf8').replace(/\r\n/g, '\n')); else fs.copyFileSync(src, dst);

@@ -18,6 +18,8 @@ function configuredOrigin() { const config = readConnectionConfig(); if (config.
 function createBaseWindow(options = {}) {
   const window=new BrowserWindow({ width: options.width || 1440, height: options.height || 900, minWidth: options.minWidth || 900, minHeight: options.minHeight || 650, show: false, backgroundColor: "#131116", icon: path.join(__dirname,"public","assets","icon.png"), webPreferences: { preload: path.join(__dirname,"preload.js"), contextIsolation: true, nodeIntegration: false, sandbox: true } });
   require('./desktop-icon').applyWindowIcon(window,{platform:process.platform,resourcesPath:process.resourcesPath,execPath:process.execPath});
+  // Sous Wayland (JMH OS Salon), une fenêtre cachée n'est jamais dessinée et « ready-to-show » n'arrive pas : on l'affiche après le chargement.
+  window.webContents.once('did-finish-load',()=>setTimeout(()=>{if(!window.isDestroyed()&&!window.isVisible())window.show();},1500));
   return window;
 }
 function isMainCaller(event) {

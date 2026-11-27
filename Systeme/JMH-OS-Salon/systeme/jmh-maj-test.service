@@ -1,0 +1,14 @@
+[Unit]
+Description=JMH OS Salon : mise à jour depuis le PC (installations de test)
+After=network-online.target
+Wants=network-online.target
+Before=jmh-salon.service
+ConditionFileNotEmpty=/etc/jmh-os-diagnostic
+
+[Service]
+Type=oneshot
+ExecStart=/opt/jmh/jmh-maj-test
+TimeoutStartSec=15min
+
+[Install]
+WantedBy=multi-user.target

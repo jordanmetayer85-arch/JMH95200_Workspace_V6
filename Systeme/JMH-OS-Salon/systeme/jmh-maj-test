@@ -1,0 +1,13 @@
+#!/bin/sh
+# Installations de test uniquement : au démarrage, avant JMH, regarde si le serveur d'installation du PC
+# propose un paquet JMH plus récent et, si oui, rejoue l'installation (jmh-os-setup.sh).
+# Ainsi, une correction se teste en redémarrant la machine, sans tout réinstaller.
+# Sans /etc/jmh-os-diagnostic, ou si le PC ne répond pas, rien ne se passe.
+[ -s /etc/jmh-os-diagnostic ] || exit 0
+SOURCE="$(head -n 1 /etc/jmh-os-diagnostic)"
+distant="$(curl -fsS --max-time 5 "$SOURCE/jmh-os-paquet.sha256" 2>/dev/null)" || exit 0
+[ -n "$distant" ] || exit 0
+[ "$distant" = "$(cat /opt/jmh/paquet.sha256 2>/dev/null)" ] && exit 0
+echo "[JMH OS] Nouveau paquet sur $SOURCE : mise à jour"
+curl -fsS --max-time 30 "$SOURCE/jmh-os-setup.sh" -o /root/jmh-os-setup.sh || exit 0
+JMH_OS_SOURCE="$SOURCE" sh /root/jmh-os-setup.sh

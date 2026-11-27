@@ -282,9 +282,9 @@
     "semantic_hash": ""
   },
   "Serveur/code/electron-main.js": {
-    "mtime": 1795718437.3420303,
-    "seen": 1795772174.3689878,
-    "ast_hash": "5fefe80b737047cc43c30b0ef1f60659",
+    "mtime": 1795786349.9936225,
+    "seen": 1795786750.8824594,
+    "ast_hash": "46bbd038592bee74ca252f110ec1d7e1",
     "semantic_hash": ""
   },
   "Serveur/code/gallery-memories.js": {
@@ -1599,6 +1599,54 @@
     "mtime": 1795779691.9548967,
     "seen": 1795780024.116027,
     "ast_hash": "e1fd0078f2356b1c63b47dc0706a0371",
+    "semantic_hash": ""
+  },
+  "Systeme/JMH-OS-Salon/installation/jmh-os-setup.sh": {
+    "mtime": 1795786367.2499266,
+    "seen": 1795786750.8826194,
+    "ast_hash": "7f6efa63ed36bd2cdbc99542eab9b4e8",
+    "semantic_hash": ""
+  },
+  "Systeme/JMH-OS-Salon/outils/fabriquer-paquet.js": {
+    "mtime": 1795786368.4269044,
+    "seen": 1795786750.8826208,
+    "ast_hash": "7ac3946e591cf011c712461b6d37f160",
+    "semantic_hash": ""
+  },
+  "Systeme/JMH-OS-Salon/outils/serveur-installation.js": {
+    "mtime": 1795785552.937768,
+    "seen": 1795786750.8826222,
+    "ast_hash": "28d595006e1d3a59dc4524da1c19e8d0",
+    "semantic_hash": ""
+  },
+  "Systeme/JMH-OS-Salon/systeme/jmh-cage": {
+    "mtime": 1795785808.2363713,
+    "seen": 1795786750.8826232,
+    "ast_hash": "34d939108a012916ae4b2dd842d68171",
+    "semantic_hash": ""
+  },
+  "Systeme/JMH-OS-Salon/systeme/jmh-diagnostic": {
+    "mtime": 1795785813.288038,
+    "seen": 1795786750.8826246,
+    "ast_hash": "65ec14011efbd7e3601ba60748a54eea",
+    "semantic_hash": ""
+  },
+  "Systeme/JMH-OS-Salon/systeme/jmh-maj-test": {
+    "mtime": 1795786356.153868,
+    "seen": 1795786750.8826258,
+    "ast_hash": "496c461a96aad7d9b8dd83568fc51530",
+    "semantic_hash": ""
+  },
+  "Systeme/JMH-OS-Salon/systeme/jmh-session": {
+    "mtime": 1795786352.101854,
+    "seen": 1795786750.8826268,
+    "ast_hash": "c93fc7625b6d519705eec9c3e0695bb3",
+    "semantic_hash": ""
+  },
+  "Systeme/JMH-OS-Salon/README.md": {
+    "mtime": 1795781256.1503625,
+    "seen": 1795786750.8826716,
+    "ast_hash": "b79dc164824a567de0c1bf7c5854c64a",
     "semantic_hash": ""
   },
   "Serveur/code/package-lock.json": {

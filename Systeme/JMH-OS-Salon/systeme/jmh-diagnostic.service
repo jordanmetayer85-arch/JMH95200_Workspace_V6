@@ -1,0 +1,12 @@
+[Unit]
+Description=JMH OS Salon : rapport de démarrage (installations de test)
+After=network-online.target
+Wants=network-online.target
+ConditionFileNotEmpty=/etc/jmh-os-diagnostic
+
+[Service]
+Type=simple
+ExecStart=/opt/jmh/jmh-diagnostic
+
+[Install]
+WantedBy=multi-user.target

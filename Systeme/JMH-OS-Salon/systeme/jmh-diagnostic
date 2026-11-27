@@ -1,0 +1,24 @@
+#!/bin/sh
+# Rapport de démarrage, pour les installations de test uniquement.
+# Si /etc/jmh-os-diagnostic contient une adresse (le serveur d'installation du PC), le journal du démarrage
+# lui est envoyé 1 minute puis 4 minutes après l'allumage. Sans ce fichier, rien n'est envoyé.
+[ -s /etc/jmh-os-diagnostic ] || exit 0
+ADRESSE="$(head -n 1 /etc/jmh-os-diagnostic)"
+rapport() {
+  echo "=== JMH OS Salon : rapport de démarrage ($(date)) ==="
+  cat /etc/jmh-os-release 2>/dev/null
+  echo "=== systemctl status jmh-salon ==="
+  systemctl status jmh-salon --no-pager -l 2>&1
+  echo "=== ls -la /opt/jmh /opt/jmh/electron (début) ==="
+  ls -la /opt/jmh 2>&1; ls -la /opt/jmh/electron 2>&1 | head -n 20
+  echo "=== ls -la /dev/dri ==="
+  ls -la /dev/dri 2>&1
+  echo "=== loginctl ==="
+  loginctl list-sessions --no-pager 2>&1; loginctl list-seats --no-pager 2>&1
+  echo "=== journalctl -b ==="
+  journalctl -b --no-pager 2>&1
+}
+for attente in 60 180; do
+  sleep "$attente"
+  rapport | curl -fsS --max-time 30 -T - "$ADRESSE/r" || true
+done

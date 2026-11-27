@@ -1,5 +1,6 @@
 #!/bin/sh
 # Session du salon : lance l'application JMH (le même client que sous Windows) en plein écran dans Cage.
 # Si JMH se ferme, systemd la relance (jmh-salon.service, Restart=always).
+# --enable-logging=stderr : les messages d'Electron vont dans le journal du système (journalctl -u jmh-salon).
 export ELECTRON_OZONE_PLATFORM_HINT=wayland
-exec /opt/jmh/electron/electron /opt/jmh/client --ozone-platform=wayland --jmh-os-salon
+exec /opt/jmh/electron/electron /opt/jmh/client --ozone-platform=wayland --enable-logging=stderr --jmh-os-salon
