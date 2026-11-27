@@ -540,9 +540,9 @@
     "semantic_hash": ""
   },
   "Serveur/code/public/audit72.js": {
-    "mtime": 1795778494.4701266,
-    "seen": 1795779331.0060427,
-    "ast_hash": "3e8f0d848b5b7cd1adb22c1cefa1a6d5",
+    "mtime": 1795779683.645031,
+    "seen": 1795780024.116013,
+    "ast_hash": "2d0b3cdd889c862f623694b5002d274d",
     "semantic_hash": ""
   },
   "Serveur/code/public/authority.js": {
@@ -1050,9 +1050,9 @@
     "semantic_hash": ""
   },
   "Serveur/code/public/index.html": {
-    "mtime": 1795773305.508396,
-    "seen": 1795774200.8790598,
-    "ast_hash": "3f10a2a6174b6b94e3e7da93f7cf7f4a",
+    "mtime": 1795779568.051557,
+    "seen": 1795780024.116135,
+    "ast_hash": "366fe00d3a2cb1330d4e37376e954550",
     "semantic_hash": ""
   },
   "Serveur/code/public/m/index.html": {
@@ -1593,6 +1593,12 @@
     "mtime": 1795778444.757658,
     "seen": 1795779331.0060573,
     "ast_hash": "5fb7c8cfcfc60aba52c267dcee5757f5",
+    "semantic_hash": ""
+  },
+  "Serveur/code/public/design8/pages8.js": {
+    "mtime": 1795779691.9548967,
+    "seen": 1795780024.116027,
+    "ast_hash": "e1fd0078f2356b1c63b47dc0706a0371",
     "semantic_hash": ""
   },
   "Serveur/code/package-lock.json": {
