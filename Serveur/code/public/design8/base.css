@@ -134,3 +134,12 @@ dialog[open] { animation: jmh-pop 220ms var(--ease); }
   animation: jmh-pop 220ms var(--ease); pointer-events: auto;
 }
 @media (max-width: 760px) { #toast { bottom: 92px; } }
+
+/* ---------- Icônes en trait dans les boutons et champs ----------
+   Beaucoup de modules insèrent des icônes SVG sans taille : on leur donne une taille et un trait par défaut. */
+:where(button, .jmh-btn, .secondary, .primary, label) > svg:not([width]) { width: 18px; height: 18px; flex: none; }
+:where(button, .jmh-btn, .secondary, .primary) > svg:not([fill]) { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.jmh-field { position: relative; display: flex; align-items: center; }
+.jmh-field > svg { position: absolute; left: 14px; width: 16px; height: 16px; color: var(--text-faint); fill: none; stroke: currentColor; stroke-width: 2; pointer-events: none; }
+.jmh-field > svg ~ input { padding-left: 38px; }
+.jmh-field > span[aria-hidden="true"] { display: none; }
