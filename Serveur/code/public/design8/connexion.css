@@ -6,7 +6,10 @@
 #loginView .jmh-login-dim { z-index: -1; background: radial-gradient(ellipse at 50% 40%, transparent 0 30%, rgba(0, 0, 0, calc(var(--jmh-login-dim, .25) + .15)) 100%), rgba(0, 0, 0, var(--jmh-login-dim, .25)); }
 #loginView .login-intro { display: none; }
 
-.login-card { width: min(420px, 100%); display: flex; flex-direction: column; gap: 14px; padding: 32px; border: 1px solid var(--line); border-radius: var(--radius-l); background: color-mix(in srgb, var(--surface) 92%, transparent); backdrop-filter: blur(24px) saturate(130%); box-shadow: var(--shadow-l); }
+.login-card { width: min(400px, 100%); display: flex; flex-direction: column; gap: 14px; padding: 34px 32px 28px; border: 1px solid rgba(255, 255, 255, .12); border-radius: 26px; background: rgba(20, 20, 28, var(--jmh-login-card, .58)); backdrop-filter: blur(34px) saturate(170%); -webkit-backdrop-filter: blur(34px) saturate(170%); box-shadow: 0 30px 80px rgba(0, 0, 0, .45), inset 0 1px 0 rgba(255, 255, 255, .08); }
+.login-card :where(input:not([type=checkbox])) { background: rgba(0, 0, 0, .28); border-color: rgba(255, 255, 255, .1); }
+.login-wordmark { justify-content: center; }
+.login-card h2, #loginSlogan { text-align: center; }
 .login-wordmark { display: flex; align-items: center; gap: 10px; font-family: var(--font-display); font-size: var(--text-l); font-weight: 800; letter-spacing: -.02em; }
 .login-wordmark svg { width: 22px; height: 24px; flex: none; color: var(--accent); }
 .login-card h2 { font-size: var(--text-xl); }
@@ -41,12 +44,11 @@
 #savedAccountList strong, #savedAccountList small { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 #savedAccountList small { color: var(--text-muted); }
 
-.jmh-login-clock { position: absolute; left: clamp(24px, 5vw, 72px); bottom: clamp(24px, 6vh, 64px); color: #fff; text-shadow: 0 2px 24px rgba(0, 0, 0, .45); pointer-events: none; user-select: none; }
-.jmh-login-clock strong { display: block; font-family: var(--font-display); font-size: clamp(56px, 8vw, 104px); font-weight: 300; letter-spacing: -.03em; line-height: 1; font-variant-numeric: tabular-nums; }
-.jmh-login-clock span { display: block; margin-top: 8px; font-size: var(--text-l); text-transform: capitalize; opacity: .9; }
+.jmh-login-clock { position: absolute; right: clamp(24px, 4vw, 64px); bottom: clamp(20px, 5vh, 56px); text-align: right; color: #fff; text-shadow: 0 2px 24px rgba(0, 0, 0, .45); pointer-events: none; user-select: none; }
+.jmh-login-clock strong { display: block; font-family: var(--font-display); font-size: clamp(44px, 5.5vw, 76px); font-weight: 600; letter-spacing: -.03em; line-height: 1; font-variant-numeric: tabular-nums; }
+.jmh-login-clock span { display: block; margin-top: 6px; font-size: var(--text-m, 16px); text-transform: capitalize; opacity: .9; }
 body[data-jmh-login-clock="off"] .jmh-login-clock { display: none; }
-@media (min-width: 1100px) { #loginView { justify-items: end; padding-right: clamp(24px, 10vw, 180px); } }
-@media (max-width: 900px), (max-height: 720px) { .jmh-login-clock { display: none; } }
+@media (max-width: 700px), (max-height: 600px) { .jmh-login-clock { display: none; } }
 @media (max-width: 760px) { .login-card { padding: 24px 20px; } }
 
 /* Verrouillage du poste (mode kiosque) */

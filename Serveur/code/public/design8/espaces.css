@@ -67,9 +67,15 @@
 .file-space-tabs button.active, .jmh-pill.active { background: var(--text); color: var(--bg); }
 .nas-files-content { display: flex; flex-direction: column; gap: 16px; }
 .storage-header { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
-.breadcrumb { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
-.breadcrumb .jmh-pill { height: 32px; padding: 0 12px; background: var(--surface); border: 1px solid var(--line); color: var(--text); }
-.breadcrumb .jmh-pill:last-child { background: var(--accent-soft); border-color: transparent; color: var(--accent); }
+/* Chemin du dossier : une ligne discrète sous le titre, « Accueil › Medias › Photos ». */
+.storage-header h3 { margin: 0; font-size: var(--text-xl); }
+.breadcrumb { display: flex; flex-wrap: wrap; align-items: center; gap: 2px; margin-top: 8px; font-size: var(--text-s); }
+.breadcrumb .jmh-pill { height: 28px; padding: 0 8px; border: 0; border-radius: var(--radius-s); background: transparent; color: var(--text-muted); font-weight: 500; }
+.breadcrumb .jmh-pill:hover { background: var(--surface-2); color: var(--text); }
+.breadcrumb .jmh-pill:first-child { padding-left: 0; }
+.breadcrumb .jmh-pill:first-child:hover { padding-left: 8px; }
+.breadcrumb .jmh-pill:last-child { color: var(--text); font-weight: 700; background: transparent; }
+.breadcrumb > :is(span, i):not(.jmh-pill) { color: var(--text-faint); }
 .storage-actions { display: flex; gap: 10px; }
 .upload-button { cursor: pointer; }
 .storage-search-row { display: flex; gap: 10px; }
@@ -120,3 +126,9 @@
   .storage-search-row { flex-wrap: wrap; }
   .storage-file-name { max-width: 48vw; }
 }
+
+/* Vignette en cours de préparation (vidéo analysée sur le NAS) : reflet animé plutôt qu'un carré noir. */
+.gallery-tile:not(.is-loaded):not(.gallery-no-preview) { background: linear-gradient(100deg, var(--surface-2) 30%, var(--surface-3) 50%, var(--surface-2) 70%) 0 0 / 220% 100%; animation: d8-reflet 1.6s ease-in-out infinite; }
+.gallery-tile:not(.is-loaded) img { opacity: 0; }
+.gallery-tile img { transition: opacity 300ms var(--ease), transform 300ms var(--ease); }
+@keyframes d8-reflet { from { background-position: 120% 0; } to { background-position: -120% 0; } }

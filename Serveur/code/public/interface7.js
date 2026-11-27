@@ -9,7 +9,7 @@
     prev: ico('<path class="f" d="M17.5 6.4v11.2c0 .8-.9 1.2-1.5.7l-7.4-5.6a.9.9 0 0 1 0-1.4l7.4-5.6c.6-.5 1.5-.1 1.5.7z"/><rect class="f" x="5.5" y="5.5" width="2.6" height="13" rx="1.2"/>'),
     next: ico('<path class="f" d="M6.5 6.4v11.2c0 .8.9 1.2 1.5.7l7.4-5.6a.9.9 0 0 0 0-1.4L8 5.7c-.6-.5-1.5-.1-1.5.7z"/><rect class="f" x="15.9" y="5.5" width="2.6" height="13" rx="1.2"/>'),
     stop: ico('<rect class="f" x="6.5" y="6.5" width="11" height="11" rx="2.4"/>'),
-    eq: ico('<path d="M5 20v-6M5 10V4M12 20v-9M12 7V4M19 20v-4M19 12V4"/><path d="M3 14h4M10 7h4M17 16h4"/>'),
+    eq: ico('<path d="M6 4.5v15M12 4.5v15M18 4.5v15" opacity=".45"/><circle class="f" cx="6" cy="14.5" r="2.6"/><circle class="f" cx="12" cy="8.5" r="2.6"/><circle class="f" cx="18" cy="13" r="2.6"/>'),
     heart: ico('<path d="M12 20s-7-4.4-9.2-8.6C1.2 8.2 3 4.8 6.4 4.8c2 0 3.3 1.1 4 2.3h3.2c.7-1.2 2-2.3 4-2.3 3.4 0 5.2 3.4 3.6 6.6C19 15.6 12 20 12 20z" transform="translate(0 0)"/>'),
     heartOn: ico('<path class="f" d="M12 20s-7-4.4-9.2-8.6C1.2 8.2 3 4.8 6.4 4.8c2 0 3.3 1.1 4 2.3h3.2c.7-1.2 2-2.3 4-2.3 3.4 0 5.2 3.4 3.6 6.6C19 15.6 12 20 12 20z"/>'),
     library: ico('<path d="M7 17V7l10 5z"/><path d="M4 4h16v16H4z" opacity=".0"/>'),

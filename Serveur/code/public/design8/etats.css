@@ -23,7 +23,7 @@ body:has(.music-dock-compact:not(.hidden)) .app > main { padding-bottom: 0; }
 
 /* Mini-lecteur rangé sur le bord droit, avec un onglet pour le faire revenir */
 body.jmh-mini-hidden .app .music-dock.music-dock-compact { transform: translateX(calc(100% + 40px)); opacity: 0; pointer-events: none; }
-.jmh-mini-tab { position: fixed; z-index: 61; right: 0; bottom: 96px; display: flex; align-items: center; gap: 8px; padding: 10px 12px; border: 1px solid var(--line); border-right: 0; border-radius: var(--radius) 0 0 var(--radius); background: var(--surface-2); color: var(--text); box-shadow: var(--shadow); transform: translateX(110%); transition: transform var(--speed) var(--ease); }
+.jmh-mini-tab { position: fixed; z-index: 61; right: 0; top: 45%; bottom: auto; display: flex; align-items: center; gap: 8px; padding: 10px 12px; border: 1px solid var(--line); border-right: 0; border-radius: var(--radius) 0 0 var(--radius); background: var(--surface-2); color: var(--text); box-shadow: var(--shadow); transform: translateX(110%); transition: transform var(--speed) var(--ease); }
 body.jmh-mini-hidden.jmh-mini-available .jmh-mini-tab { transform: none; }
 .jmh-mini-tab svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
 .jmh-mini-bars { display: flex; align-items: flex-end; gap: 2px; height: 16px; }
@@ -33,7 +33,7 @@ body.jmh-mini-playing .jmh-mini-bars i { animation: jmh-bars 1s ease-in-out infi
 .jmh-mini-bars i:nth-child(3) { animation-delay: .4s; }
 @keyframes jmh-bars { 50% { height: 16px; } }
 @media (prefers-reduced-motion: reduce) { body.jmh-mini-playing .jmh-mini-bars i { animation: none; } }
-@media (max-width: 760px) { .app .music-dock.music-dock-compact { right: 8px; left: 8px; width: auto; bottom: 76px; } .jmh-mini-tab { bottom: 150px; } }
+@media (max-width: 760px) { .app .music-dock.music-dock-compact { right: 8px; left: 8px; width: auto; bottom: 76px; } .jmh-mini-tab { top: auto; bottom: 150px; } }
 
 /* Filtres de la galerie : la plage de dates ne s'ouvre qu'à la demande */
 .g71-bar > label > .g71-lab { display: none; }
@@ -72,8 +72,8 @@ body.jmh-mini-playing .jmh-mini-bars i { animation: jmh-bars 1s ease-in-out infi
 }
 
 /* Les messages passent au-dessus du lecteur de musique au lieu de le recouvrir. */
-body:has(.music-dock:not(.hidden)) #toast { bottom: 132px; }
-@media (max-width: 760px) { body:has(.music-dock:not(.hidden)) #toast { bottom: 172px; } }
+body:has(.music-dock:not(.hidden)) #toast { bottom: 104px; }
+@media (max-width: 760px) { body:has(.music-dock:not(.hidden)) #toast { bottom: 150px; } }
 
 /* Préférences de l'utilisateur (Paramètres > Affichage et Accessibilité). */
 .reduce-motion *, .reduce-motion *::before, .reduce-motion *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }

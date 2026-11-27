@@ -57,3 +57,26 @@
   new MutationObserver(build).observe(document.documentElement, { childList: true, subtree: true });
   build();
 })();
+
+// JMH 8 · « Mon espace » s'ouvre toujours sur « Mon compte », sauf si un autre onglet vient d'être demandé
+// (par exemple « Choisir le design » qui ouvre directement Apparence).
+(() => {
+  'use strict';
+  let dernierOnglet = 0;
+  document.addEventListener('click', event => { if (event.target.closest?.('#settingsPage .preference-tab')) dernierOnglet = performance.now(); }, true);
+  const suivre = () => {
+    const page = document.getElementById('settingsPage');
+    if (!page) return false;
+    let visible = !page.classList.contains('hidden');
+    new MutationObserver(() => {
+      const maintenant = !page.classList.contains('hidden');
+      if (maintenant && !visible) {
+        const ouverture = performance.now();
+        setTimeout(() => { if (dernierOnglet < ouverture) window.JMHPreferences?.openTab('account'); }, 150);
+      }
+      visible = maintenant;
+    }).observe(page, { attributes: true, attributeFilter: ['class'] });
+    return true;
+  };
+  if (!suivre()) document.addEventListener('DOMContentLoaded', suivre, { once: true });
+})();

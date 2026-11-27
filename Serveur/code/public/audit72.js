@@ -68,7 +68,7 @@
     const sync = () => {
       const t = state.textContent.trim(), b = badge.textContent.trim(), l = local.textContent.trim();
       tunnel.dataset.state = /connecté/i.test(t) ? 'on' : /arrêté|ne répond/i.test(t) ? 'off' : 'wait'; tunnel.querySelector('strong').textContent = t || 'Vérification…';
-      pc.dataset.state = badge.dataset.state || 'wait'; pc.querySelector('strong').textContent = b ? b.charAt(0) + b.slice(1).toLowerCase() : 'Vérification…';
+      pc.dataset.state = badge.dataset.state || 'wait'; pc.querySelector('strong').textContent = b ? (b.charAt(0) + b.slice(1).toLowerCase()).replace(/(vpn|pc|nas|ip|ipv6|dns)/gi, m => m.toUpperCase()) : 'Vérification…';
       const verified = /vérifiée|IP utilisée par JMH/i.test(b + ' ' + l) && !/non vérifi|à vérifier/i.test(b + ' ' + l);
       out.dataset.state = verified ? (/ne correspondent pas/i.test(l) ? 'warn' : 'on') : 'wait';
       out.querySelector('strong').textContent = verified ? (l.match(/IP utilisée par JMH : [\d.]+/)?.[0].replace('IP utilisée par JMH : ', '') || 'Vérifiée') : 'Pas encore vérifiée';
