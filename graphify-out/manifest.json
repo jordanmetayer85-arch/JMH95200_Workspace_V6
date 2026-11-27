@@ -726,9 +726,9 @@
     "semantic_hash": ""
   },
   "Serveur/code/public/personal-space.js": {
-    "mtime": 1795718437.4726183,
-    "seen": 1795772174.3691041,
-    "ast_hash": "12248624a5cf2a6bd6fc6b92a02d5955",
+    "mtime": 1795772498.9459436,
+    "seen": 1795773217.971022,
+    "ast_hash": "9c05bc5de9e0b672a54f7c5729c301dc",
     "semantic_hash": ""
   },
   "Serveur/code/public/private-vault.js": {
@@ -1056,9 +1056,9 @@
     "semantic_hash": ""
   },
   "Serveur/code/public/index.html": {
-    "mtime": 1795772231.963945,
-    "seen": 1795772352.4508631,
-    "ast_hash": "fda06780f0cd87a9f551ff4b7fec8b00",
+    "mtime": 1795772648.4252174,
+    "seen": 1795773217.971103,
+    "ast_hash": "ef702fdb87d5be5254620c18c917b08d",
     "semantic_hash": ""
   },
   "Serveur/code/public/m/index.html": {
@@ -1593,6 +1593,12 @@
     "mtime": 1795772030.7608297,
     "seen": 1795772174.369185,
     "ast_hash": "695fb719bff226c493c459fd43613051",
+    "semantic_hash": ""
+  },
+  "Serveur/code/public/design8/settings8.js": {
+    "mtime": 1795772371.8723402,
+    "seen": 1795773217.9709876,
+    "ast_hash": "a012b83524cff93a1b83e8d893dcc97e",
     "semantic_hash": ""
   },
   "Serveur/code/package-lock.json": {

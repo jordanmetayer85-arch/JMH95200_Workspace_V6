@@ -195,3 +195,23 @@ html[data-design="salon"] .music-tab.is-active { background: var(--accent); colo
 @media (max-width: 760px) { .music-queue-position, .jmh-mini-hide { display: none; } }
 .music-search > svg { position: absolute; left: 14px; width: 16px; height: 16px; color: var(--text-faint); fill: none; stroke: currentColor; stroke-width: 2; pointer-events: none; }
 .music-search > span { display: none; }
+.music-eq-band > * { display: block; text-align: center; }
+.music-eq-band input[type=range] { margin: 6px auto; }
+#musicEqualizerDialog label:has(> input[type=checkbox]) { display: flex; align-items: center; gap: 10px; color: var(--text); }
+#musicEqualizerDialog label > input[type=checkbox] { margin: 0; }
+.eq71-presets { margin: 12px 0; }
+
+/* Égaliseur : panneau flottant près du lecteur (egaliseur71.js calcule sa position) */
+.studio-eq-popover { position: fixed; z-index: 220; right: 16px; bottom: 112px; width: min(460px, calc(100vw - 24px)); max-height: calc(100vh - 140px); overflow: auto; padding: 18px 20px; display: flex; flex-direction: column; gap: 10px; box-shadow: var(--shadow-l); }
+.studio-eq-popover .music-dialog-head { margin: 0; align-items: center; }
+.studio-eq-popover #musicEqTitle { font-size: var(--text-l); margin: 0; }
+.studio-eq-popover .music-dialog-intro, .studio-eq-popover .music-note { display: none; }
+.studio-eq-popover .music-eq-bands { grid-auto-columns: minmax(0, 1fr); }
+.studio-eq-popover .music-eq-band input[type=range] { height: 130px; }
+.eq71-tip { position: absolute; width: 12px; height: 12px; bottom: -7px; background: var(--surface); border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); transform: rotate(45deg); }
+.eq71-below .eq71-tip { bottom: auto; top: -7px; transform: rotate(225deg); }
+.eq71-free .eq71-tip { display: none; }
+@media (max-width: 760px) { .studio-eq-popover { left: 8px; right: 8px; bottom: 150px; width: auto; } }
+.music-eq-band :is(span, strong, small, output, b) { display: block; text-align: center; line-height: 1.35; }
+.eq71 .music-eq-scale { display: none; }
+#musicEqMessage { color: var(--text-muted); font-size: var(--text-s); }

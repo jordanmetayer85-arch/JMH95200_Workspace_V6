@@ -138,3 +138,5 @@ html[data-design="salon"] .global-search { height: 48px; width: min(420px, 40vw)
   .workspace-clock { display: none; }
   .jmh-navigation { display: none; }
 }
+.global-search-submit { display: grid; place-items: center; width: 30px; height: 30px; margin-right: -6px; }
+.music-track-album, .storage-file-name { min-height: 28px; }

@@ -47,6 +47,9 @@ hr { border: 0; border-top: 1px solid var(--line); margin: 16px 0; }
 }
 
 /* ---------- Boutons ---------- */
+/* Bouton sans style propre : jamais l'aspect gris du navigateur (priorité nulle, toute classe le remplace). */
+:where(button) { padding: 8px 14px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface-2); color: var(--text); font-weight: 600; }
+:where(button):hover { background-color: var(--surface-3); }
 :where(button:not([class]), .primary, .secondary, .jmh-btn, .music-button, .cinema-button, .button, .btn) {
   display: inline-flex; align-items: center; justify-content: center; gap: 8px;
   min-height: 40px; padding: 0 18px;
@@ -143,3 +146,17 @@ dialog[open] { animation: jmh-pop 220ms var(--ease); }
 .jmh-field > svg { position: absolute; left: 14px; width: 16px; height: 16px; color: var(--text-faint); fill: none; stroke: currentColor; stroke-width: 2; pointer-events: none; }
 .jmh-field > svg ~ input { padding-left: 38px; }
 .jmh-field > span[aria-hidden="true"] { display: none; }
+
+/* Filet de sécurité : une icône SVG sans taille ni couleur ne s'affiche jamais en géant et en noir.
+   Priorité nulle : toute règle de composant la remplace. */
+:where(.page, dialog) :where(svg:not([width])) { width: 20px; height: 20px; }
+:where(.page, dialog) :where(svg:not([fill])) { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+
+/* Rien ne doit élargir la page sur petit écran */
+.settings-form { grid-template-columns: minmax(0, 1fr); }
+.settings-form > *, .preference-panel, .preference-panel > * { min-width: 0; }
+input[type=file] { max-width: 100%; }
+.enhanced-section-heading { flex-wrap: wrap; }
+
+/* Fenêtres ouvertes sans mode modal (égaliseur, lecteurs) : toujours au premier plan, au centre. */
+dialog[open]:not(:modal) { position: fixed; inset: 0; margin: auto; z-index: 300; height: fit-content; box-shadow: 0 0 0 100vmax var(--scrim), var(--shadow-l); }
