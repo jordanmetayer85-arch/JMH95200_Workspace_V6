@@ -1,7 +1,7 @@
 # Graph Report - JMH95200_Workspace_V6  (2026-11-27)
 
 ## Corpus Check
-- 172 files · ~117,798 words
+- 172 files · ~117,891 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 57 file(s) not represented in the graph (top: .css 23, (none) 14, .woff2 4)
 
@@ -11,7 +11,7 @@
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `b8d97bd6`
+- Built from commit: `068c74a3`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -153,8 +153,8 @@
 ## God Nodes (most connected - your core abstractions)
 1. `createAuthority()` - 41 edges
 2. `wire()` - 31 edges
-3. `createCinemaRouter()` - 23 edges
-4. `createPosterService()` - 23 edges
+3. `createPosterService()` - 23 edges
+4. `createCinemaRouter()` - 23 edges
 5. `render()` - 21 edges
 6. `createMusicRouter()` - 21 edges
 7. `render()` - 20 edges
@@ -635,11 +635,11 @@ _Questions this graph is uniquely positioned to answer:_
   _`createAuthority()` has 13 INFERRED edges - model-reasoned connections that need verification._
 - **Should `index.js` be split into smaller, more focused modules?**
   _Cohesion score 0.06155632984901278 - nodes in this community are weakly interconnected._
-- **Why does `settings()` connect `code/public/refonte.js` to `evolution.js`?**
-  _High betweenness centrality (0.029) - this node is a cross-community bridge._
+- **Why does `startNas()` connect `getStorageRoot` to `nas-server.cjs`, `code/server.js`?**
+  _High betweenness centrality (0.023) - this node is a cross-community bridge._
 - **Are the 6 inferred relationships involving `wire()` (e.g. with `addToPlaylist()` and `createPlaylist()`) actually correct?**
   _`wire()` has 6 INFERRED edges - model-reasoned connections that need verification._
 - **Should `docker-publish.yml` be split into smaller, more focused modules?**
   _Cohesion score 0.09090909090909091 - nodes in this community are weakly interconnected._
-- **Should `evolution.js` be split into smaller, more focused modules?**
-  _Cohesion score 0.14736842105263157 - nodes in this community are weakly interconnected._
+- **Why does `settings()` connect `code/public/refonte.js` to `evolution.js`?**
+  _High betweenness centrality (0.019) - this node is a cross-community bridge._

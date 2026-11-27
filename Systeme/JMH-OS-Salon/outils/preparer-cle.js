@@ -1,7 +1,9 @@
 // Prépare une clé USB Ventoy pour installer JMH OS Salon sans le PC.
 // Usage : node outils/fabriquer-paquet.js   puis   node outils/preparer-cle.js G: <image Debian 13 netinst>
-// Rien n'est effacé sur la clé : on ajoute l'image Debian, les fichiers JMH et les réglages Ventoy
-// (installation automatique + injection des fichiers JMH dans l'installateur, dans /jmh-os).
+// Rien n'est effacé sur la clé : on ajoute l'image Debian, les fichiers JMH et les réglages Ventoy.
+// Les fichiers JMH et preseed.cfg sont injectés dans l'installateur : /preseed.cfg y est lu dès le début
+// (langue et clavier AZERTY avant la première question). Pas de mode « automatique » Ventoy (priorité critique) :
+// l'installateur pose alors les questions sans réponse prévue, dont le Wi-Fi et sa clé.
 'use strict';
 const fs = require('fs'), path = require('path'), { execFileSync } = require('child_process');
 const [lecteur, image] = process.argv.slice(2);
@@ -24,7 +26,8 @@ fs.mkdirSync(jmh, { recursive: true });
 fs.copyFileSync(path.join(DIST, 'preseed.cfg'), jmh + 'preseed.cfg');
 fs.rmSync(travail, { recursive: true, force: true }); fs.mkdirSync(path.join(travail, 'jmh-os'), { recursive: true });
 for (const f of ['jmh-os-setup.sh', 'jmh-os-paquet.tar.gz', 'jmh-os-paquet.sha256']) fs.copyFileSync(path.join(DIST, f), path.join(travail, 'jmh-os', f));
-execFileSync('tar', ['-czf', '../jmh-os-injection.tar.gz', 'jmh-os'], { cwd: travail });
+fs.copyFileSync(path.join(DIST, 'preseed.cfg'), path.join(travail, 'preseed.cfg'));
+execFileSync('tar', ['-czf', '../jmh-os-injection.tar.gz', 'preseed.cfg', 'jmh-os'], { cwd: travail });
 fs.copyFileSync(path.join(DIST, 'jmh-os-injection.tar.gz'), jmh + 'jmh-os.tar.gz');
 fs.rmSync(travail, { recursive: true, force: true });
 
@@ -32,7 +35,7 @@ fs.rmSync(travail, { recursive: true, force: true });
 const json = CLE + 'ventoy/ventoy.json', isoV = '/JMH-OS-Salon/' + nomIso;
 let conf = {}; try { conf = JSON.parse(fs.readFileSync(json, 'utf8')); } catch {}
 const poser = (cle, entree) => { conf[cle] = (conf[cle] || []).filter(e => e.image !== isoV).concat(entree); };
-poser('auto_install', { image: isoV, template: ['/ventoy/jmh/preseed.cfg'], autosel: 1 });
+if (conf.auto_install) { conf.auto_install = conf.auto_install.filter(e => e.image !== isoV); if (!conf.auto_install.length) delete conf.auto_install; }
 poser('injection', { image: isoV, archive: '/ventoy/jmh/jmh-os.tar.gz' });
 const version = (fs.readFileSync(path.resolve(__dirname, '../systeme/os-release-jmh'), 'utf8').match(/^VERSION="?([^"\n]+)/m) || [, ''])[1];
 poser('menu_alias', { image: isoV, alias: `JMH OS Salon ${version} : installation (efface le disque choisi)` });

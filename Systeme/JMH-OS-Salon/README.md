@@ -32,9 +32,10 @@ outils/preparer-cle.js        prépare une clé USB Ventoy (installation sans le
 ## Installer avec une clé USB Ventoy (sans le PC)
 
 1. Sur ce PC : `node outils/fabriquer-paquet.js` puis `node outils/preparer-cle.js G: <image debian-13.x-amd64-netinst.iso>` (G: = la clé Ventoy). Rien n'est effacé sur la clé.
-2. Brancher la clé et un câble réseau sur la machine, démarrer sur la clé (touche F12 sur un Dell).
-3. Dans le menu Ventoy, choisir « JMH OS Salon … : installation ». Choisir le **disque interne** (il sera effacé, pas la clé) et le mot de passe de `jmhadmin`.
-4. Internet est nécessaire pendant l'installation (paquets Debian et moteur Electron).
+2. Brancher la clé (et un câble réseau si possible) sur la machine, démarrer sur la clé (touche F12 sur un Dell).
+3. Dans le menu Ventoy, choisir « JMH OS Salon … : installation », puis **Install** dans le menu Debian. Langue et clavier AZERTY sont réglés d'office.
+4. L'installateur demande : le réseau Wi-Fi et sa clé (sans câble), le mot de passe de `jmhadmin`, le **disque** à utiliser (il sera effacé : ni la clé, ni un disque à garder). Un SSD externe convient : il démarre aussi avec F12.
+5. Internet est nécessaire pendant l'installation (paquets Debian et moteur Electron).
 
 ## Installer (test dans VMware ou sur un PC)
 
