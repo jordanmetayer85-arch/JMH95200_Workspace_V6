@@ -41,6 +41,12 @@
     nav.append(panel);
     // Icône manquante (bouton de l'Atelier ajouté par le code) : nécessaire pour le rail et les onglets.
     for (const button of buttons) {
+      // Le bouton « Atelier IA » est créé sans action par l'Atelier (il ne servait qu'à surligner la rubrique) :
+      // maintenant qu'il est visible dans le menu, il doit ouvrir l'Atelier.
+      if (button.classList.contains('atelier-nav-proxy') && !button.dataset.d8Bound) {
+        button.dataset.d8Bound = '1';
+        button.addEventListener('click', () => window.navigateWorkspace?.('atelierPage'));
+      }
       if (!button.querySelector('svg') && ICONS[button.dataset.page]) button.insertAdjacentHTML('afterbegin', `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${ICONS[button.dataset.page]}"/></svg>`);
       // Libellé posé en texte brut : on l'enveloppe pour pouvoir le masquer dans le rail.
       for (const node of [...button.childNodes]) if (node.nodeType === 3 && node.textContent.trim()) { const span = document.createElement('span'); span.textContent = node.textContent.trim(); node.replaceWith(span); }
@@ -77,7 +83,20 @@
   document.addEventListener('DOMContentLoaded', () => {
     buildMenu();
     // Le code de l'application réorganise le menu après la connexion : on suit ses changements.
+    // Le menu est surveillé seulement pour les changements venus d'ailleurs : pendant sa propre
+    // réorganisation, l'observateur est débranché, sinon il se relancerait sans fin et bloquerait les clics.
     const nav = document.querySelector('.main-nav');
-    if (nav) new MutationObserver(() => { if (!buildMenu.busy) { buildMenu.busy = true; requestAnimationFrame(() => { buildMenu(); buildMenu.busy = false; }); } }).observe(nav, { childList: true, attributes: true, subtree: true, attributeFilter: ['hidden', 'class'] });
+    if (!nav) return;
+    const options = { childList: true, attributes: true, subtree: true, attributeFilter: ['hidden', 'class'] };
+    let pending = false;
+    const observer = new MutationObserver(() => {
+      if (pending) return;
+      pending = true;
+      requestAnimationFrame(() => {
+        observer.disconnect();
+        try { buildMenu(); } finally { observer.takeRecords(); observer.observe(nav, options); pending = false; }
+      });
+    });
+    observer.observe(nav, options);
   });
 })();

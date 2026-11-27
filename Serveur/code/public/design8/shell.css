@@ -130,7 +130,7 @@ html[data-design="salon"] .global-search { height: 48px; width: min(420px, 40vw)
   .d8-more-toggle::after { display: none; }
   .d8-more-toggle::before { content: "⋯"; font-size: 22px; line-height: 22px; }
   .d8-more-panel, html[data-design="salon"] .d8-more-panel { position: fixed; top: auto !important; bottom: 76px; right: 10px !important; left: 10px !important; display: none; }
-  .d8-more-panel.open { display: flex !important; }
+  .d8-more-panel.open, html[data-design="salon"] .d8-more-panel.open { display: flex !important; }
   .app > main { padding-top: var(--nav-height); padding-bottom: 84px; }
   .topbar, html[data-design="salon"] .topbar { position: fixed; inset: 0 0 auto 0; right: 0; height: var(--nav-height); padding: 0 12px; justify-content: stretch; background: var(--bg); border-bottom: 1px solid var(--line); }
   .topbar-actions { width: 100%; }
