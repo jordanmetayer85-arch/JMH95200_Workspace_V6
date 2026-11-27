@@ -52,11 +52,24 @@ for s in jmh-diagnostic jmh-maj-test; do
 done
 systemctl daemon-reload 2>/dev/null || true
 
+log "Clavier français (AZERTY)"
+# En installation automatique, Debian retient parfois « us » : JMH OS Salon impose le clavier français.
+if [ -f /etc/default/keyboard ]; then
+  sed -i 's/^XKBLAYOUT=.*/XKBLAYOUT="fr"/; s/^XKBVARIANT=.*/XKBVARIANT="latin9"/' /etc/default/keyboard
+else
+  printf 'XKBMODEL="pc105"\nXKBLAYOUT="fr"\nXKBVARIANT="latin9"\nXKBOPTIONS=""\nBACKSPACE="guess"\n' > /etc/default/keyboard
+fi
+setupcon --save >/dev/null 2>&1 || true
+
 log "Son sans grésillement (PipeWire)"
 for d in pipewire.conf.d pipewire-pulse.conf.d; do
   mkdir -p "/etc/pipewire/$d"
   install -m 0644 "$DEST/systeme/pipewire/$d/jmh-salon.conf" "/etc/pipewire/$d/jmh-salon.conf"
 done
+if systemd-detect-virt --quiet --vm 2>/dev/null; then
+  mkdir -p /etc/wireplumber/wireplumber.conf.d
+  install -m 0644 "$DEST/systeme/wireplumber-vm.conf" /etc/wireplumber/wireplumber.conf.d/jmh-salon-vm.conf
+fi
 
 log "5/7 Écran de démarrage JMH"
 mkdir -p /usr/share/plymouth/themes/jmh

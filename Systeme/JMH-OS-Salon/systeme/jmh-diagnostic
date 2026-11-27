@@ -13,6 +13,12 @@ rapport() {
   ls -la /opt/jmh 2>&1; ls -la /opt/jmh/electron 2>&1 | head -n 20
   echo "=== ls -la /dev/dri ==="
   ls -la /dev/dri 2>&1
+  echo "=== clavier ==="
+  cat /etc/default/keyboard 2>&1
+  for p in $(pgrep -x cage); do echo "cage $p :"; tr '\0' '\n' < "/proc/$p/environ" | grep -E '^(XKB|WLR)_'; done
+  echo "=== son ==="
+  ls -la /etc/pipewire/*/ /etc/wireplumber/*/ 2>&1
+  aplay -l 2>&1 | head -n 10
   echo "=== loginctl ==="
   loginctl list-sessions --no-pager 2>&1; loginctl list-seats --no-pager 2>&1
   echo "=== journalctl -b ==="

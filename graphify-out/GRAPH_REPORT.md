@@ -1,9 +1,9 @@
 # Graph Report - JMH95200_Workspace_V6  (2026-11-27)
 
 ## Corpus Check
-- 166 files · ~109,768 words
+- 166 files · ~109,872 words
 - Verdict: corpus is large enough that graph structure adds value.
-- Unclassified: 53 file(s) not represented in the graph (top: .css 21, (none) 14, .woff2 4)
+- Unclassified: 54 file(s) not represented in the graph (top: .css 21, (none) 14, .woff2 4)
 
 ## Summary
 - 1853 nodes · 3267 edges · 146 communities (100 shown, 46 thin omitted)
@@ -11,7 +11,7 @@
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `d09686d5`
+- Built from commit: `9fc342ce`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -163,8 +163,8 @@
   Serveur/code/public/workspace-core.js → Serveur/code/public/app.js
 - `save()` --indirect_call--> `login()`  [INFERRED]
   Serveur/code/public/finitions.js → Serveur/code/public/interface7.js
-- `readConnectionConfig()` --calls--> `readClientConfig()`  [EXTRACTED]
-  Serveur/code/electron-main.js → Serveur/code/desktop-connection.js
+- `readJson()` --calls--> `readJsonSafe()`  [EXTRACTED]
+  Serveur/code/server.js → Serveur/code/json-store.js
 
 ## Import Cycles
 - None detected.
@@ -578,16 +578,16 @@ Nodes (4): cleanupUpdateTemporary(), openRegularUpdate(), receiveUpdateInstaller
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `createWindowsTools()` connect `evolution.js` to `code/public/refonte.js`, `ref_fs`?**
-  _High betweenness centrality (0.036) - this node is a cross-community bridge._
+  _High betweenness centrality (0.034) - this node is a cross-community bridge._
 - **Are the 13 inferred relationships involving `createAuthority()` (e.g. with `authority-server.js` and `begin()`) actually correct?**
   _`createAuthority()` has 13 INFERRED edges - model-reasoned connections that need verification._
 - **Should `index.js` be split into smaller, more focused modules?**
   _Cohesion score 0.06155632984901278 - nodes in this community are weakly interconnected._
-- **Why does `settings()` connect `code/public/refonte.js` to `evolution.js`?**
-  _High betweenness centrality (0.030) - this node is a cross-community bridge._
+- **Why does `startNas()` connect `getStorageRoot` to `code/server.js`, `ref_node_crypto`?**
+  _High betweenness centrality (0.026) - this node is a cross-community bridge._
 - **Are the 6 inferred relationships involving `wire()` (e.g. with `addToPlaylist()` and `createPlaylist()`) actually correct?**
   _`wire()` has 6 INFERRED edges - model-reasoned connections that need verification._
 - **Should `docker-publish.yml` be split into smaller, more focused modules?**
   _Cohesion score 0.09090909090909091 - nodes in this community are weakly interconnected._
-- **Why does `startNas()` connect `getStorageRoot` to `code/server.js`, `ref_node_crypto`?**
-  _High betweenness centrality (0.026) - this node is a cross-community bridge._
+- **Why does `settings()` connect `code/public/refonte.js` to `evolution.js`?**
+  _High betweenness centrality (0.018) - this node is a cross-community bridge._
