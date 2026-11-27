@@ -297,3 +297,10 @@ html:has(#panneau-reglages:not([hidden])) .voile { background: rgb(4 7 10 / .72)
 .reglages-page .panneau-tete .bascule { flex-direction: row-reverse; justify-content: space-between; width: 100%; font-size: 15px; }
 .reglages-page .panneau-tete > .petit { margin-left: auto; }
 .reglages-page #contenu-son .panneau-tete::before { content: "Muet"; flex: 1; }
+/* Chargeur branché : éclair dans la pile (comme sur macOS) et remplissage vert. */
+.pile .eclair { display: none; position: absolute; left: 50%; top: 50%; width: 10px; height: 14px; margin: -7px 0 0 -5px; background: #fff;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 14'%3E%3Cpath d='M6 0L0 8h4l-1 6 7-8.5H6z'/%3E%3C/svg%3E") center / contain no-repeat;
+  filter: drop-shadow(0 0 1px rgb(0 0 0 / .9)); }
+.barre-batterie.charge .pile .eclair { display: block; }
+.barre-batterie.charge .pile i { background: #30d158; }
+.barre-batterie.charge { color: var(--text); }

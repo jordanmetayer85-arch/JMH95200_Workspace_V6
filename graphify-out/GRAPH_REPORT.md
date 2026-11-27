@@ -1,7 +1,7 @@
 # Graph Report - JMH95200_Workspace_V6  (2026-11-27)
 
 ## Corpus Check
-- 174 files · ~121,703 words
+- 174 files · ~121,725 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 57 file(s) not represented in the graph (top: .css 23, (none) 14, .woff2 4)
 
@@ -11,7 +11,7 @@
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `377db1b8`
+- Built from commit: `65e93073`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -616,16 +616,16 @@ Nodes (4): cleanupUpdateTemporary(), openRegularUpdate(), receiveUpdateInstaller
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `createWindowsTools()` connect `evolution.js` to `ref_path`, `code/public/refonte.js`?**
-  _High betweenness centrality (0.035) - this node is a cross-community bridge._
+  _High betweenness centrality (0.039) - this node is a cross-community bridge._
 - **Are the 13 inferred relationships involving `createAuthority()` (e.g. with `authority-server.js` and `begin()`) actually correct?**
   _`createAuthority()` has 13 INFERRED edges - model-reasoned connections that need verification._
 - **Should `index.js` be split into smaller, more focused modules?**
   _Cohesion score 0.06155632984901278 - nodes in this community are weakly interconnected._
 - **Why does `settings()` connect `code/public/refonte.js` to `evolution.js`?**
-  _High betweenness centrality (0.019) - this node is a cross-community bridge._
+  _High betweenness centrality (0.029) - this node is a cross-community bridge._
 - **Are the 6 inferred relationships involving `wire()` (e.g. with `addToPlaylist()` and `createPlaylist()`) actually correct?**
   _`wire()` has 6 INFERRED edges - model-reasoned connections that need verification._
 - **Should `docker-publish.yml` be split into smaller, more focused modules?**
   _Cohesion score 0.09090909090909091 - nodes in this community are weakly interconnected._
-- **Why does `createAuthority()` connect `createAuthority` to `code/authority-transfer.js`?**
-  _High betweenness centrality (0.018) - this node is a cross-community bridge._
+- **Should `app.cjs` be split into smaller, more focused modules?**
+  _Cohesion score 0.057859703020993344 - nodes in this community are weakly interconnected._

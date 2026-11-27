@@ -359,7 +359,8 @@
     b.classList.toggle('faible', r.niveau <= 15 && !r.secteur);
     b.title = r.plein ? 'Batterie pleine' : r.enCharge ? 'En charge' : r.secteur ? 'Sur secteur' : 'Sur batterie';
   }
-  batterie(); setInterval(batterie, 30000);
+  // Toutes les 5 s : le branchement du chargeur se voit presque tout de suite (lecture de /sys, sans coût).
+  batterie(); setInterval(batterie, 5000);
 
   // ── Éteindre / redémarrer (deux appuis) ──
   document.querySelectorAll('.alim button').forEach(b => b.addEventListener('click', async () => {
