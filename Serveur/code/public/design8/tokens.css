@@ -19,7 +19,7 @@ html[data-design="nuit"] {
   --line-strong: #383848;
   --text: #f5f3ef;
   --text-muted: #9a97a6;
-  --text-faint: #6f6c7c;
+  --text-faint: #8a8797;
   --accent: #ffb547;
   --accent-ink: #1a1206;
   --accent-soft: rgba(255, 181, 71, .14);
@@ -64,7 +64,7 @@ html[data-design="salon"] {
   --line-strong: #3a4360;
   --text: #ffffff;
   --text-muted: #97a0b8;
-  --text-faint: #6c7590;
+  --text-faint: #8790a8;
   --accent: #2ee6c5;
   --accent-ink: #032019;
   --accent-soft: rgba(46, 230, 197, .14);
