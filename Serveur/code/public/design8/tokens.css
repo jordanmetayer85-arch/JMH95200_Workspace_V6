@@ -90,3 +90,19 @@ html[data-design="salon"] {
 @media (prefers-reduced-motion: reduce) {
   :root { --speed: 0ms; }
 }
+
+/* Alias attendus par des modules existants (l'Atelier intégré, mini-jeux). « !important » : l'ancien
+   sélecteur de thèmes pose encore ces variables directement sur <body>. */
+html body {
+  --r-bg: var(--bg) !important;
+  --r-surface: var(--surface) !important;
+  --r-surface-strong: var(--surface-2) !important;
+  --r-border: var(--line) !important;
+  --r-text: var(--text) !important;
+  --r-muted: var(--text-muted) !important;
+  --r-accent: var(--accent) !important;
+  --r-accent-2: var(--accent-2) !important;
+  --r-accent-ink: var(--accent-ink) !important;
+  --r-input: var(--bg-raised) !important;
+  --r-radius: var(--radius-l) !important;
+}

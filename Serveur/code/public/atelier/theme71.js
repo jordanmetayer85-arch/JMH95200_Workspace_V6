@@ -19,7 +19,7 @@
   if (engine) { mark(); new MutationObserver(mark).observe(engine, { childList: true, characterData: true, subtree: true }); }
   try {
     const watch = new MutationObserver(() => requestAnimationFrame(sync));
-    watch.observe(parent.document.body, { attributes: true, attributeFilter: ['class', 'style', 'data-theme'] });
-    watch.observe(parent.document.documentElement, { attributes: true, attributeFilter: ['class', 'style', 'data-theme'] });
+    watch.observe(parent.document.body, { attributes: true, attributeFilter: ['class', 'style', 'data-theme', 'data-design'] });
+    watch.observe(parent.document.documentElement, { attributes: true, attributeFilter: ['class', 'style', 'data-theme', 'data-design'] });
   } catch {}
 })();
