@@ -53,9 +53,32 @@
     }
     // En Salon TV sur grand écran, toutes les rubriques sont dans le rail ; sur téléphone, « Plus » reste utile.
     if (root.dataset.design === 'salon' && !phone.matches) for (const button of [...panel.children]) nav.insertBefore(button, toggle);
+    fitMenu(nav);
     const visible = [...panel.children].some(b => !b.hidden && !b.classList.contains('hidden') && !b.classList.contains('studio-retired'));
     toggle.hidden = !visible;
     placePanel();
+  }
+  // Nuit Cinéma sur ordinateur : l'horloge et la recherche flottent à droite au-dessus de la barre.
+  // Le menu leur laisse la place, et les rubriques qui ne tiennent plus passent dans « Plus »
+  // (sinon « Plus » se retrouve caché sous l'horloge et ne se clique plus, sur les écrans moyens).
+  function fitMenu(nav) {
+    const topbar = document.querySelector('.topbar');
+    const wide = root.dataset.design !== 'salon' && !phone.matches;
+    root.style.setProperty('--d8-topbar-w', wide && topbar ? Math.ceil(topbar.getBoundingClientRect().width) + 16 + 'px' : '0px');
+    if (!wide) return;
+    toggle.hidden = false;
+    for (let guard = 0; guard < PRIMARY.length && nav.scrollWidth > nav.clientWidth + 1; guard++) {
+      const last = [...nav.querySelectorAll(':scope > .nav[data-page]')].filter(b => !b.hidden).pop();
+      if (!last) break;
+      last.classList.add('d8-more-item');
+      panel.prepend(last);
+    }
+  }
+  let fitting = false;
+  function refit() {
+    if (fitting) return;
+    fitting = true;
+    requestAnimationFrame(() => { fitting = false; buildMenu(); });
   }
   function placePanel() {
     if (!toggle || !panel) return;
@@ -78,7 +101,7 @@
   }
 
   window.JMHDesign = { get: () => root.dataset.design, set, list: () => Object.entries(DESIGNS).map(([id, d]) => ({ id, ...d })) };
-  window.addEventListener('resize', placePanel);
+  window.addEventListener('resize', () => { placePanel(); refit(); });
   phone.addEventListener('change', () => buildMenu());
   document.addEventListener('DOMContentLoaded', () => {
     buildMenu();
@@ -98,5 +121,8 @@
       });
     });
     observer.observe(nav, options);
+    // L'horloge et la recherche changent de largeur (heure, connexion) : on recalcule la place du menu.
+    const topbar = document.querySelector('.topbar');
+    if (topbar && window.ResizeObserver) new ResizeObserver(refit).observe(topbar);
   });
 })();
