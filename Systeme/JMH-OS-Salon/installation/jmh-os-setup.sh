@@ -110,6 +110,16 @@ sed -i 's/^GRUB_TIMEOUT=.*/GRUB_TIMEOUT=0/' /etc/default/grub
 grep -q '^GRUB_TIMEOUT_STYLE=' /etc/default/grub && sed -i 's/^GRUB_TIMEOUT_STYLE=.*/GRUB_TIMEOUT_STYLE=hidden/' /etc/default/grub || echo 'GRUB_TIMEOUT_STYLE=hidden' >> /etc/default/grub
 sed -i 's/^GRUB_CMDLINE_LINUX_DEFAULT=.*/GRUB_CMDLINE_LINUX_DEFAULT="quiet splash loglevel=3 rd.udev.log_level=3 vt.global_cursor_default=0"/' /etc/default/grub
 sed -i 's/^GRUB_DISTRIBUTOR=.*/GRUB_DISTRIBUTOR="JMH OS Salon"/' /etc/default/grub
+# Autres systèmes sur la machine (Windows, Ubuntu…) : menu de choix pendant 5 secondes, JMH OS par défaut.
+# Seul sur la machine : pas de menu.
+apt-get install -y --no-install-recommends os-prober >/dev/null 2>&1 || true
+mkdir -p /etc/default/grub.d
+if command -v os-prober >/dev/null && [ -n "$(os-prober 2>/dev/null)" ]; then
+  printf '# JMH OS Salon : menu de démarrage (autres systèmes trouvés)\nGRUB_TIMEOUT=5\nGRUB_TIMEOUT_STYLE=menu\nGRUB_DISABLE_OS_PROBER=false\n' > /etc/default/grub.d/jmh-menu.cfg
+  log "Menu de démarrage : $(os-prober 2>/dev/null | cut -d: -f2 | tr '\n' ',' | sed 's/,$//')"
+else
+  rm -f /etc/default/grub.d/jmh-menu.cfg
+fi
 update-grub
 
 log "7/7 Mises à jour de sécurité automatiques"

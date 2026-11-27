@@ -21,6 +21,7 @@ const fields = line => line.split(/(?<!\\):/).map(v => v.replace(/\\:/g, ':').re
 
 function createOsSalon({ app, health }) {
   let win = null, page = null, web = null, bureau = null, mode = 'accueil', current = 'jmh', webPlein = false, hooks = {}, logged = false;
+  const ouverts = new Set();          // applications ouvertes (boutons de la barre des tâches)
   const ACCUEIL_WEB = 'https://www.google.com/';
 
   // La vue de la page JMH n'expose pas toujours « webContents » : on passe par la fenêtre.
@@ -42,7 +43,7 @@ function createOsSalon({ app, health }) {
     if (!logged) { logged = true; console.log('[JMH OS] bureau', JSON.stringify({ mode, current, fenetre: [w, h], page: page.getBounds(), bureau: bureau.getBounds() })); }
   }
   async function setMode(next) {
-    if (next === 'barre') next = current;
+    if (next === 'barre') next = ouverts.has(current) ? current : 'accueil';
     next = ['accueil', 'menu', 'jmh', 'web'].includes(next) ? next : 'jmh';
     if (next === 'web') ouvrirWeb();
     // Sous Cage, la transparence entre deux vues s'affiche en noir : pour le menu, le bureau couvre tout
@@ -51,12 +52,24 @@ function createOsSalon({ app, health }) {
       const vue = current === 'web' && web ? web : page;
       try { const image = await contenu(vue).capturePage(); bureau?.webContents.send('os:fond', image.isEmpty() ? '' : image.toDataURL()); } catch { bureau?.webContents.send('os:fond', ''); }
     }
-    if (next === 'jmh' || next === 'web') current = next;
+    if (next === 'jmh' || next === 'web') { current = next; ouverts.add(next); }
     mode = next;
     logged = false; layout(); setTimeout(layout, 100);
-    bureau?.webContents.send('os:mode', { mode, app: current });
+    bureau?.webContents.send('os:mode', { mode, app: current, ouverts: [...ouverts] });
   }
-  const toggleMenu = () => setMode(mode === 'menu' ? current : 'menu');
+  const toggleMenu = () => setMode(mode === 'menu' ? 'barre' : 'menu');
+  // Fermer une application : le navigateur est détruit (pages, sons, mémoire) ; JMH est rechargé (la lecture s'arrête).
+  async function fermerAppli(nom) {
+    if (nom === 'web' && web) {
+      const vue = web; web = null; webPlein = false;
+      try { win?.contentView.removeChildView(vue); } catch {}
+      try { vue.webContents.close(); } catch {}
+    } else if (nom === 'jmh' && win && !win.isDestroyed()) win.webContents.reload();
+    ouverts.delete(nom);
+    const autre = nom === 'web' ? 'jmh' : 'web';
+    if (current === nom) current = ouverts.has(autre) ? autre : 'jmh';
+    await setMode(mode === 'accueil' || !ouverts.has(current) ? 'accueil' : current);
+  }
   const touches = (event, input) => { if (input.type === 'keyDown' && input.key === 'Meta') { event.preventDefault(); toggleMenu(); } };
 
   // ── Navigateur internet : moteur Chromium d'Electron, session séparée de JMH (cookies et comptes à part) ──
@@ -96,7 +109,7 @@ function createOsSalon({ app, health }) {
 
   // Branche le bureau sur la fenêtre principale de JMH (appelé à chaque création de fenêtre).
   function attach(window, options = {}) {
-    hooks = options; win = window; web = null; webPlein = false; current = 'jmh';
+    hooks = options; win = window; web = null; webPlein = false; current = 'jmh'; ouverts.clear();
     page = win.contentView;                         // vue de la page JMH
     const root = new View();
     try { win.setContentView(root); root.addChildView(page); }
@@ -112,7 +125,35 @@ function createOsSalon({ app, health }) {
     const relayout = () => { layout(); setImmediate(layout); setTimeout(layout, 150); setTimeout(layout, 600); };
     for (const e of ['resize', 'resized', 'maximize', 'enter-full-screen', 'leave-full-screen', 'show']) win.on(e, relayout);
     win.webContents.on('did-finish-load', relayout);
-    win.once('closed', () => { win = null; page = null; web = null; bureau = null; });
+    // Filet de sécurité : la fenêtre peut remettre sa page en plein écran sans événement (vu sur un Dell Latitude :
+    // le lecteur de JMH passait sous la barre). Dès qu'une vue n'est plus à sa place, on refait la mise en page.
+    const enPlace = () => {
+      if (!win || win.isDestroyed() || !page) return;
+      const [w, h] = win.getContentSize(), b = page.getBounds();
+      const wb = web && !webPlein ? web.getBounds() : null;
+      if (b.width !== w || b.height !== Math.max(0, h - BAR) || b.y !== 0 || (wb && wb.height !== Math.max(0, h - BAR))) layout();
+    };
+    page.on?.('bounds-changed', () => setImmediate(enPlace));
+    // La fenêtre peut aussi garder la page « dessinée » sur tout l'écran alors que seule la partie au-dessus
+    // de la barre est visible (Dell Pro 16, 1920×1200 : la page croyait avoir 1200 px, on en voyait 1140).
+    // On compare la taille vue par la page à sa place réelle et, si elles diffèrent, on lui impose sa taille.
+    let impose = '';
+    const tailleReelle = async () => {
+      if (!win || win.isDestroyed() || !page) return;
+      const c = win.webContents, [w, h] = win.getContentSize(), z = c.getZoomFactor() || 1;
+      const voulu = { width: w, height: Math.max(0, h - BAR) };
+      let vue; try { vue = await c.executeJavaScript('[innerWidth, innerHeight]', true); } catch { return; }
+      if (!Array.isArray(vue)) return;
+      const cle = voulu.width + 'x' + voulu.height;
+      if (Math.abs(vue[0] * z - voulu.width) <= 2 && Math.abs(vue[1] * z - voulu.height) <= 2) return;
+      if (impose === cle) return;
+      impose = cle;
+      console.log('[JMH OS] page trop grande', JSON.stringify({ vue, zoom: z, voulu }), '→ taille imposée');
+      c.enableDeviceEmulation({ screenPosition: 'desktop', screenSize: { width: w, height: h }, viewPosition: { x: 0, y: 0 },
+        deviceScaleFactor: 0, viewSize: voulu, scale: 1 });
+    };
+    const garde = setInterval(() => { enPlace(); tailleReelle(); }, 1500);
+    win.once('closed', () => { clearInterval(garde); win = null; page = null; web = null; bureau = null; });
     // L'écran d'accueil d'abord ; la page JMH se charge derrière.
     mode = 'accueil'; layout();
     win.webContents.on('did-finish-load', protectPage);
@@ -142,6 +183,7 @@ function createOsSalon({ app, health }) {
   });
 
   handle('mode', async next => { await setMode(next); return { ok: true, mode }; });
+  handle('fermer', async nom => { if (!['jmh', 'web'].includes(nom)) throw Error('Application inconnue.'); await fermerAppli(nom); return { ok: true }; });
   handle('jmh', async action => {
     if (!win || win.isDestroyed()) return { ok: false, error: 'JMH n’est pas ouvert.' };
     if (action === 'recharger') { win.webContents.reload(); await setMode('jmh'); }

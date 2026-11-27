@@ -85,8 +85,14 @@
   <nav class="barre" aria-label="Barre des tâches">
     <button class="barre-menu" data-panneau="menu" aria-label="Menu"><img src="../public/assets/jmh-app-512.png" alt=""></button>
     <button class="barre-app" data-action="accueil" id="btnAccueil"><span class="ico" data-ico="home"></span><span>Accueil</span></button>
-    <button class="barre-app" data-action="ouvrir-jmh" id="btnJmh"><img src="../public/assets/jmh-app-512.png" alt=""><span>JMH95200</span></button>
-    <button class="barre-app" data-action="ouvrir-web" id="btnWeb"><span class="ico" data-ico="web"></span><span>Internet</span></button>
+    <div class="barre-tache" id="tacheJmh" hidden>
+      <button class="barre-app" data-action="ouvrir-jmh" id="btnJmh"><img src="../public/assets/jmh-app-512.png" alt=""><span>JMH95200</span></button>
+      <button class="barre-fermer" data-fermer="jmh" aria-label="Fermer JMH95200" title="Fermer"><span class="ico" data-ico="stop"></span></button>
+    </div>
+    <div class="barre-tache" id="tacheWeb" hidden>
+      <button class="barre-app" data-action="ouvrir-web" id="btnWeb"><span class="ico" data-ico="web"></span><span>Internet</span></button>
+      <button class="barre-fermer" data-fermer="web" aria-label="Fermer Internet" title="Fermer"><span class="ico" data-ico="stop"></span></button>
+    </div>
     <form class="barre-web" id="barreWeb" autocomplete="off">
       <button type="button" data-web="retour" aria-label="Page précédente"><span class="ico" data-ico="gauche"></span></button>
       <button type="button" data-web="avant" aria-label="Page suivante"><span class="ico" data-ico="droite"></span></button>

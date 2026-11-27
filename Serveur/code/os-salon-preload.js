@@ -4,6 +4,7 @@ const call = (name, ...args) => ipcRenderer.invoke('os:' + name, ...args);
 contextBridge.exposeInMainWorld('jmhOS', {
   mode: m => call('mode', m),
   jmh: action => call('jmh', action),
+  fermer: nom => call('fermer', nom),
   info: () => call('info'),
   reseau: () => call('reseau'),
   wifiConnecter: (ssid, password) => call('wifi-connecter', ssid, password),

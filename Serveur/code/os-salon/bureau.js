@@ -3,7 +3,7 @@
 (() => {
   const os = window.jmhOS || {
     // Aperçu hors du système (navigateur) : fausses réponses pour voir l'interface.
-    mode: async () => ({ ok: true }), jmh: async () => ({ ok: true }),
+    mode: async () => ({ ok: true }), jmh: async () => ({ ok: true }), fermer: async () => ({ ok: true }),
     info: async () => ({ ok: true, host: 'jmh-salon', ip: '192.168.1.50', version: '0.5', app: '8.0.0' }),
     reseau: async () => ({ ok: true, wifi: true, wifiOn: true, devices: [{ type: 'ethernet', state: 'connected', connection: 'Câble' }], networks: [{ ssid: 'Box-Maison', signal: 82, secure: true, active: true }, { ssid: 'Voisin 5G', signal: 40, secure: true }] }),
     wifiConnecter: async () => ({ ok: true }), wifiOublier: async () => ({ ok: true }), wifiRadio: async () => ({ ok: true }),
@@ -15,12 +15,15 @@
   const html = document.documentElement;
   const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text !== undefined) n.textContent = text; return n; };
   let base = 'accueil', ouvert = null;
+  const ouverts = new Set();
+  function taches() { $('tacheJmh').hidden = !ouverts.has('jmh'); $('tacheWeb').hidden = !ouverts.has('web'); }
 
   // ── Modes : accueil (plein écran), jmh / web (application au-dessus de la barre), menu (panneau ouvert) ──
   function afficher(nouvelle) {
     base = nouvelle;
     html.dataset.mode = base === 'accueil' ? 'accueil' : 'barre';
-    if (base !== 'accueil') html.dataset.app = base;
+    if (base !== 'accueil') { html.dataset.app = base; ouverts.add(base); }
+    taches();
     $('btnAccueil').classList.toggle('is-active', base === 'accueil');
     $('btnJmh').classList.toggle('is-active', base === 'jmh');
     $('btnWeb').classList.toggle('is-active', base === 'web');
@@ -49,11 +52,13 @@
   }
   os.onMode(m => {
     const mode = typeof m === 'string' ? m : m.mode;
+    if (Array.isArray(m?.ouverts)) { ouverts.clear(); m.ouverts.forEach(n => ouverts.add(n)); taches(); }
     if (mode === 'menu') { if (!ouvert) ouvrir('menu'); }
     else { if (ouvert) fermer(false); if (mode !== base) afficher(mode); }
   });
 
   document.addEventListener('click', async e => {
+    const f = e.target.closest('[data-fermer]'); if (f) { fermer(false); const nom = f.dataset.fermer; ouverts.delete(nom); taches(); if (base === nom) afficher('accueil'); os.fermer(nom); return; }
     const p = e.target.closest('[data-panneau]'); if (p) { ouvrir(p.dataset.panneau); return; }
     const u = e.target.closest('[data-url]'); if (u) { fermer(false); afficher('web'); os.web('aller', u.dataset.url); return; }
     const w = e.target.closest('[data-web]'); if (w) { os.web(w.dataset.web); return; }

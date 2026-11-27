@@ -33,7 +33,9 @@ const client = new Set([
   'public/design8/fonts/sora-latin-wght-normal.woff2', 'public/design8/fonts/sora-latin-ext-wght-normal.woff2', 'public/design8/fonts/OFL-Sora.txt'
 ].filter(f => fs.existsSync(path.join(CODE, f))));
 
-fs.rmSync(DIST, { recursive: true, force: true });
+// On vide dist/ sauf « journaux » (rapports de démarrage envoyés par les machines).
+fs.mkdirSync(DIST, { recursive: true });
+for (const f of fs.readdirSync(DIST)) if (f !== 'journaux') fs.rmSync(path.join(DIST, f), { recursive: true, force: true });
 fs.mkdirSync(path.join(TRAVAIL, 'client'), { recursive: true });
 for (const f of client) { const d = path.join(TRAVAIL, 'client', f); fs.mkdirSync(path.dirname(d), { recursive: true }); fs.copyFileSync(path.join(CODE, f), d); }
 

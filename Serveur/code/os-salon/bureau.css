@@ -78,8 +78,8 @@ html[data-mode="accueil"] .accueil { display: flex; }
   position: fixed; left: 0; right: 0; bottom: 0; height: var(--bar); display: flex; align-items: center; gap: 6px; padding: 0 10px;
   background: #0a0e13; border-top: 1px solid var(--line);
 }
-.barre > button { height: 44px; border-radius: 12px; display: flex; align-items: center; gap: 10px; transition: background .15s; }
-.barre > button:hover { background: rgb(255 255 255 / .08); }
+.barre > button, .barre-tache > button { height: 44px; border-radius: 12px; display: flex; align-items: center; gap: 10px; transition: background .15s; }
+.barre > button:hover, .barre-tache > button:hover { background: rgb(255 255 255 / .08); }
 .barre-menu { width: 52px; justify-content: center; }
 .barre-menu img { width: 32px; height: 32px; border-radius: 9px; }
 .barre-app { padding: 0 16px; position: relative; color: var(--muted); }
@@ -87,6 +87,12 @@ html[data-mode="accueil"] .accueil { display: flex; }
 .barre-app.is-active { color: var(--text); background: rgb(255 255 255 / .06); }
 .barre-app.is-active::after { content: ""; position: absolute; left: 50%; bottom: 3px; width: 18px; height: 3px; margin-left: -9px; border-radius: 2px; background: var(--accent); }
 .barre-espace { flex: 1; }
+.barre-tache { display: flex; align-items: center; gap: 2px; }
+.barre-tache[hidden] { display: none; }
+.barre-tache .barre-app { padding-right: 10px; }
+.barre-fermer { width: 30px; height: 30px !important; border-radius: 8px !important; justify-content: center; color: var(--muted); }
+.barre-fermer .ico { width: 14px; height: 14px; }
+.barre-fermer:hover { color: #ff8a8a; background: rgb(255 90 90 / .12) !important; }
 .barre-web { display: none; flex: 1; align-items: center; gap: 4px; min-width: 0; margin: 0 8px; }
 html[data-app="web"]:not([data-mode="accueil"]) .barre-web { display: flex; }
 html[data-app="web"]:not([data-mode="accueil"]) .barre-espace { display: none; }
