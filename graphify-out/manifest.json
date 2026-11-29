@@ -954,15 +954,15 @@
     "semantic_hash": ""
   },
   "Serveur/code/connection-setup.html": {
-    "mtime": 1795976834.184535,
-    "seen": 1795977106.528725,
-    "ast_hash": "3ecfa4be0268583df2af1a7bb9d7f23e",
+    "mtime": 1795977669.7336793,
+    "seen": 1795977691.848605,
+    "ast_hash": "0fc60781e1ed969fdb049162c519bf32",
     "semantic_hash": ""
   },
   "Serveur/code/installation-wizard.html": {
-    "mtime": 1795976834.184535,
-    "seen": 1795977106.528726,
-    "ast_hash": "ab38e4acc91b0183b814909b8940fe84",
+    "mtime": 1795977598.9321318,
+    "seen": 1795977691.848607,
+    "ast_hash": "8f5bb9ab50e9d50596ef96e1d7ded200",
     "semantic_hash": ""
   },
   "Serveur/code/public/acces-distance.html": {
@@ -990,9 +990,9 @@
     "semantic_hash": ""
   },
   "Serveur/code/public/guide-correctif-freezes.html": {
-    "mtime": 1795977009.1471226,
-    "seen": 1795977106.5287352,
-    "ast_hash": "05d4ce5ea22d38e66f0c2efbe1e0fa17",
+    "mtime": 1795977598.9321318,
+    "seen": 1795977691.848619,
+    "ast_hash": "af328b3bb087fb570b6468a5e2294a58",
     "semantic_hash": ""
   },
   "Serveur/code/public/guide-install-iphone.html": {
@@ -1026,15 +1026,15 @@
     "semantic_hash": ""
   },
   "Serveur/code/public/guide-proprietaire.html": {
-    "mtime": 1795977009.1431577,
-    "seen": 1795977106.5287416,
-    "ast_hash": "5f40f58d4e5440b29723f939d2be0e7a",
+    "mtime": 1795977598.9321318,
+    "seen": 1795977691.8486278,
+    "ast_hash": "1ecc5990ba9f5045270cffb2c02bd0ee",
     "semantic_hash": ""
   },
   "Serveur/code/public/guide-reglages.html": {
-    "mtime": 1795977009.1459432,
-    "seen": 1795977106.5287426,
-    "ast_hash": "960c6670f453417ee4f9b5a72e921324",
+    "mtime": 1795977598.9321318,
+    "seen": 1795977691.848629,
+    "ast_hash": "88af31f961de1de028412931ef0ff16a",
     "semantic_hash": ""
   },
   "Serveur/code/public/guide-vpn-localisation.html": {
