@@ -31,6 +31,7 @@ Pour une correction simple et évidente, ne pas poser de question : agir.
 | `humanizer` | Retirer les tics d'écriture IA d'un texte |
 | `copywriting` | Textes marketing (site, présentation, annonces) |
 | `graphify` | Carte du projet en graphe de connaissances (`/graphify`) |
+| `napkin` | Carnet des erreurs et des corrections du projet (`.claude/napkin.md`), relu à chaque session |
 
 Sources et licences : `.claude/skills/SOURCES.md`.
 
@@ -44,6 +45,9 @@ Claude Code propose de les installer à l'ouverture du projet ; sinon `/plugin` 
 | `impeccable` | Vocabulaire de designer (typo, espacements, couleurs) + audit de design après chaque modification | Télécharge son moteur au premier usage |
 | `agent-browser` | Piloter un vrai navigateur : tester une page, remplir un formulaire, faire des captures | `npm install -g agent-browser` puis `agent-browser install` |
 | `claude-seo` | Audit et optimisation SEO (référencement Google, données structurées) | Python 3 |
+| `claude-mem` | Mémoire entre les sessions : résume le travail fait et le redonne à la session suivante | Node 18+ (lance un petit service local) |
+| `ponytail` | Écrire le moins de code possible pour un résultat donné | Aucun |
+| `claude-code-setup` | Plugin officiel d'Anthropic : analyse le projet et recommande hooks, skills, sous-agents et serveurs MCP (lecture seule) | Aucun |
 
 ## Graphify — carte du code
 

@@ -3,7 +3,8 @@
   'use strict';
   const APERCUS = {
     nuit: '<span class="d8-pv-top"><i></i><i></i><i></i></span><span class="d8-pv-hero"><b></b><b></b></span><span class="d8-pv-row"><i></i><i></i><i></i><i></i><i></i></span>',
-    salon: '<span class="d8-pv-rail"><i></i><i></i><i></i><i></i></span><span class="d8-pv-main"><span class="d8-pv-hero"><b></b><b></b></span><span class="d8-pv-row"><i></i><i></i><i></i><i></i></span></span>'
+    salon: '<span class="d8-pv-rail"><i></i><i></i><i></i><i></i></span><span class="d8-pv-main"><span class="d8-pv-hero"><b></b><b></b></span><span class="d8-pv-row"><i></i><i></i><i></i><i></i></span></span>',
+    halo: '<span class="d8-pv-rail"><i></i><i></i><i></i><i></i></span><span class="d8-pv-main"><span class="d8-pv-hero"><b></b><b></b></span><span class="d8-pv-row"><i></i><i></i><i></i></span></span>'
   };
   let picker = null;
 

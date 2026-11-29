@@ -59,12 +59,33 @@
         "source": "github",
         "repo": "AgriciDaniel/claude-seo"
       }
+    },
+    "thedotmack": {
+      "source": {
+        "source": "github",
+        "repo": "thedotmack/claude-mem"
+      }
+    },
+    "ponytail": {
+      "source": {
+        "source": "github",
+        "repo": "DietrichGebert/ponytail"
+      }
+    },
+    "claude-plugins-official": {
+      "source": {
+        "source": "github",
+        "repo": "anthropics/claude-plugins-official"
+      }
     }
   },
   "enabledPlugins": {
     "hallmark@hallmark": true,
     "impeccable@impeccable": true,
     "agent-browser@agent-browser": true,
-    "claude-seo@agricidaniel-claude-seo": true
+    "claude-seo@agricidaniel-claude-seo": true,
+    "claude-mem@thedotmack": true,
+    "ponytail@ponytail": true,
+    "claude-code-setup@claude-plugins-official": true
   }
 }

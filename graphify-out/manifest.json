@@ -1050,9 +1050,9 @@
     "semantic_hash": ""
   },
   "Serveur/code/public/index.html": {
-    "mtime": 1795794544.992334,
-    "seen": 1795794970.899575,
-    "ast_hash": "a8e9a007aca37158c4e5e1168c930842",
+    "mtime": 1795974603.8623574,
+    "seen": 1795974789.7831059,
+    "ast_hash": "1a898d3ea45fee6d0d23fc43ff01920c",
     "semantic_hash": ""
   },
   "Serveur/code/public/m/index.html": {
@@ -1566,9 +1566,9 @@
     "semantic_hash": ""
   },
   "Serveur/code/public/design8/design8.js": {
-    "mtime": 1795787857.988025,
-    "seen": 1795788098.3449595,
-    "ast_hash": "97df21c8fe49a991cce57e7ac4aa73a8",
+    "mtime": 1795974535.0432653,
+    "seen": 1795974789.78297,
+    "ast_hash": "ea0e65dca95ace3645210f8b85b5ddf4",
     "semantic_hash": ""
   },
   "Serveur/code/public/design8/home8.js": {
@@ -1590,9 +1590,9 @@
     "semantic_hash": ""
   },
   "Serveur/code/public/design8/settings8.js": {
-    "mtime": 1795778444.757658,
-    "seen": 1795779331.0060573,
-    "ast_hash": "5fb7c8cfcfc60aba52c267dcee5757f5",
+    "mtime": 1795974535.0432653,
+    "seen": 1795974789.7829802,
+    "ast_hash": "fd9f583d2b828b943a46ec4e5940ac57",
     "semantic_hash": ""
   },
   "Serveur/code/public/design8/pages8.js": {
@@ -1701,6 +1701,12 @@
     "mtime": 1795810971.779917,
     "seen": 1795811355.0871766,
     "ast_hash": "d9e54677c4afcce13d18fe792d64af3e",
+    "semantic_hash": ""
+  },
+  "Serveur/code/public/design8/halo.js": {
+    "mtime": 1795974716.1465898,
+    "seen": 1795974789.7829723,
+    "ast_hash": "058c304cd3be65b34e904712ba4139ca",
     "semantic_hash": ""
   },
   "Serveur/code/package-lock.json": {

@@ -68,6 +68,16 @@
 .d8-pv-salon .d8-pv-row i { background: #1a1f2e; }
 .d8-pv-salon .d8-pv-row i:first-child { outline: 2px solid #2ee6c5; outline-offset: 1px; }
 
+.d8-pv-halo { gap: 5%; padding: 4%; background: radial-gradient(circle at 15% 0%, #ffb9a3, transparent 60%), radial-gradient(circle at 100% 100%, #e2d4ff, transparent 60%), #f6efe9; }
+.d8-pv-halo .d8-pv-rail { width: 20%; align-items: stretch; gap: 8%; padding: 6% 4%; border-radius: 6px; background: #ffffffb0; }
+.d8-pv-halo .d8-pv-rail i { width: auto; aspect-ratio: auto; height: 5px; background: #d9cbc3; }
+.d8-pv-halo .d8-pv-rail i:first-child { background: #ff6b4a; }
+.d8-pv-halo .d8-pv-main { padding: 0; gap: 6%; }
+.d8-pv-halo .d8-pv-hero { background: linear-gradient(135deg, #ff6b4a, #ff9f7f); }
+.d8-pv-halo .d8-pv-hero b:first-child { background: #fff; }
+.d8-pv-halo .d8-pv-hero b:last-child { background: #ffffffb0; }
+.d8-pv-halo .d8-pv-row i { background: #ffffffb8; }
+
 /* Écran de connexion (réglages) */
 .jl-preview { position: relative; max-width: 480px; aspect-ratio: 16 / 9; border-radius: var(--radius-l); overflow: hidden; border: 1px solid var(--line); background: var(--bg); }
 .jl-preview-bg, .jl-preview-dim { position: absolute; inset: 0; background-size: cover; background-position: center; }

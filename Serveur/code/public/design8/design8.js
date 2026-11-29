@@ -6,7 +6,8 @@
   const KEY = 'jmh-design';
   const DESIGNS = {
     nuit: { name: 'Nuit Cinéma', hint: 'Plein écran, immersif, médias d’abord' },
-    salon: { name: 'Salon TV', hint: 'Grand écran, contrasté, pensé pour la télécommande' }
+    salon: { name: 'Salon TV', hint: 'Grand écran, contrasté, pensé pour la télécommande' },
+    halo: { name: 'Halo', hint: 'Verre dépoli, barre latérale, couleur au choix' }
   };
   const read = () => { try { const value = localStorage.getItem(KEY); return DESIGNS[value] ? value : 'nuit'; } catch { return 'nuit'; } };
   const root = document.documentElement;
@@ -51,8 +52,8 @@
       // Libellé posé en texte brut : on l'enveloppe pour pouvoir le masquer dans le rail.
       for (const node of [...button.childNodes]) if (node.nodeType === 3 && node.textContent.trim()) { const span = document.createElement('span'); span.textContent = node.textContent.trim(); node.replaceWith(span); }
     }
-    // En Salon TV sur grand écran, toutes les rubriques sont dans le rail ; sur téléphone, « Plus » reste utile.
-    if (root.dataset.design === 'salon' && !phone.matches) for (const button of [...panel.children]) nav.insertBefore(button, toggle);
+    // En Salon TV et en Halo sur grand écran, toutes les rubriques sont dans le rail ; sur téléphone, « Plus » reste utile.
+    if (['salon', 'halo'].includes(root.dataset.design) && !phone.matches) for (const button of [...panel.children]) nav.insertBefore(button, toggle);
     fitMenu(nav);
     const visible = [...panel.children].some(b => !b.hidden && !b.classList.contains('hidden') && !b.classList.contains('studio-retired'));
     toggle.hidden = !visible;
@@ -63,7 +64,7 @@
   // (sinon « Plus » se retrouve caché sous l'horloge et ne se clique plus, sur les écrans moyens).
   function fitMenu(nav) {
     const topbar = document.querySelector('.topbar');
-    const wide = root.dataset.design !== 'salon' && !phone.matches;
+    const wide = root.dataset.design === 'nuit' && !phone.matches;
     root.style.setProperty('--d8-topbar-w', wide && topbar ? Math.ceil(topbar.getBoundingClientRect().width) + 16 + 'px' : '0px');
     if (!wide) return;
     toggle.hidden = false;

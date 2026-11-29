@@ -51,6 +51,42 @@ html[data-design="nuit"] {
   --speed: 180ms;
 }
 
+/* Halo : verre dépoli clair, fond chaud, barre latérale avec libellés. La couleur d'accent se change
+   en un clic (halo.js) ; @property permet la transition douce entre deux couleurs. */
+@property --accent { syntax: "<color>"; inherits: true; initial-value: #ffb547; }
+html[data-design="halo"] {
+  color-scheme: light;
+  --bg: #f6efe9;
+  --bg-raised: #fbf7f3;
+  --surface: rgb(255 255 255 / .62);
+  --surface-2: rgb(255 255 255 / .82);
+  --surface-3: #eee3da;
+  --line: rgb(70 40 28 / .10);
+  --line-strong: rgb(70 40 28 / .20);
+  --text: #2a1c16;
+  --text-muted: #6f5e57;
+  --text-faint: #7d6b63;
+  --accent: #f0583a;
+  --accent-ink: #ffffff;
+  --accent-soft: color-mix(in srgb, var(--accent) 14%, transparent);
+  --accent-2: #8b5cf6;
+  --ok: #12a46b;
+  --warn: #d97706;
+  --danger: #e0364f;
+  --scrim: rgb(60 35 25 / .28);
+  --glass: linear-gradient(155deg, rgb(255 255 255 / .74), rgb(255 255 255 / .38));
+  --glass-line: rgb(255 255 255 / .75);
+  --radius-s: 10px;
+  --radius: 14px;
+  --radius-l: 22px;
+  --shadow: 0 14px 34px -18px rgb(90 45 25 / .35);
+  --shadow-l: 0 30px 70px -30px rgb(90 45 25 / .45);
+  --focus: 0 0 0 3px var(--bg), 0 0 0 5px var(--accent);
+  --nav-height: 0px;
+  --rail-width: 264px;
+  transition: --accent 600ms var(--ease);
+}
+
 html[data-design="salon"] {
   --font: "Sora", "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
   --font-display: "Sora", "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif;
