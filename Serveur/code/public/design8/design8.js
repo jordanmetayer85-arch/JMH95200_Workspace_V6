@@ -9,7 +9,13 @@
     salon: { name: 'Salon TV', hint: 'Grand écran, contrasté, pensé pour la télécommande' },
     halo: { name: 'Halo', hint: 'Verre dépoli, barre latérale, couleur au choix' }
   };
-  const read = () => { try { const value = localStorage.getItem(KEY); return DESIGNS[value] ? value : 'nuit'; } catch { return 'nuit'; } };
+  // Halo devient le design par défaut. Une seule fois, tout le monde y passe ; ensuite le choix fait dans Paramètres est respecté.
+  const read = () => {
+    try {
+      if (!localStorage.getItem('jmh-design-halo')) { localStorage.setItem('jmh-design-halo', '1'); localStorage.setItem(KEY, 'halo'); }
+      const value = localStorage.getItem(KEY); return DESIGNS[value] ? value : 'halo';
+    } catch { return 'halo'; }
+  };
   const root = document.documentElement;
   root.dataset.design = read();
 
