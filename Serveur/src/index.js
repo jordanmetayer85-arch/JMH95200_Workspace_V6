@@ -66,7 +66,7 @@ function admin(req,res,next) {
 }
 
 app.get("/", (_req,res) => res.json({
-  name:"JMH95200 Workspace Server",
+  name:"Open Space Server",
   version:"6.0.0-alpha.1",
   status:"online"
 }));
@@ -128,5 +128,5 @@ app.get("/api/admin/audit", auth, admin, (_req,res) => {
 });
 
 app.listen(PORT, "0.0.0.0", () => {
-  console.log(`JMH95200 Workspace Server V6 écoute sur le port ${PORT}`);
+  console.log(`Open Space Server V6 écoute sur le port ${PORT}`);
 });

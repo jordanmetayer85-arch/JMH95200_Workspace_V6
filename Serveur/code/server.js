@@ -263,17 +263,27 @@ function generatePassword(length = 14) {
 let users = readJson(USERS_FILE);
 if (!users.length) {
   if (process.env.JMH_SERVER_TYPE === "nas") throw new Error("Migrated NAS accounts are required.");
-  users.push({
+  // Installation neuve : mot de passe provisoire tiré au hasard (ou fourni par JMH_INITIAL_ADMIN_PASSWORD),
+  // affiché une seule fois dans la console. La première connexion oblige à choisir un mot de passe personnel.
+  const initialPassword = process.env.JMH_INITIAL_ADMIN_PASSWORD || generatePassword(16);
+  const admin = {
     id: 1,
     username: "admin",
-    passwordHash: bcrypt.hashSync("JMH-95200!", 12),
+    passwordHash: bcrypt.hashSync(initialPassword, 12),
     role: "admin",
     permissions: normalizePermissions({}),
     active: true,
     createdAt: new Date().toISOString()
-  });
+  };
+  markTemporary(admin, "activation");
+  admin.temporaryPasswordExpiresAt = Date.now() + 7 * 24 * 60 * 60 * 1000;
+  users.push(admin);
   writeJson(USERS_FILE, users);
   audit("system", "Compte administrateur initial créé");
+  if (!process.env.JMH_INITIAL_ADMIN_PASSWORD) console.log(`
+ Premier compte : admin · mot de passe provisoire : ${initialPassword}
+ Il sera remplacé par ton mot de passe personnel à la première connexion (valable 7 jours).
+`);
 }
 backfillUserPermissions();
 credentialVault.purgePersonal(readJson(USERS_FILE));
@@ -1186,8 +1196,8 @@ app.get("/api/settings", requireAuth, (req, res) => {
 app.put("/api/settings", requireAdmin, (req, res) => {
   const current = readJson(APP_SETTINGS_FILE);
   const next = {
-    companyName: String(req.body.companyName || current.companyName || "JMH95200").trim().slice(0, 80),
-    workspaceName: String(req.body.workspaceName || current.workspaceName || "JMH95200 Workspace").trim().slice(0, 120),
+    companyName: String(req.body.companyName || current.companyName || "Open Space").trim().slice(0, 80),
+    workspaceName: String(req.body.workspaceName || current.workspaceName || "Open Space").trim().slice(0, 120),
     slogan: String(req.body.slogan || current.slogan || "").trim().slice(0, 200),
     accent: ["blue", "violet", "green", "orange"].includes(req.body.accent) ? req.body.accent : (current.accent || "blue"),
     defaultTheme: ["dark", "light"].includes(req.body.defaultTheme) ? req.body.defaultTheme : (current.defaultTheme || "dark")
@@ -1416,7 +1426,7 @@ app.get("/api/export/messages.csv", requireAuth, (req, res) => {
     ].map(csv).join(";"))
   ];
   res.setHeader("Content-Type", "text/csv; charset=utf-8");
-  res.setHeader("Content-Disposition", 'attachment; filename="jmh95200-messages.csv"');
+  res.setHeader("Content-Disposition", 'attachment; filename="open-space-messages.csv"');
   res.send("\ufeff" + rows.join("\n"));
 });
 
@@ -1496,7 +1506,7 @@ function getLocalIps() {
 server.on("error", error => {
   if (error.code === "EADDRINUSE") {
     console.error("\nLe port 3000 est déjà utilisé.");
-    console.error("Fermez l'ancienne fenêtre JMH95200 ou utilisez le lanceur stable.\n");
+    console.error("Fermez l'ancienne fenêtre Open Space ou utilisez le lanceur stable.\n");
     process.exit(2);
   }
   console.error(error);
@@ -1510,7 +1520,7 @@ function startServer() {
   server.listen(PORT, "0.0.0.0", () => {
     storageSearchIndex.warm(getStorageRoot()).promise.catch(()=>storageSearchIndex.invalidate());
     console.log("\n====================================================");
-    console.log(" JMH95200 Workspace Enterprise V5.1 centralisé est démarré");
+    console.log(" Open Space est démarré");
     console.log(` Sur ce PC : http://localhost:${PORT}`);
     for (const ip of getLocalIps()) console.log(` Sur un autre PC : http://${ip}:${PORT}`);
     console.log("====================================================\n");

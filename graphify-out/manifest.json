@@ -18,9 +18,9 @@
     "semantic_hash": ""
   },
   "Serveur/src/index.js": {
-    "mtime": 1795716979.5068655,
-    "seen": 1795716986.2826471,
-    "ast_hash": "86fc6d237583bc4635d5eae129327bbd",
+    "mtime": 1795975460.2810466,
+    "seen": 1795975663.8245788,
+    "ast_hash": "7881432615f3dc6d0cc9b66b52825a4d",
     "semantic_hash": ""
   },
   "Documentation/INSTALLATION_SIMPLE.md": {
@@ -42,9 +42,9 @@
     "semantic_hash": ""
   },
   "README.md": {
-    "mtime": 1795716979.5024664,
-    "seen": 1795716986.282653,
-    "ast_hash": "ba1cc1c16a81ae6b5a57ae1c9e95a118",
+    "mtime": 1795975584.4674027,
+    "seen": 1795975663.8246036,
+    "ast_hash": "22addf4b3465a122b685632e88dda243",
     "semantic_hash": ""
   },
   "Serveur/code/admin-credentials.js": {
@@ -228,9 +228,9 @@
     "semantic_hash": ""
   },
   "Serveur/code/cinema-posters.js": {
-    "mtime": 1795718437.3344212,
-    "seen": 1795772174.368975,
-    "ast_hash": "f701f8e5901de495a1d78336062ba69a",
+    "mtime": 1795975460.2810466,
+    "seen": 1795975663.8243809,
+    "ast_hash": "5b2f53ac66ddf0c0da43398831e4d6c6",
     "semantic_hash": ""
   },
   "Serveur/code/cinema-server.js": {
@@ -270,9 +270,9 @@
     "semantic_hash": ""
   },
   "Serveur/code/desktop-icon.js": {
-    "mtime": 1795718437.3410294,
-    "seen": 1795772174.3689852,
-    "ast_hash": "05f5025c413db4bd3fd5cf4d588d35ce",
+    "mtime": 1795975460.2755065,
+    "seen": 1795975663.8243926,
+    "ast_hash": "ba234853d822c918f3defc8f8f9c0a04",
     "semantic_hash": ""
   },
   "Serveur/code/desktop-updater.js": {
@@ -420,9 +420,9 @@
     "semantic_hash": ""
   },
   "Serveur/code/package.json": {
-    "mtime": 1795773305.5185995,
-    "seen": 1795774200.8788757,
-    "ast_hash": "cac2e53ec234e6de2230b566ff2f5d8f",
+    "mtime": 1795975630.317793,
+    "seen": 1795975663.8244388,
+    "ast_hash": "1be61d98ec3a8c083232e66f31ccd88e",
     "semantic_hash": ""
   },
   "Serveur/code/password-onboarding.js": {
@@ -762,9 +762,9 @@
     "semantic_hash": ""
   },
   "Serveur/code/public/studio.js": {
-    "mtime": 1795718437.4821463,
-    "seen": 1795772174.3691156,
-    "ast_hash": "c5261693798e9881d028d9c7a4264f9f",
+    "mtime": 1795975626.1077485,
+    "seen": 1795975663.8245366,
+    "ast_hash": "5439365c114324f2731f692522949cb6",
     "semantic_hash": ""
   },
   "Serveur/code/public/sw.js": {
@@ -822,9 +822,9 @@
     "semantic_hash": ""
   },
   "Serveur/code/public/workspace-core.js": {
-    "mtime": 1795718437.4907122,
-    "seen": 1795772174.369132,
-    "ast_hash": "b2cdbfac2f40317b9829fe82ba601420",
+    "mtime": 1795975460.279616,
+    "seen": 1795975663.8245525,
+    "ast_hash": "edfa5a1b44f5b3d47f4faabd7a1408e4",
     "semantic_hash": ""
   },
   "Serveur/code/remote-access-server.js": {
@@ -852,9 +852,9 @@
     "semantic_hash": ""
   },
   "Serveur/code/server.js": {
-    "mtime": 1795718437.4943888,
-    "seen": 1795772174.369139,
-    "ast_hash": "74391c0fc6cffcfec28967192c051041",
+    "mtime": 1795975484.2786167,
+    "seen": 1795975663.82456,
+    "ast_hash": "09768d0f9dd51a043789c7bfbf486735",
     "semantic_hash": ""
   },
   "Serveur/code/session-file-store.js": {
@@ -954,9 +954,9 @@
     "semantic_hash": ""
   },
   "Serveur/code/connection-setup.html": {
-    "mtime": 1795718437.3384295,
-    "seen": 1795772174.369175,
-    "ast_hash": "8d37898c4248c5d7f9e61b310eb9bd36",
+    "mtime": 1795975460.2755065,
+    "seen": 1795975663.8246121,
+    "ast_hash": "07da551525d5f045acd506269bdf27f0",
     "semantic_hash": ""
   },
   "Serveur/code/installation-wizard.html": {
@@ -1050,9 +1050,9 @@
     "semantic_hash": ""
   },
   "Serveur/code/public/index.html": {
-    "mtime": 1795974603.8623574,
-    "seen": 1795974789.7831059,
-    "ast_hash": "1a898d3ea45fee6d0d23fc43ff01920c",
+    "mtime": 1795975460.2775986,
+    "seen": 1795975663.82464,
+    "ast_hash": "f8049677d151c732c695df1a1c0848bf",
     "semantic_hash": ""
   },
   "Serveur/code/public/m/index.html": {
@@ -1680,9 +1680,9 @@
     "semantic_hash": ""
   },
   "Serveur/code/os-salon/bureau.html": {
-    "mtime": 1795815881.148252,
-    "seen": 1795815903.3192153,
-    "ast_hash": "79ad67c4d430df422ef3a50ccc0fed8d",
+    "mtime": 1795975460.2765937,
+    "seen": 1795975663.8246152,
+    "ast_hash": "97aebe9f301fa1330aaff3128c8c52cf",
     "semantic_hash": ""
   },
   "Systeme/JMH-OS-Salon/outils/preparer-cle.js": {
@@ -1707,6 +1707,12 @@
     "mtime": 1795974716.1465898,
     "seen": 1795974789.7829723,
     "ast_hash": "058c304cd3be65b34e904712ba4139ca",
+    "semantic_hash": ""
+  },
+  "CONTRIBUTING.md": {
+    "mtime": 1795975562.2971883,
+    "seen": 1795975663.8245966,
+    "ast_hash": "82acdb555fc88cace799ddf648b65ad4",
     "semantic_hash": ""
   },
   "Serveur/code/package-lock.json": {

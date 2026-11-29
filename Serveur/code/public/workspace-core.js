@@ -8,9 +8,9 @@ function applyAppSettings(settings) {
   document.body.dataset.accent = appSettings.accent || 'blue';
   const savedTheme = localStorage.getItem('jmh-theme');
   document.body.classList.toggle('light-theme', (savedTheme || appSettings.defaultTheme) === 'light');
-  $('#sidebarWorkspaceName').textContent = appSettings.workspaceName || 'JMH95200';
-  $('#settingCompanyName').value = appSettings.companyName || 'JMH95200';
-  $('#settingWorkspaceName').value = appSettings.workspaceName || 'JMH95200';
+  $('#sidebarWorkspaceName').textContent = appSettings.workspaceName || 'Open Space';
+  $('#settingCompanyName').value = appSettings.companyName || 'Open Space';
+  $('#settingWorkspaceName').value = appSettings.workspaceName || 'Open Space';
   $('#settingSlogan').value = appSettings.slogan || '';
   $('#settingAccent').value = appSettings.accent || 'blue';
   $('#settingDefaultTheme').value = appSettings.defaultTheme || 'dark';

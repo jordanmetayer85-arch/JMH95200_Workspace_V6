@@ -2,7 +2,7 @@
   "name": "jmh95200-workspace-stable",
   "version": "8.0.0",
   "private": true,
-  "description": "JMH95200 — collection personnelle reliée au NAS",
+  "description": "Open Space — collection personnelle reliée au NAS",
   "main": "electron-main.js",
   "dependencies": {
     "bcryptjs": "^2.4.3",
@@ -12,7 +12,7 @@
     "socket.io": "^4.8.1",
     "ws": "8.21.0"
   },
-  "author": "JMH95200",
+  "author": "Open Space",
   "overrides": {
     "proxy-addr": "2.0.8",
     "body-parser": "1.20.9",

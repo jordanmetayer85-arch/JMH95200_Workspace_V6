@@ -7,7 +7,7 @@ const fs = require('fs'), path = require('path'), crypto = require('crypto');
 const { readJsonSafe, writeJsonSafe } = require('./json-store');
 
 const IMAGE_HOSTS = new Set(['upload.wikimedia.org', 'image.tmdb.org']);
-const USER_AGENT = 'JMH95200/7.4 (bibliotheque personnelle; serveur NAS prive)';
+const USER_AGENT = 'OpenSpace/7.4 (bibliotheque personnelle; serveur NAS prive)';
 const RETRY_MISSING_MS = 7 * 24 * 3600 * 1000;
 const NOISE = /\b(?:2160p|1080p|720p|480p|4k|uhd|hdr10?|dv|x26[45]|h\.?26[45]|hevc|avc|xvid|divx|bluray|blu-ray|brrip|bdrip|dvdrip|webrip|web-dl|webdl|hdtv|hdrip|remux|multi|vff|vfq|vf2|vfi|vostfr|vost|truefrench|subfrench|aac\d?|ac3|dts(?:-hd)?|ddp?5?\.?1|atmos|10bit|8bit|proper|repack|extended|unrated|remastered|imax)\b/gi;
 

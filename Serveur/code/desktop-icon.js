@@ -7,7 +7,7 @@ function applyWindowIcon(window,{platform=process.platform,resourcesPath=process
  // An explicit, versioned ICO avoids reusing the old shortcut icon cache.
  if(!fs.existsSync(icon))return;
  window.setIcon(path.join(__dirname,'public','assets','icon.png'));
- window.setAppDetails({appId:'com.jmh95200.workspace',appIconPath:icon,appIconIndex:0,relaunchCommand:'"'+execPath+'"',relaunchDisplayName:'JMH95200'});
+ window.setAppDetails({appId:'com.jmh95200.workspace',appIconPath:icon,appIconIndex:0,relaunchCommand:'"'+execPath+'"',relaunchDisplayName:'Open Space'});
 }
 module.exports={applyWindowIcon};
 
