@@ -132,3 +132,24 @@ html[data-design="halo"] .home-stat svg { top: 27px; left: 29px; right: auto; }
 html[data-design="halo"] .d8-hero .d8-hero-info { color: #fff !important; }
 /* Palette ouverte : champ et résultats opaques, lisibles au-dessus du voile. */
 html.halo-palette .global-search, html.halo-palette .global-search-results { background: #fffdfb; backdrop-filter: none; }
+
+/* ---------- Autres pages : les grands blocs passent en verre, comme sur l'accueil ---------- */
+html[data-design="halo"] .page :where(.panel, .studio-panel, .m8-col, .gallery-filterbar, .storage-table-wrap, .vault-card,
+  .studio-transfer-details, .d8-import-panel, .d8-import-space, .vpn-location-explanation, .preferences-tabs,
+  .authority-request-section, .game-panel, .studio-app-card, .home-memory-card) {
+  background-color: transparent;
+  background-image: var(--glass);
+  border: 1px solid var(--glass-line);
+  border-radius: 24px;
+  box-shadow: var(--shadow), inset 0 1px 0 rgb(255 255 255 / .8);
+  backdrop-filter: blur(40px) saturate(1.5);
+  -webkit-backdrop-filter: blur(40px) saturate(1.5);
+}
+/* Blocs imbriqués dans un bloc en verre : pas de second flou ni d'ombre, juste un voile plus léger. */
+html[data-design="halo"] .page :where(.panel, .studio-panel, .m8-col) :where(.panel, .vpn-location-explanation) {
+  background-image: none; background-color: rgb(255 255 255 / .45); box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none;
+}
+html[data-design="halo"] .page :where(.studio-app-card, .home-memory-card) { transition: transform var(--speed) var(--ease), box-shadow var(--speed) var(--ease); }
+html[data-design="halo"] .page :where(.studio-app-card, .home-memory-card):hover { transform: translateY(-3px); box-shadow: var(--shadow-l), inset 0 1px 0 rgb(255 255 255 / .8); }
+/* Onglets et boutons pilules des pages : l'onglet actif prend la couleur choisie. */
+html[data-design="halo"] .preferences-tabs :is(.active, [aria-selected="true"]) { background: var(--accent-soft); color: var(--accent); }
