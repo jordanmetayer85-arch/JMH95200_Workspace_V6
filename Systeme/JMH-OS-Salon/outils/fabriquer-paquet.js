@@ -23,7 +23,9 @@ function dependances(depart) {
 }
 const client = new Set([
   ...dependances(['electron-main.js', 'preload.js']),
-  'package.json', 'build-info.json', 'installation-defaults.json',
+  'package.json', 'build-info.json', 'installation-defaults.json', 'installation-defaults.js',
+  // Adresse du NAS de cette maison (fichier local, jamais publié) : embarquée si elle existe.
+  ...(fs.existsSync(path.join(CODE, 'installation-defaults.local.json')) ? ['installation-defaults.local.json'] : []),
   'installation-wizard.html', 'connection-setup.html', 'connection-setup.css', 'connection-setup.js',
   // Lus directement par le client (sans require) : il plante au démarrage s'ils manquent.
   'windows-audio.cs', 'vpn-launcher.ps1', 'vpn-proxy.ps1',

@@ -5,7 +5,8 @@ const path = require("node:path");
 function createNasMediaPolicy({ root = process.env.JMH_NAS_STORAGE_ROOT || "", clientShare = process.env.JMH_NAS_CLIENT_SHARE || "", pathApi = path } = {}) {
   const resolvedRoot = root ? pathApi.resolve(root) : "";
   if (root && (!pathApi.isAbsolute(root) || root.includes("\0"))) throw new Error("Invalid NAS media root.");
-  const share = clientShare === "\\\\192.168.1.27\\JMH" ? clientShare : "";
+  // Partage Windows du NAS, par exemple \\\\192.168.1.20\\Medias (réglé par JMH_NAS_CLIENT_SHARE).
+  const share = /^\\\\[A-Za-z0-9.-]{1,253}\\[A-Za-z0-9 _.$-]{1,80}$/.test(clientShare) ? clientShare : "";
   function allows(file) {
     if (typeof file !== "string" || file.includes("\0") || !pathApi.isAbsolute(file)) return false;
     if (!resolvedRoot) return true;

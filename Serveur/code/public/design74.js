@@ -256,8 +256,8 @@
   function buildFilmFolder() {
     const card = node('div', 'panel d74-film-folder');
     card.innerHTML = '<span class="eyebrow">DOSSIER SURVEILLÉ</span><h3>Glisse, c’est rangé.</h3>' +
-      '<p>Tout film copié dans ce dossier du NAS apparaît dans le Cinéma quelques minutes après la fin de la copie, sans rien faire de plus.</p>' +
-      '<div class="d74-path"><code>\\\\192.168.1.27\\JMH\\Medias\\Films\\Ajouts</code><button type="button" class="secondary">Copier</button></div>' +
+      '<p>Tout film copié dans ce dossier de ton partage NAS apparaît dans le Cinéma quelques minutes après la fin de la copie, sans rien faire de plus.</p>' +
+      '<div class="d74-path"><code>Medias\\Films\\Ajouts</code><button type="button" class="secondary">Copier</button></div>' +
       '<ul class="d74-steps"><li>Formats : mp4, mkv, avi, mov, m4v, webm, ts…</li><li>Le titre et l’année sont lus dans le nom du fichier.</li><li>Le film est déplacé dans le dossier de sa catégorie.</li><li>Déjà rangé dans un sous-dossier ? Son nom devient la catégorie.</li><li>La pochette est cherchée automatiquement.</li></ul>';
     $('.d74-path button', card).onclick = async () => {
       try { await navigator.clipboard.writeText($('.d74-path code', card).textContent); say('Chemin copié.'); } catch { say('Copie impossible : sélectionne le chemin à la main.'); }
@@ -274,8 +274,8 @@
       '<div class="d74-space" aria-live="polite"><div class="d74-space-bar"><span></span></div><p>Vérification de l’espace du NAS…</p></div>' +
       '<p class="d74-sort-note">Chaque film est rangé sur le NAS dans le dossier de sa catégorie (Horreur, Comédie, Action…), trouvée d’après son titre.</p>' +
       '<div class="d74-alert" role="alert" hidden><strong>Une dernière étape dans TrueNAS</strong>' +
-      '<p>Le NAS n’autorise pas encore JMH à écrire dans le dossier des films. Il faut ajouter une ligne à l’application jmh95200 dans TrueNAS (une seule fois). Une fois fait, redépose tes films : ils partiront normalement.</p>' +
-      '<p class="d74-alert-tip">En attendant, tu peux copier tes films dans <code>\\\\192.168.1.27\\JMH\\Medias\\Films\\Ajouts</code> avec l’Explorateur : ils seront ajoutés au Cinéma automatiquement.</p></div>' +
+      '<p>Le NAS n’autorise pas encore Open Space à écrire dans le dossier des films. Donne au conteneur Open Space le droit d’écrire dans ce dossier (une seule fois). Une fois fait, redépose tes films : ils partiront normalement.</p>' +
+      '<p class="d74-alert-tip">En attendant, tu peux copier tes films dans le dossier <code>Medias\\Films\\Ajouts</code> de ton partage NAS avec l’Explorateur : ils seront ajoutés au Cinéma automatiquement.</p></div>' +
       '<ul class="d74-queue" aria-live="polite"></ul>';
     const zone = $('.d74-dropzone', card), input = $('input[type=file]', card), queue = $('.d74-queue', card);
     const spaceBox = $('.d74-space', card), alertBox = $('.d74-alert', card);

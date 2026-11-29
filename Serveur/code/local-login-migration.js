@@ -1,5 +1,5 @@
 'use strict';
-const defaults=require('./installation-defaults.json');
+const defaults=require('./installation-defaults');
 
 // Call only with the result of probeNasServer. No HTTP endpoint, other NAS,
 // arbitrary redirect or unverified certificate may receive legacy credentials.

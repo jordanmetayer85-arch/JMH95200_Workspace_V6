@@ -14,7 +14,49 @@ Chacun donne son nom à son espace : dans **Paramètres**, champ « Nom de l'esp
 - **Trois designs** au choix : Halo (verre dépoli, couleur au choix), Nuit Cinéma et Salon TV. Recherche globale avec Ctrl K (⌘K sur Mac).
 - Un client Windows (Electron) et une version pour téléphone (application web installable).
 
-## Lancer Open Space sur ton ordinateur
+## Installer Open Space sur ton NAS (Docker)
+
+C'est la méthode conseillée. Elle marche sur tout NAS ou PC qui sait faire tourner Docker : TrueNAS SCALE, Synology (Container Manager), QNAP (Container Station), Unraid, ou un PC Linux ou Windows avec Docker.
+
+### 1. Prépare deux dossiers sur ton NAS
+
+- un dossier pour **les données d'Open Space** (comptes, catalogues, réglages) : par exemple `open-space-data`. Il se crée tout seul à côté du fichier d'installation ;
+- le dossier de **tes médias** : films, musique, photos, fichiers. Open Space y range ce que tu ajoutes.
+
+### 2. Lance Open Space
+
+Copie le fichier [`docker-compose.yml`](docker-compose.yml) sur ton NAS. Remplace `/chemin/vers/tes/medias` par le chemin de ton dossier de médias, puis lance :
+
+```bash
+docker compose up -d
+```
+
+Sur TrueNAS, Synology ou QNAP, tu peux aussi créer un « projet » ou une « application personnalisée » dans l'interface et y coller le contenu de `docker-compose.yml`.
+
+### 3. Récupère le mot de passe provisoire
+
+```bash
+docker compose logs open-space
+```
+
+Le journal affiche une seule fois le mot de passe provisoire du compte `admin`, valable 7 jours, ainsi que l'**empreinte HTTPS** qui servira au client Windows.
+
+### 4. Connecte-toi
+
+Ouvre `https://adresse-de-ton-nas:3443` dans ton navigateur. Le certificat est créé par Open Space lui-même, donc le navigateur affiche un avertissement la première fois : choisis de continuer vers le site. Connecte-toi avec `admin` et le mot de passe provisoire, puis choisis ton mot de passe personnel (12 caractères minimum).
+
+Va ensuite dans **Paramètres** pour donner un nom à ton espace et créer les comptes de ta famille.
+
+### Bon à savoir
+
+- **Droits sur les dossiers** : le conteneur tourne avec l'utilisateur 1000. Si ton NAS refuse l'écriture, ajoute `user: "UID:GID"` dans `docker-compose.yml`, avec les numéros de l'utilisateur propriétaire de tes dossiers.
+- **Mise à jour** : `docker compose pull && docker compose up -d`. Tes données restent dans `open-space-data`.
+- **Sauvegarde** : sauvegarde le dossier `open-space-data`. Il contient tes comptes et tes réglages.
+- **Accès depuis l'extérieur** : n'ouvre pas de port sur ta box. Utilise plutôt un réseau privé comme [Tailscale](https://tailscale.com), qui chiffre la connexion et ne laisse entrer que tes appareils.
+- **Client Windows** : au premier lancement, indique `https://adresse-de-ton-nas:3443` et l'empreinte HTTPS lue dans le journal.
+- **VPN intégré** : il est propre à l'installation d'origine (TrueNAS et un conteneur VPN dédié). Il reste désactivé sur les autres installations.
+
+## Lancer Open Space sur ton ordinateur (pour développer)
 
 Il faut [Node.js](https://nodejs.org) 18 ou plus récent.
 

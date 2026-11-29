@@ -1,4 +1,6 @@
-name: Construire le serveur Docker
+name: Image Docker Open Space
+# À chaque envoi sur main : construit l'image, vérifie qu'une installation neuve démarre (premier compte,
+# HTTPS, page d'accueil), puis publie l'image sur ghcr.io/<propriétaire>/open-space.
 on:
   push:
     branches: ["main"]
@@ -7,21 +9,47 @@ permissions:
   contents: read
   packages: write
 jobs:
-  build-and-push:
+  build-test-push:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: docker/setup-buildx-action@v3
+
+      - name: Construire l'image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: Docker/Dockerfile
+          load: true
+          tags: open-space:test
+
+      - name: Tester une installation neuve
+        run: |
+          mkdir -p data medias && sudo chown 1000:1000 data medias
+          docker run -d --name essai -p 3000:3000 -p 3443:3443 -v "$PWD/data:/data" -v "$PWD/medias:/storage" open-space:test
+          for i in $(seq 1 30); do
+            if curl -fsk https://localhost:3443/api/health >/dev/null; then break; fi
+            sleep 2
+          done
+          docker logs essai | grep -q "premier compte" || { docker logs essai; exit 1; }
+          docker logs essai | grep -q "HTTPS actif" || { docker logs essai; exit 1; }
+          test "$(curl -sk -o /dev/null -w '%{http_code}' https://localhost:3443/)" = 200
+          PASS=$(docker logs essai | sed -n 's/.*provisoire : \([A-Za-z0-9]*\).*/\1/p' | head -1)
+          curl -sk -H 'Content-Type: application/json' -d "{\"username\":\"admin\",\"password\":\"$PASS\"}" https://localhost:3443/api/login | grep -q requiresPasswordChange
+          docker rm -f essai
+
       - uses: docker/login-action@v3
         with:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
-      - uses: docker/build-push-action@v6
+
+      - name: Publier l'image
+        uses: docker/build-push-action@v6
         with:
           context: .
           file: Docker/Dockerfile
           push: true
           tags: |
-            ghcr.io/${{ github.repository_owner }}/jmh95200-workspace-server:latest
-            ghcr.io/${{ github.repository_owner }}/jmh95200-workspace-server:6.0.0-alpha.1
+            ghcr.io/${{ github.repository_owner }}/open-space:latest
+            ghcr.io/${{ github.repository_owner }}/open-space:${{ github.sha }}

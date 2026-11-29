@@ -1,8 +1,8 @@
 {
   ".github/workflows/docker-publish.yml": {
-    "mtime": 1795716979.489756,
-    "seen": 1795716986.2826355,
-    "ast_hash": "a26d16cb3bf95cfa6a1e3159dfd5356a",
+    "mtime": 1795976984.3136811,
+    "seen": 1795977106.5284805,
+    "ast_hash": "2d398148b1d91d20edaf71277d940b54",
     "semantic_hash": ""
   },
   "Outils/TV_Android/tv.ps1": {
@@ -42,9 +42,9 @@
     "semantic_hash": ""
   },
   "README.md": {
-    "mtime": 1795975584.4674027,
-    "seen": 1795975663.8246036,
-    "ast_hash": "22addf4b3465a122b685632e88dda243",
+    "mtime": 1795977049.4273536,
+    "seen": 1795977106.5287178,
+    "ast_hash": "6d7f6bbbecda9422faa18035d28d0004",
     "semantic_hash": ""
   },
   "Serveur/code/admin-credentials.js": {
@@ -252,9 +252,9 @@
     "semantic_hash": ""
   },
   "Serveur/code/connection-setup.js": {
-    "mtime": 1795718437.3384295,
-    "seen": 1795772174.368981,
-    "ast_hash": "44dff17d164e25e6ec16a29c27432842",
+    "mtime": 1795976834.184535,
+    "seen": 1795977106.52854,
+    "ast_hash": "e25eaee6eb813db58f63f4da655a2a97",
     "semantic_hash": ""
   },
   "Serveur/code/desktop-connection.js": {
@@ -282,9 +282,9 @@
     "semantic_hash": ""
   },
   "Serveur/code/electron-main.js": {
-    "mtime": 1795797868.4090571,
-    "seen": 1795799122.2605147,
-    "ast_hash": "0f4ebc38f0f2ae1d0d72cb476a3bf21d",
+    "mtime": 1795976803.2123268,
+    "seen": 1795977106.5285463,
+    "ast_hash": "d04780f8858b9e2e86d47469dbb44cef",
     "semantic_hash": ""
   },
   "Serveur/code/gallery-memories.js": {
@@ -306,15 +306,15 @@
     "semantic_hash": ""
   },
   "Serveur/code/installation-defaults.json": {
-    "mtime": 1795718437.344535,
-    "seen": 1795772174.3689933,
-    "ast_hash": "3af4479f30648c1d2bc8645677ecf639",
+    "mtime": 1795976768.817187,
+    "seen": 1795977106.5285535,
+    "ast_hash": "a1bd61fd2e1babc0dd3089cb18505060",
     "semantic_hash": ""
   },
   "Serveur/code/installation-profile.js": {
-    "mtime": 1795718437.344535,
-    "seen": 1795772174.3689945,
-    "ast_hash": "0f10c7b0c5bff1982ed493611c01a7a9",
+    "mtime": 1795976823.0183537,
+    "seen": 1795977106.5285547,
+    "ast_hash": "783cef3e8bf05956da18706a95d52d77",
     "semantic_hash": ""
   },
   "Serveur/code/json-store.js": {
@@ -324,9 +324,9 @@
     "semantic_hash": ""
   },
   "Serveur/code/local-login-migration.js": {
-    "mtime": 1795718437.3466973,
-    "seen": 1795772174.3689973,
-    "ast_hash": "509ceabcafdd65bf462ebaf177836e48",
+    "mtime": 1795976768.8186963,
+    "seen": 1795977106.5285575,
+    "ast_hash": "87cd430b66e002d5a02d162852008e56",
     "semantic_hash": ""
   },
   "Serveur/code/local-login-vault.js": {
@@ -342,9 +342,9 @@
     "semantic_hash": ""
   },
   "Serveur/code/media-paths.js": {
-    "mtime": 1795718437.3482015,
-    "seen": 1795772174.3690016,
-    "ast_hash": "2ced3f1ac2b69b1ad69db0015723ec75",
+    "mtime": 1795976852.4342656,
+    "seen": 1795977106.5285614,
+    "ast_hash": "a6abeb67e569dd219009d1a2255c67d2",
     "semantic_hash": ""
   },
   "Serveur/code/migrate-music-downloads.js": {
@@ -402,9 +402,9 @@
     "semantic_hash": ""
   },
   "Serveur/code/nas-server.cjs": {
-    "mtime": 1795718437.3537595,
-    "seen": 1795772174.3690152,
-    "ast_hash": "f766c3a175f01b3f3b5d73ed21d45c26",
+    "mtime": 1795976895.769592,
+    "seen": 1795977106.5285738,
+    "ast_hash": "4de4be9f57f5c22841f2c54303aed74a",
     "semantic_hash": ""
   },
   "Serveur/code/native-tools-server.js": {
@@ -570,9 +570,9 @@
     "semantic_hash": ""
   },
   "Serveur/code/public/design74.js": {
-    "mtime": 1795773479.114905,
-    "seen": 1795774200.8789148,
-    "ast_hash": "c24648ce006837f8f21656d0da54fb5f",
+    "mtime": 1795977009.138625,
+    "seen": 1795977106.5286143,
+    "ast_hash": "e3e46de1c64f279a43cb87b1d8c3abf6",
     "semantic_hash": ""
   },
   "Serveur/code/public/design75.js": {
@@ -954,21 +954,21 @@
     "semantic_hash": ""
   },
   "Serveur/code/connection-setup.html": {
-    "mtime": 1795975460.2755065,
-    "seen": 1795975663.8246121,
-    "ast_hash": "07da551525d5f045acd506269bdf27f0",
+    "mtime": 1795976834.184535,
+    "seen": 1795977106.528725,
+    "ast_hash": "3ecfa4be0268583df2af1a7bb9d7f23e",
     "semantic_hash": ""
   },
   "Serveur/code/installation-wizard.html": {
-    "mtime": 1795718437.345536,
-    "seen": 1795772174.3691773,
-    "ast_hash": "ada3cc30e25c8a260e7b082e5c87348a",
+    "mtime": 1795976834.184535,
+    "seen": 1795977106.528726,
+    "ast_hash": "ab38e4acc91b0183b814909b8940fe84",
     "semantic_hash": ""
   },
   "Serveur/code/public/acces-distance.html": {
-    "mtime": 1795718437.3593097,
-    "seen": 1795772174.3691788,
-    "ast_hash": "662949d87eb186394b66ccf69a0200fe",
+    "mtime": 1795977009.1410172,
+    "seen": 1795977106.5287282,
+    "ast_hash": "58ea3739068e441f10d94587649526dc",
     "semantic_hash": ""
   },
   "Serveur/code/public/arcade-pocket/index.html": {
@@ -984,56 +984,56 @@
     "semantic_hash": ""
   },
   "Serveur/code/public/guide-coffre.html": {
-    "mtime": 1795718437.442442,
-    "seen": 1795772174.3691866,
-    "ast_hash": "eef3580f67317c505d2e2a814915849e",
+    "mtime": 1795977009.1410172,
+    "seen": 1795977106.5287342,
+    "ast_hash": "06fe1081ecc784b9f4765f84d4b5ce56",
     "semantic_hash": ""
   },
   "Serveur/code/public/guide-correctif-freezes.html": {
-    "mtime": 1795718437.4430153,
-    "seen": 1795772174.369188,
-    "ast_hash": "1169e7bcff9a47e9ab2906021198a2f0",
+    "mtime": 1795977009.1471226,
+    "seen": 1795977106.5287352,
+    "ast_hash": "05d4ce5ea22d38e66f0c2efbe1e0fa17",
     "semantic_hash": ""
   },
   "Serveur/code/public/guide-install-iphone.html": {
-    "mtime": 1795718437.4430153,
-    "seen": 1795772174.3691893,
-    "ast_hash": "48f3b80385fe5f189ee08aee474c8b0a",
+    "mtime": 1795977009.142017,
+    "seen": 1795977106.5287364,
+    "ast_hash": "73cd2b3cfaed5443a797cc522276b646",
     "semantic_hash": ""
   },
   "Serveur/code/public/guide-install-samsung.html": {
-    "mtime": 1795718437.4440167,
-    "seen": 1795772174.3691914,
-    "ast_hash": "2ef9286ff62f81adce249e8869ba98b5",
+    "mtime": 1795977009.1425204,
+    "seen": 1795977106.5287373,
+    "ast_hash": "5f2fe11292615b33112e83a7205d1395",
     "semantic_hash": ""
   },
   "Serveur/code/public/guide-interface.html": {
-    "mtime": 1795718437.4450178,
-    "seen": 1795772174.369193,
-    "ast_hash": "81bc6dafc9b5ca193cb7ee5ba65b37b7",
+    "mtime": 1795977009.1452115,
+    "seen": 1795977106.5287385,
+    "ast_hash": "783f47f59fba9774a760bc74da863d6b",
     "semantic_hash": ""
   },
   "Serveur/code/public/guide-iphone.html": {
-    "mtime": 1795718437.4450178,
-    "seen": 1795772174.3691945,
-    "ast_hash": "c8c4ba0e3bc196386208d4b546f6c18f",
+    "mtime": 1795977009.1425204,
+    "seen": 1795977106.5287397,
+    "ast_hash": "38b6078e652338fbb0cf148e5bbb5bb4",
     "semantic_hash": ""
   },
   "Serveur/code/public/guide-nouveautes.html": {
-    "mtime": 1795718437.4465203,
-    "seen": 1795772174.3691957,
-    "ast_hash": "e4af52506af30bfc788bae1ca361b556",
+    "mtime": 1795977009.1452115,
+    "seen": 1795977106.5287406,
+    "ast_hash": "c0ede68c4722dd7b56432328bee7a524",
     "semantic_hash": ""
   },
   "Serveur/code/public/guide-proprietaire.html": {
-    "mtime": 1795718437.4465203,
-    "seen": 1795772174.3691974,
-    "ast_hash": "67ff109199af71c7595f90682f706740",
+    "mtime": 1795977009.1431577,
+    "seen": 1795977106.5287416,
+    "ast_hash": "5f40f58d4e5440b29723f939d2be0e7a",
     "semantic_hash": ""
   },
   "Serveur/code/public/guide-reglages.html": {
-    "mtime": 1795718437.4475222,
-    "seen": 1795772174.3691988,
+    "mtime": 1795977009.1459432,
+    "seen": 1795977106.5287426,
     "ast_hash": "960c6670f453417ee4f9b5a72e921324",
     "semantic_hash": ""
   },
@@ -1044,15 +1044,15 @@
     "semantic_hash": ""
   },
   "Serveur/code/public/guide-vpn.html": {
-    "mtime": 1795718437.4491942,
-    "seen": 1795772174.3692014,
-    "ast_hash": "e1980d3c07d08c61403d2e512fee58cd",
+    "mtime": 1795977009.1459432,
+    "seen": 1795977106.528745,
+    "ast_hash": "30bb12c8eec89d2cd6ef6dc7575b8137",
     "semantic_hash": ""
   },
   "Serveur/code/public/index.html": {
-    "mtime": 1795975460.2775986,
-    "seen": 1795975663.82464,
-    "ast_hash": "f8049677d151c732c695df1a1c0848bf",
+    "mtime": 1795977009.1399412,
+    "seen": 1795977106.528746,
+    "ast_hash": "0bc617a50e893609cef1da058c0ccd6d",
     "semantic_hash": ""
   },
   "Serveur/code/public/m/index.html": {
@@ -1062,9 +1062,9 @@
     "semantic_hash": ""
   },
   "Serveur/code/public/mobile.html": {
-    "mtime": 1795718437.4640615,
-    "seen": 1795772174.3692062,
-    "ast_hash": "99c5920425b43af33a2bd0e95612f981",
+    "mtime": 1795977009.1399412,
+    "seen": 1795977106.5287483,
+    "ast_hash": "3b63f27718dc31bfc342e2c8cde10cd5",
     "semantic_hash": ""
   },
   "Serveur/code/public/offline.html": {
@@ -1608,9 +1608,9 @@
     "semantic_hash": ""
   },
   "Systeme/JMH-OS-Salon/outils/fabriquer-paquet.js": {
-    "mtime": 1795810424.3866434,
-    "seen": 1795810803.2741382,
-    "ast_hash": "f689d527636ddf9d4ba2916b596c2fea",
+    "mtime": 1795977028.0475278,
+    "seen": 1795977106.5286994,
+    "ast_hash": "90ab5dddd9f5fb6db2b265ce20d3d8e9",
     "semantic_hash": ""
   },
   "Systeme/JMH-OS-Salon/outils/serveur-installation.js": {
@@ -1713,6 +1713,18 @@
     "mtime": 1795975562.2971883,
     "seen": 1795975663.8245966,
     "ast_hash": "82acdb555fc88cace799ddf648b65ad4",
+    "semantic_hash": ""
+  },
+  "Serveur/code/installation-defaults.js": {
+    "mtime": 1795976768.817187,
+    "seen": 1795977106.5285516,
+    "ast_hash": "7ae512f8fd0c85975472bba8aaa10acc",
+    "semantic_hash": ""
+  },
+  "docker-compose.yml": {
+    "mtime": 1795977060.9018626,
+    "seen": 1795977106.528711,
+    "ast_hash": "436c6cbe002697b6daa6340b94e7c52d",
     "semantic_hash": ""
   },
   "Serveur/code/package-lock.json": {

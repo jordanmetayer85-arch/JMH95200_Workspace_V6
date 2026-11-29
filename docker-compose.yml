@@ -1,0 +1,24 @@
+# Open Space : installation en une commande.
+#   1. Remplace /chemin/vers/tes/medias par le dossier de ton NAS qui contient (ou contiendra) tes films, ta musique, tes photos.
+#   2. Lance :  docker compose up -d
+#   3. Lis le mot de passe provisoire du compte « admin » :  docker compose logs open-space
+#   4. Ouvre https://adresse-de-ton-nas:3443 et choisis ton mot de passe.
+services:
+  open-space:
+    image: ghcr.io/jordanmetayer85-arch/open-space:latest
+    # Pour construire l'image toi-même à partir du code, remplace la ligne « image » par :
+    # build: { context: ., dockerfile: Docker/Dockerfile }
+    container_name: open-space
+    restart: unless-stopped
+    # Si ton NAS refuse l'écriture dans les dossiers, indique leur propriétaire (UID:GID) :
+    # user: "1000:1000"
+    ports:
+      - "3000:3000"   # HTTP (redirige vers HTTPS)
+      - "3443:3443"   # HTTPS : l'adresse à utiliser
+    environment:
+      TZ: Europe/Paris
+      # Partage Windows de tes médias, pour les ouvrir depuis le client Windows (facultatif) :
+      # JMH_NAS_CLIENT_SHARE: \\192.168.1.20\Medias
+    volumes:
+      - ./open-space-data:/data
+      - /chemin/vers/tes/medias:/storage
