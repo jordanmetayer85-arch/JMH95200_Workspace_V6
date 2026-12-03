@@ -246,9 +246,9 @@
     "semantic_hash": ""
   },
   "Serveur/code/client-vpn.js": {
-    "mtime": 1795718437.3359244,
-    "seen": 1795772174.3689792,
-    "ast_hash": "04c24fc1165f17f94b7b2d3f98025278",
+    "mtime": 1796317734.226668,
+    "seen": 1796317796.0127063,
+    "ast_hash": "9a5bd3ec8a56295efdec393cd78eee8e",
     "semantic_hash": ""
   },
   "Serveur/code/connection-setup.js": {
@@ -282,9 +282,9 @@
     "semantic_hash": ""
   },
   "Serveur/code/electron-main.js": {
-    "mtime": 1795976803.2123268,
-    "seen": 1795977106.5285463,
-    "ast_hash": "d04780f8858b9e2e86d47469dbb44cef",
+    "mtime": 1796317756.9851315,
+    "seen": 1796317796.0127144,
+    "ast_hash": "f08607fb21fd55093d8041eec9324129",
     "semantic_hash": ""
   },
   "Serveur/code/gallery-memories.js": {
@@ -1725,6 +1725,12 @@
     "mtime": 1795977060.9018626,
     "seen": 1795977106.528711,
     "ast_hash": "436c6cbe002697b6daa6340b94e7c52d",
+    "semantic_hash": ""
+  },
+  "Serveur/code/test-client-vpn.js": {
+    "mtime": 1796317771.788438,
+    "seen": 1796317796.0128543,
+    "ast_hash": "28dc886e5f8557957d844d42fdd96296",
     "semantic_hash": ""
   },
   "Serveur/code/package-lock.json": {
