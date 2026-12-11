@@ -1,6 +1,7 @@
 # Open Space : image Docker du serveur, pour l'installer sur n'importe quel NAS (TrueNAS, Synology, QNAP, Unraid)
 # ou sur un PC. Construire depuis la racine du dépôt :  docker build -f Docker/Dockerfile -t open-space .
-FROM node:22-bookworm-slim
+# Image de base épinglée par digest : mise à jour volontaire et testée (cf. Dockerfile.nas).
+FROM node:22-bookworm-slim@sha256:bb1bfa8eeb0ecbb463fc52f1b689d147b73f53cc57ab6cf0d22eb27504e27070
 
 # ffmpeg : lecture des films dans le navigateur ; openssl : certificat HTTPS créé au premier démarrage.
 RUN apt-get update \
@@ -8,8 +9,8 @@ RUN apt-get update \
     && rm -rf /var/lib/apt/lists/*
 
 WORKDIR /app
-COPY Serveur/code/package.json ./package.json
-RUN npm install --omit=dev --no-package-lock --no-audit --no-fund
+COPY Serveur/code/package.json Serveur/code/package-lock.json ./
+RUN npm ci --omit=dev --no-audit --no-fund
 COPY Serveur/code/ ./
 
 # /data   : comptes, catalogues, réglages, certificat (à garder précieusement)

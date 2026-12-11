@@ -144,6 +144,11 @@ async function api(url, options = {}) {
   }catch(error){if(error.name==='AbortError'&&!original?.aborted)throw new Error('Le NAS ne répond pas à temps. Vérifiez la connexion, puis réessayez.');throw error;}finally{clearTimeout(timer);original?.removeEventListener('abort',abort);}
 }
 
+// Audit m1 : seules les URL de fichiers locales au serveur sont acceptées dans les liens de messages.
+function safeFileUrl(url = "") {
+  return typeof url === "string" && /^\/[^\s"<>'`]*$/.test(url) ? url : "#";
+}
+
 function escapeHtml(value = "") {
   return String(value).replace(/[&<>"']/g, character => ({
     "&": "&amp;",
@@ -168,7 +173,7 @@ function renderMessage(message) {
   const element = document.createElement("div");
   element.className = "message" + (message.username === me.username ? " mine" : "");
   const file = message.file
-    ? `<a class="file-link" href="${message.file.url}" download="${escapeHtml(message.file.name)}">📎 ${escapeHtml(message.file.name)}</a>`
+    ? `<a class="file-link" href="${escapeHtml(safeFileUrl(message.file.url))}" download="${escapeHtml(message.file.name)}">📎 ${escapeHtml(message.file.name)}</a>`
     : "";
 
   element.innerHTML = `
@@ -608,7 +613,7 @@ async function loadDashboard(){
   $('#dashboardTasks').innerHTML=(d.latestTasks||[]).length?d.latestTasks.map(t=>'<div class="dashboard-item"><b>'+escapeHtml(t.title)+'</b><small>'+escapeHtml(t.assignedTo)+'</small></div>').join(''):'<p class="muted-text">Aucune tâche en attente.</p>';
 }
 async function loadTaskAssignees(){const users=await api('/api/users');$('#taskAssignedTo').innerHTML=users.map(u=>`<option value="${escapeHtml(u.username)}">${escapeHtml(u.username)}</option>`).join('');if([...$('#taskAssignedTo').options].some(o=>o.value===me.username))$('#taskAssignedTo').value=me.username}
-function renderTasks(){const f=$('#taskFilter').value;const list=f==='all'?currentTasks:currentTasks.filter(t=>t.status===f);$('#tasksList').innerHTML=list.length?list.map(t=>`<div class="task-card"><div><h4>${escapeHtml(t.title)}</h4><div class="task-meta"><span class="task-badge">${{todo:'A faire',doing:'En cours',done:'Terminee'}[t.status]}</span><span class="task-badge task-priority-${t.priority}">Priorite ${{low:'Basse',normal:'Normale',high:'Haute'}[t.priority]}</span><span>Assignee a ${escapeHtml(t.assignedTo)}</span>${t.dueDate?`<span>Echeance ${escapeHtml(t.dueDate)}</span>`:''}</div>${t.description?`<p>${escapeHtml(t.description)}</p>`:''}</div><div class="task-actions"><button class="small-btn" onclick="setTaskStatus('${t.id}','todo')">A faire</button><button class="small-btn" onclick="setTaskStatus('${t.id}','doing')">En cours</button><button class="small-btn" onclick="setTaskStatus('${t.id}','done')">Terminee</button>${me.role==='admin'?`<button class="small-btn danger" onclick="deleteTask('${t.id}')">Supprimer</button>`:''}</div></div>`).join(''):'<div class="empty-storage">Aucune tache.</div>'}
+function renderTasks(){const f=$('#taskFilter').value;const list=f==='all'?currentTasks:currentTasks.filter(t=>t.status===f);$('#tasksList').innerHTML=list.length?list.map(t=>`<div class="task-card"><div><h4>${escapeHtml(t.title)}</h4><div class="task-meta"><span class="task-badge">${{todo:'A faire',doing:'En cours',done:'Terminee'}[t.status]}</span><span class="task-badge task-priority-${t.priority}">Priorite ${{low:'Basse',normal:'Normale',high:'Haute'}[t.priority]}</span><span>Assignee a ${escapeHtml(t.assignedTo)}</span>${t.dueDate?`<span>Echeance ${escapeHtml(t.dueDate)}</span>`:''}</div>${t.description?`<p>${escapeHtml(t.description)}</p>`:''}</div><div class="task-actions"><button class="small-btn" data-action="todo" data-id="${escapeHtml(t.id)}">A faire</button><button class="small-btn" data-action="doing" data-id="${escapeHtml(t.id)}">En cours</button><button class="small-btn" data-action="done" data-id="${escapeHtml(t.id)}">Terminee</button>${me.role==='admin'?`<button class="small-btn danger" data-action="delete" data-id="${escapeHtml(t.id)}">Supprimer</button>`:''}</div></div>`).join(''):'<div class="empty-storage">Aucune tache.</div>';$('#tasksList').querySelectorAll('button[data-action]').forEach(b=>b.addEventListener('click',()=>{const id=b.dataset.id;if(b.dataset.action==='delete')deleteTask(id);else setTaskStatus(id,b.dataset.action);}))}
 async function loadTasks(){currentTasks=await api('/api/tasks');renderTasks()}
 window.setTaskStatus=async(id,status)=>{try{await api(`/api/tasks/${id}`,{method:'PATCH',body:JSON.stringify({status})});await loadTasks();await loadDashboard()}catch(e){toast(e.message)}};
 window.deleteTask=async id=>{if(!confirm('Supprimer cette tache ?'))return;try{await api(`/api/tasks/${id}`,{method:'DELETE'});await loadTasks();await loadDashboard()}catch(e){toast(e.message)}};

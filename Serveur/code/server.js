@@ -15,7 +15,7 @@ const app = express();
 app.disable('x-powered-by');
 if (process.env.JMH_TRUST_PROXY) app.set('trust proxy', process.env.JMH_TRUST_PROXY.split(',').map(value=>value.trim()).filter(Boolean));
 const server = http.createServer(app);
-const io = new Server(server, { maxHttpBufferSize: 25e6 });
+const io = new Server(server, { maxHttpBufferSize: 1e6 });
 const onlineUsers = new Map();
 
 const PORT = Number(process.env.JMH_PORT || 3000);
@@ -280,10 +280,13 @@ if (!users.length) {
   users.push(admin);
   writeJson(USERS_FILE, users);
   audit("system", "Compte administrateur initial créé");
-  if (!process.env.JMH_INITIAL_ADMIN_PASSWORD) console.log(`
- Premier compte : admin · mot de passe provisoire : ${initialPassword}
- Il sera remplacé par ton mot de passe personnel à la première connexion (valable 7 jours).
-`);
+  if (!process.env.JMH_INITIAL_ADMIN_PASSWORD) {
+    // Audit m4 : le mot de passe provisoire ne passe plus par la console (il finirait dans les
+    // journaux du conteneur) ; il est écrit dans un fichier 0600 à lire une fois.
+    const initialPasswordFile = path.join(DATA_DIR, "initial-admin-password.txt");
+    fs.writeFileSync(initialPasswordFile, `admin : ${initialPassword}\n`, { mode: 0o600 });
+    console.log(`\n Premier compte : admin · mot de passe provisoire écrit dans ${initialPasswordFile}\n Il sera remplacé par ton mot de passe personnel à la première connexion (valable 7 jours).\n`);
+  }
 }
 backfillUserPermissions();
 credentialVault.purgePersonal(readJson(USERS_FILE));

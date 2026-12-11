@@ -27,6 +27,7 @@ const client = new Set([
   // Adresse du NAS de cette maison (fichier local, jamais publié) : embarquée si elle existe.
   ...(fs.existsSync(path.join(CODE, 'installation-defaults.local.json')) ? ['installation-defaults.local.json'] : []),
   'installation-wizard.html', 'connection-setup.html', 'connection-setup.css', 'connection-setup.js',
+  'connection-setup-page.css', 'connection-setup-client.js',
   // Lus directement par le client (sans require) : il plante au démarrage s'ils manquent.
   'windows-audio.cs', 'vpn-launcher.ps1', 'vpn-proxy.ps1',
   'public/assets/icon.png', 'public/assets/icon-512.png', 'public/assets/jmh-app-512.png',

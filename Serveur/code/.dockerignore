@@ -9,3 +9,4 @@ config.json
 electron-main.js
 preload.js
 desktop-updater.js
+node_modules

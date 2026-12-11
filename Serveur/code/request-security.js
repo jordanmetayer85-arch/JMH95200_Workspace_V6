@@ -15,7 +15,7 @@ function createRequestSecurity(){
   if(origin){try{const u=new URL(origin);if(!['http:','https:'].includes(u.protocol)||u.host!==req.get('host'))throw Error();}catch{return res.status(403).json({error:'Origine de la demande refusée.'});}}
   next();
  }
- function loginLimit(req,res,next){const now=Date.now();for(const [key,value]of attempts){if(value.until<=now)attempts.delete(key);}const key=req.ip,record=attempts.get(key)||{count:0,until:now+period};if(record.count>=limit){res.set('Retry-After',String(Math.ceil((record.until-now)/1000)));return res.status(429).json({error:'Trop de tentatives. Réessaie dans quelques minutes.'});}if(attempts.size>=10000&&!attempts.has(key))return res.status(429).json({error:'Trop de tentatives. Réessaie dans quelques minutes.'});record.count++;attempts.set(key,record);res.once('finish',()=>{if(res.statusCode===200)attempts.delete(key);});next();}
+ function loginLimit(req,res,next){const now=Date.now();for(const [key,value]of attempts){if(value.until<=now)attempts.delete(key);}const ident=String((req.body&&req.body.username)||'').toLowerCase().slice(0,64);const key=req.ip+'|'+ident,record=attempts.get(key)||{count:0,until:now+period};if(record.count>=limit){res.set('Retry-After',String(Math.ceil((record.until-now)/1000)));return res.status(429).json({error:'Trop de tentatives. Réessaie dans quelques minutes.'});}if(attempts.size>=10000&&!attempts.has(key))return res.status(429).json({error:'Trop de tentatives. Réessaie dans quelques minutes.'});record.count++;attempts.set(key,record);res.once('finish',()=>{if(res.statusCode===200)attempts.delete(key);});next();}
  return{headers,sameOrigin,loginLimit};
 }
 module.exports={sessionSecret,createRequestSecurity};

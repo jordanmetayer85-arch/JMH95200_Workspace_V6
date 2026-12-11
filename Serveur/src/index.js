@@ -11,9 +11,15 @@ require("dotenv").config();
 
 const PORT = Number(process.env.PORT || 3000);
 const DATA_DIR = process.env.DATA_DIR || path.join(__dirname, "..", "data");
-const JWT_SECRET = process.env.JWT_SECRET || "change-this-before-production";
+const JWT_SECRET = process.env.JWT_SECRET || "";
 const ADMIN_USERNAME = process.env.ADMIN_USERNAME || "admin";
-const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || "ChangeMe-95200!";
+const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || "";
+
+// Le secret JWT est indispensable : sans lui, n'importe qui peut forger des sessions.
+if (!JWT_SECRET) {
+  console.error("JWT_SECRET manquant. Définissez-le dans l'environnement (ou .env) puis relancez.");
+  process.exit(1);
+}
 
 fs.mkdirSync(DATA_DIR, { recursive: true });
 const db = new Database(path.join(DATA_DIR, "workspace.db"));
@@ -39,13 +45,33 @@ CREATE TABLE IF NOT EXISTS audit_logs (
 `);
 
 if (!db.prepare("SELECT id FROM users WHERE username=?").get(ADMIN_USERNAME)) {
+  // Le mot de passe admin n'est demandé qu'à la création du compte, jamais de valeur par défaut.
+  if (!ADMIN_PASSWORD) {
+    console.error("ADMIN_PASSWORD manquant : le compte admin n'existe pas encore et ne peut pas être créé. Définissez-le puis relancez.");
+    process.exit(1);
+  }
   db.prepare("INSERT INTO users(username,password_hash,role) VALUES(?,?,'admin')")
     .run(ADMIN_USERNAME, bcrypt.hashSync(ADMIN_PASSWORD, 12));
 }
 
+// CORS : liste blanche explicite. Sans ALLOWED_ORIGINS, aucun en-tête CORS n'est émis
+// (le client est same-origin, il n'en a pas besoin).
+const ALLOWED_ORIGINS = (process.env.ALLOWED_ORIGINS || "")
+  .split(",")
+  .map((o) => o.trim())
+  .filter(Boolean);
+
 const app = express();
 app.use(helmet());
-app.use(cors({ origin: true, credentials: true }));
+if (ALLOWED_ORIGINS.length > 0) {
+  app.use(cors({
+    origin(origin, callback) {
+      if (!origin || ALLOWED_ORIGINS.includes(origin)) return callback(null, true);
+      return callback(null, false);
+    },
+    credentials: true,
+  }));
+}
 app.use(express.json());
 app.use(morgan("combined"));
 
@@ -53,12 +79,45 @@ function audit(userId, action, details="") {
   db.prepare("INSERT INTO audit_logs(user_id,action,details) VALUES(?,?,?)")
     .run(userId || null, action, details);
 }
+
+// Anti brute-force mémoire : 10 échecs en 15 min par IP, puis blocage 15 min.
+const LOGIN_WINDOW_MS = 15 * 60 * 1000;
+const LOGIN_MAX_FAILURES = 10;
+const loginFailures = new Map();
+
+function loginBlocked(ip) {
+  const entry = loginFailures.get(ip);
+  if (!entry) return false;
+  if (Date.now() - entry.firstAt > LOGIN_WINDOW_MS) {
+    loginFailures.delete(ip);
+    return false;
+  }
+  return entry.count >= LOGIN_MAX_FAILURES;
+}
+function loginFailed(ip) {
+  const entry = loginFailures.get(ip);
+  if (!entry || Date.now() - entry.firstAt > LOGIN_WINDOW_MS) {
+    loginFailures.set(ip, { count: 1, firstAt: Date.now() });
+  } else {
+    entry.count += 1;
+  }
+}
+function loginSucceeded(ip) {
+  loginFailures.delete(ip);
+}
+
 function auth(req,res,next) {
   const header = req.headers.authorization || "";
   const token = header.startsWith("Bearer ") ? header.slice(7) : "";
   if (!token) return res.status(401).json({error:"Authentification requise."});
-  try { req.user = jwt.verify(token, JWT_SECRET); next(); }
-  catch { res.status(401).json({error:"Session invalide ou expirée."}); }
+  let payload;
+  try { payload = jwt.verify(token, JWT_SECRET); }
+  catch { return res.status(401).json({error:"Session invalide ou expirée."}); }
+  // Rechargement en base : un compte désactivé ou rétrogradé perd ses droits immédiatement.
+  const user = db.prepare("SELECT id,username,role,active FROM users WHERE id=?").get(payload.id);
+  if (!user || !user.active) return res.status(401).json({error:"Session invalide ou expirée."});
+  req.user = user;
+  next();
 }
 function admin(req,res,next) {
   if (req.user?.role !== "admin") return res.status(403).json({error:"Droits administrateur requis."});
@@ -78,13 +137,19 @@ app.get("/api/health", (_req,res) => res.json({
 }));
 
 app.post("/api/auth/login", (req,res) => {
+  const ip = req.ip || req.socket?.remoteAddress || "?";
+  if (loginBlocked(ip)) {
+    return res.status(429).json({error:"Trop de tentatives. Réessayez dans 15 minutes."});
+  }
   const username = String(req.body?.username || "").trim();
   const password = String(req.body?.password || "");
   const user = db.prepare("SELECT * FROM users WHERE username=?").get(username);
   if (!user || !user.active || !bcrypt.compareSync(password, user.password_hash)) {
+    loginFailed(ip);
     audit(user?.id, "login_failed", username);
     return res.status(401).json({error:"Identifiant ou mot de passe incorrect."});
   }
+  loginSucceeded(ip);
   db.prepare("UPDATE users SET last_login_at=CURRENT_TIMESTAMP WHERE id=?").run(user.id);
   audit(user.id, "login_success");
   const token = jwt.sign({id:user.id, username:user.username, role:user.role}, JWT_SECRET, {expiresIn:"12h"});
