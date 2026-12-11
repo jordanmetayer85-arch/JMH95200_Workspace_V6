@@ -10,9 +10,12 @@ function remapPath(original, root = "/storage") {
     if (path.posix.normalize(original) !== original) throw new Error("Non-canonical NAS path.");
     return original;
   }
+  // Ancien partage Windows de l'installation d'origine : défini par la variable
+  // JMH_LEGACY_NAS_SHARE (ex. \\nas\JMH) au moment de la migration, jamais en dur.
   const mappings = [
     ["E:\\Films", "Medias/Films"], ["E:\\Music", "Medias/Musique"],
-    ["\\\\192.168.1.27\\JMH", ""], ["J:\\", ""]
+    ...(process.env.JMH_LEGACY_NAS_SHARE ? [[process.env.JMH_LEGACY_NAS_SHARE, ""]] : []),
+    ["J:\\", ""]
   ];
   if (!path.win32.isAbsolute(original)) throw new Error("Unrecognised catalogue source root.");
   for (const [from, target] of mappings) {

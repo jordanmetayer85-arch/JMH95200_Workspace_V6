@@ -1,6 +1,6 @@
 name: Image Docker Open Space
 # À chaque envoi sur main : construit l'image, vérifie qu'une installation neuve démarre (premier compte,
-# HTTPS, page d'accueil), puis publie l'image sur ghcr.io/<propriétaire>/open-space.
+# HTTPS, page d'accueil), puis publie l'image testée sur ghcr.io/<propriétaire>/open-space.
 on:
   push:
     branches: ["main"]
@@ -8,6 +8,8 @@ on:
 permissions:
   contents: read
   packages: write
+env:
+  IMAGE: ghcr.io/${{ github.repository_owner }}/open-space
 jobs:
   build-test-push:
     runs-on: ubuntu-latest
@@ -34,7 +36,9 @@ jobs:
           docker logs essai | grep -q "premier compte" || { docker logs essai; exit 1; }
           docker logs essai | grep -q "HTTPS actif" || { docker logs essai; exit 1; }
           test "$(curl -sk -o /dev/null -w '%{http_code}' https://localhost:3443/)" = 200
-          PASS=$(docker logs essai | sed -n 's/.*provisoire : \([A-Za-z0-9]*\).*/\1/p' | head -1)
+          # Le mot de passe provisoire est écrit dans un fichier 0600 (plus dans les journaux).
+          PASS=$(sed -n 's/^admin : //p' data/initial-admin-password.txt | head -1)
+          test -n "$PASS" || { echo "Mot de passe initial introuvable."; exit 1; }
           curl -sk -H 'Content-Type: application/json' -d "{\"username\":\"admin\",\"password\":\"$PASS\"}" https://localhost:3443/api/login | grep -q requiresPasswordChange
           docker rm -f essai
 
@@ -44,12 +48,12 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Publier l'image
-        uses: docker/build-push-action@v6
-        with:
-          context: .
-          file: Docker/Dockerfile
-          push: true
-          tags: |
-            ghcr.io/${{ github.repository_owner }}/open-space:latest
-            ghcr.io/${{ github.repository_owner }}/open-space:${{ github.sha }}
+      - name: Publier l'image testée (latest, version, sha)
+        run: |
+          VERSION=$(node -p "require('./Serveur/code/package.json').version")
+          docker tag open-space:test "$IMAGE:latest"
+          docker tag open-space:test "$IMAGE:$VERSION"
+          docker tag open-space:test "$IMAGE:${{ github.sha }}"
+          docker push "$IMAGE:latest"
+          docker push "$IMAGE:$VERSION"
+          docker push "$IMAGE:${{ github.sha }}"

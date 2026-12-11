@@ -33,3 +33,9 @@
    À faire : boutons et résumés en français.
 2. **[2026-11-29] Rien n'est déployé sur le NAS ni poussé sur GitHub sans accord**
    À faire : montrer des captures, attendre la validation.
+
+## Déploiement NAS (audit 2026-12-11)
+1. **[2026-12-11] VPN : adresses désormais hors du code (controlUrl, nasUrl, proxyHost, proxyPort)**
+   À faire : avant de redéployer le code serveur du NAS depuis git, ajouter `controlUrl` et `nasUrl` (ou les variables `JMH_VPN_CONTROL_URL`, `JMH_NAS_URL`, `JMH_PROXY_HOST`, `JMH_PROXY_PORT`) dans `controller.json` / l'environnement de l'app TrueNAS, sinon le VPN et Maps ne répondent plus.
+2. **[2026-12-11] Migration ancien partage : JMH_LEGACY_NAS_SHARE**
+   À faire : définir `JMH_LEGACY_NAS_SHARE=\adresse\JMH` dans l'environnement au moment d'une migration de catalogues depuis l'ancien serveur.

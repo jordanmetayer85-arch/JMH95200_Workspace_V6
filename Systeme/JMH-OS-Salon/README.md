@@ -11,7 +11,7 @@ Tout est libre : la base est **Debian 13**, l'affichage plein écran est assuré
 | Allumage | GRUB est masqué, l'écran de démarrage JMH (logo qui respire) s'affiche |
 | Session | Le compte `jmh` (sans mot de passe, sans droits d'administration) ouvre Cage sur l'écran 1 |
 | Application | JMH s'ouvre en plein écran. S'il se ferme ou plante, il est relancé en 2 secondes |
-| Connexion au NAS | Adresse `https://192.168.1.27:3443` et empreinte du certificat déjà intégrées au client JMH. Au premier lancement, l'assistant de connexion de JMH s'affiche si besoin |
+| Connexion au NAS | Adresse `https://adresse-du-nas:3443` et empreinte du certificat, enregistrées dans le client JMH à l'installation. Au premier lancement, l'assistant de connexion de JMH s'affiche si besoin |
 | Mises à jour | Debian applique tout seul ses mises à jour de sécurité. L'interface JMH vient du NAS : elle est à jour dès que le NAS l'est |
 | Maintenance | `Ctrl + Alt + F2` ouvre une console. Le compte `jmhadmin` (mot de passe choisi à l'installation) peut administrer avec `sudo` |
 

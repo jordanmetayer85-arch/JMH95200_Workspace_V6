@@ -61,6 +61,9 @@ execFileSync('tar', ['-czf', 'jmh-os-paquet.tar.gz', '-C', '_paquet', 'client', 
 const empreinte = crypto.createHash('sha256').update(fs.readFileSync(path.join(DIST, 'jmh-os-paquet.tar.gz'))).digest('hex');
 fs.writeFileSync(path.join(DIST, 'jmh-os-paquet.sha256'), empreinte + '\n');
 for (const f of ['preseed.cfg', 'jmh-os-setup.sh']) copier(path.join(RACINE, 'installation', f), path.join(DIST, f));
+// Fige l'empreinte du paquet dans le script d'installation copié (contrôle d'intégrité non TOFU).
+const setup = path.join(DIST, 'jmh-os-setup.sh');
+fs.writeFileSync(setup, fs.readFileSync(setup, 'utf8').replace('PAQUET_SHA256=""', 'PAQUET_SHA256="' + empreinte + '"'));
 fs.rmSync(TRAVAIL, { recursive: true, force: true });
 
 console.log(`JMH OS Salon : ${client.size} fichiers du client JMH, version ${require(path.join(CODE, 'build-info.json')).version}`);
