@@ -227,7 +227,7 @@ renderers.music = async () => {
   draw();
 };
 function trackRows(list) {
-  return '<div class="list">' + list.map((t, i) => '<button class="item' + (state.queue[state.queueIndex]?.id === t.id ? ' playing' : '') + '" data-t="' + i + '"><img class="thumb" src="/api/music/tracks/' + enc(t.id) + '/cover" alt="" loading="lazy"><div class="text"><strong>' + esc(t.title) + '</strong><span>' + esc(t.artist) + ' · ' + esc(t.album) + '</span></div><span class="side">' + (t.duration ? clock(t.duration) : '') + '</span></button>').join('') + '</div>';
+  return '<div class="list">' + list.map((t, i) => '<button class="item' + (state.queue[state.queueIndex]?.id === t.id ? ' playing' : '') + '" data-t="' + i + '" data-id="' + t.id + '"><img class="thumb" src="/api/music/tracks/' + enc(t.id) + '/cover" alt="" loading="lazy"><div class="text"><strong>' + esc(t.title) + '</strong><span>' + esc(t.artist) + ' · ' + esc(t.album) + '</span></div><span class="side">' + (t.duration ? clock(t.duration) : '') + '</span></button>').join('') + '</div>';
 }
 function bindTracks(list) {
   document.querySelectorAll('.item img.thumb').forEach(img => fallbackImage(img, '♪'));
@@ -273,7 +273,7 @@ async function playCurrent() {
   if ('mediaSession' in navigator) {
     navigator.mediaSession.metadata = new MediaMetadata({ title: track.title, artist: track.artist || '', album: track.album || '', artwork: track.cover ? [{ src: track.cover, sizes: '512x512', type: 'image/jpeg' }] : [] });
   }
-  document.querySelectorAll('.item.playing').forEach(x => x.classList.remove('playing'));
+  document.querySelectorAll('.item').forEach(x => x.classList.toggle('playing', x.dataset.id === String(track.id)));
 }
 function step(delta) { const next = state.queueIndex + delta; if (next < 0 || next >= state.queue.length) return; state.queueIndex = next; playCurrent(); }
 audio.addEventListener('ended', () => step(1));

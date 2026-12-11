@@ -49,9 +49,9 @@
 .m8-cover.is-round { border-radius: 50%; }
 .m8-cover-s { width: 40px; height: 40px; border-radius: 6px; }
 .m8-cover img, .m8-now-cover img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-.m8-cover svg { width: 22px; height: 22px; fill: none; stroke: #fff; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.m8-cover svg { width: 22px; height: 22px; fill: none; stroke: var(--text); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .m8-cover-liked { background: linear-gradient(135deg, var(--accent-2), var(--accent)) !important; }
-.m8-cover-liked svg { fill: #fff; stroke: none; }
+.m8-cover-liked svg { fill: #fff; stroke: #fff; }
 .m8-cover-all { background: var(--surface-3) !important; }
 
 /* ── En cours ── */

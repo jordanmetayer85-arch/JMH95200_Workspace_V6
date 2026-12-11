@@ -51,6 +51,10 @@ body[data-jmh-login-clock="off"] .jmh-login-clock { display: none; }
 @media (max-width: 700px), (max-height: 600px) { .jmh-login-clock { display: none; } }
 @media (max-width: 760px) { .login-card { padding: 24px 20px; } }
 
+/* Halo est un thème clair : la carte de connexion en verre sombre rendrait le texte brun foncé illisible. */
+html[data-design="halo"] .login-card { border-color: var(--glass-line); background: var(--glass); backdrop-filter: blur(24px) saturate(150%); -webkit-backdrop-filter: blur(24px) saturate(150%); box-shadow: var(--shadow-l); }
+html[data-design="halo"] .login-card :where(input:not([type=checkbox])) { background: rgb(255 255 255 / .75); border-color: var(--line-strong); }
+
 /* Verrouillage du poste (mode kiosque) */
 .jmh-kiosk-unlock { position: fixed; inset: 0; z-index: 2000; display: grid; place-items: center; background: var(--scrim); backdrop-filter: blur(10px); }
 .jmh-kiosk-unlock form { display: flex; flex-direction: column; gap: 12px; width: min(360px, calc(100vw - 32px)); padding: 28px; border-radius: var(--radius-l); background: var(--surface); border: 1px solid var(--line); box-shadow: var(--shadow-l); }

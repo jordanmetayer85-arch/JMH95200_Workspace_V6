@@ -29,6 +29,7 @@
   <link rel="stylesheet" href="/design8/musique8.css">
   <link rel="stylesheet" href="/design8/etats.css">
   <link rel="stylesheet" href="/design8/halo.css">
+  <link rel="stylesheet" href="/design8/legacy.css">
 </head>
 <body>
   <div id="toast"></div>
@@ -255,14 +256,14 @@
               <div><span>Mémoire</span><strong id="systemMemory">—</strong></div>
               <div><span>Stockage NAS</span><strong id="systemStorage">—</strong></div>
               <div><span>Uptime</span><strong id="systemUptime">—</strong></div>
-              <div><span>Version</span><strong>Cinéma</strong></div>
+              <div><span>Version</span><strong id="systemVersion">—</strong></div>
             </div>
           </div>
         </div>
       </section>
       <section id="tasksPage" class="page hidden">
-        <div class="panel"><h3>Creer une tache</h3><form id="createTaskForm" class="task-form"><input id="taskTitle" placeholder="Titre de la tache" required><select id="taskAssignedTo"></select><select id="taskPriority"><option value="normal">Priorite normale</option><option value="high">Priorite haute</option><option value="low">Priorite basse</option></select><input id="taskDueDate" type="date"><textarea id="taskDescription" placeholder="Description facultative"></textarea><button>Creer la tache</button></form></div>
-        <div class="panel"><div class="tasks-header"><h3>Liste des taches</h3><select id="taskFilter"><option value="all">Toutes</option><option value="todo">A faire</option><option value="doing">En cours</option><option value="done">Terminees</option></select></div><div id="tasksList"></div></div>
+        <div class="panel"><h3>Créer une tâche</h3><form id="createTaskForm" class="task-form"><input id="taskTitle" placeholder="Titre de la tâche" required><select id="taskAssignedTo"></select><select id="taskPriority"><option value="normal">Priorité normale</option><option value="high">Priorité haute</option><option value="low">Priorité basse</option></select><input id="taskDueDate" type="date"><textarea id="taskDescription" placeholder="Description facultative"></textarea><button>Créer la tâche</button></form></div>
+        <div class="panel"><div class="tasks-header"><h3>Liste des tâches</h3><select id="taskFilter"><option value="all">Toutes</option><option value="todo">À faire</option><option value="doing">En cours</option><option value="done">Terminées</option></select></div><div id="tasksList"></div></div>
       </section>
 
       <section id="calendarPage" class="page hidden">
