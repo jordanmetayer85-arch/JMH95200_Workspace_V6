@@ -5,14 +5,14 @@
   const $ = s => document.querySelector(s);
   const fmtGo = octets => octets >= 1024 ** 3 ? (octets / 1024 ** 3).toFixed(2) + ' Go' : Math.round(octets / 1024) + ' Mo';
   const fmtVitesse = o => o > 0 ? fmtGo(o) + '/s' : '';
-  const TYPES = { musique: '🎵 Musiques', film: '🎬 Cinéma', application: '📦 Applications', livre: '📚 Livres', fichier: '📁 Téléchargements' };
+  const TYPES = { musique: '🎵 Musiques', film: '🎬 Cinéma', application: '📦 Applications', 'à-vérifier': '⚠️ À vérifier avant d\'ouvrir', livre: '📚 Livres', fichier: '📁 Téléchargements' };
   const ÉTATS = { downloading: 'En téléchargement', stalledDL: 'En attente de pairs', uploadDL: 'En téléchargement', pausedDL: 'En pause', stoppedDL: 'En pause', uploading: 'Partage en cours', stalledUP: 'Terminé — partage', pausedUP: 'Terminé', stoppedUP: 'Terminé', queuedDL: 'En file', queuedUP: 'En file', checkingDL: 'Vérification', checkingUP: 'Vérification', moving: 'Déplacement', error: 'Erreur', missingFiles: 'Fichiers absents', metaDL: 'Recherche de pairs' };
   let minuterie = null, dernierÉtat = null;
 
   function statut(état) {
     const box = $('#downloadsStatut');
     if (!état.configured) { box.className = 'downloads-statut attention'; box.textContent = me?.role === 'admin' ? 'Le moteur de téléchargement n\'est pas encore réglé : remplis « Réglages du moteur » en bas de cette page.' : 'Le moteur de téléchargement n\'est pas encore réglé. Demande à l\'administrateur de régler le moteur en bas de la page Téléchargements.'; return; }
-    if (!état.vpn?.ok) { box.className = 'downloads-statut attention'; box.textContent = '🔒 ' + (état.vpn?.erreur || 'Le VPN du NAS est absent : téléchargements bloqués.'); return; }
+    if (!état.vpn?.ok) { box.className = 'downloads-statut attention'; box.textContent = état.enPauseVpn ? '🔒 VPN coupé : téléchargements en pause. ' + (état.vpn?.erreur || '') : '🔒 ' + (état.vpn?.erreur || 'Le VPN du NAS est absent : téléchargements bloqués.'); return; }
     if (!état.moteur) { box.className = 'downloads-statut attention'; box.textContent = 'Le VPN du NAS est actif, mais le moteur de téléchargement ne répond pas.'; return; }
     box.className = 'downloads-statut ok'; box.textContent = '🔒 VPN du NAS actif · moteur prêt · les téléchargements ne sortent que par le tunnel.';
   }

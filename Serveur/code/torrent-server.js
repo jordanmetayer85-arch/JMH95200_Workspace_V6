@@ -106,6 +106,16 @@ function classerFichier(nom, videoTypes) {
   if (LIVRES.has(ext)) return { type: 'livre' };
   return { type: 'fichier' };
 }
+// Destination de chaque type de fichier classé. Les applications (exe, msi,
+// apk…) ne sont PAS installées automatiquement : elles vont dans un dossier
+// dédié, à vérifier avant d'ouvrir.
+const DOSSIERS_CLASSEMENT = {
+  musique: 'Medias/Musique/Ajouts',
+  film: 'Medias/Films/Ajouts',
+  application: 'Téléchargements/À vérifier',
+  livre: 'Livres',
+  fichier: 'Téléchargements'
+};
 function parcourir(dir, base = '') {
   const sorties = [];
   for (const entrée of fs.readdirSync(dir, { withFileTypes: true })) {
@@ -116,7 +126,7 @@ function parcourir(dir, base = '') {
   return sorties;
 }
 
-function createTorrentRouter({ express, DATA_DIR, requireAuth, requirePermission, requireAdmin, storageRoot, importMusic = null, importFilms = null, videoTypes = null, horloge = Date.now }) {
+function createTorrentRouter({ express, DATA_DIR, requireAuth, requirePermission, requireAdmin, storageRoot, importMusic = null, importFilms = null, videoTypes = null, horloge = Date.now, intervalleSurveillanceMs = 15000 }) {
   const router = express.Router();
   const configPath = path.join(DATA_DIR, 'torrent.json');
   const historiquePath = path.join(DATA_DIR, 'torrent_historique.json');
@@ -124,6 +134,10 @@ function createTorrentRouter({ express, DATA_DIR, requireAuth, requirePermission
   const moteurPrêt = () => Boolean(config().url);
   const rangementEnCours = new Set();
   let minuteur = null;
+  // Garde-fou VPN : torrents mis en pause par la surveillance quand le tunnel
+  // tombe, repris automatiquement à son retour (vpnEnPause affiché sur la page).
+  let vpnEnPause = false;
+  const hashesEnPauseVpn = new Set();
 
   const lireHistorique = () => { try { return JSON.parse(fs.readFileSync(historiquePath, 'utf8')); } catch { return []; } };
   const écrireHistorique = liste => { const tmp = historiquePath + '.tmp'; fs.writeFileSync(tmp, JSON.stringify(liste.slice(0, HISTORIQUE_MAX)), { mode: 0o600 }); fs.renameSync(tmp, historiquePath); };
@@ -161,7 +175,7 @@ function createTorrentRouter({ express, DATA_DIR, requireAuth, requirePermission
         moteur = await qb('/api/v2/app/version').catch(() => null);
       } catch { moteur = null; }
     }
-    res.set('Cache-Control', 'no-store').json({ configured: moteurPrêt(), moteur, vpn, torrents, rangés: lireHistorique() });
+    res.set('Cache-Control', 'no-store').json({ configured: moteurPrêt(), moteur, vpn, enPauseVpn: vpnEnPause, torrents, rangés: lireHistorique() });
   });
 
   // Ajout : lien magnet (JSON) ou fichier .torrent (multipart).
@@ -196,18 +210,28 @@ function createTorrentRouter({ express, DATA_DIR, requireAuth, requirePermission
   });
 
   // Les routes d'action n'acceptent qu'un hash de torrent (40 caractères
-  // hexadécimaux) : jamais de valeur libre passée au moteur.
+  // hexadécimaux), appartenant à la catégorie jmh : aucun autre torrent du
+  // NAS n'est jamais touché, même par erreur.
   const hashValide = hash => /^[a-f0-9]{40}$/i.test(String(hash || ''));
+  async function torrentJmh(hash) {
+    try {
+      const [t] = await createQbClient(config())('/api/v2/torrents/info?hashes=' + hash);
+      return Boolean(t && t.category === 'jmh');
+    } catch { return false; }
+  }
   router.post('/pause', async (req, res) => {
     if (!hashValide(req.body?.hash)) return res.status(400).json({ error: 'Torrent inconnu.' });
+    if (!await torrentJmh(req.body.hash)) return res.status(403).json({ error: 'Ce torrent ne vient pas de JMH : il n\'est pas touché.' });
     try { await createQbClient(config())('/api/v2/torrents/pause', { method: 'POST', forme: { hashes: req.body.hash } }); res.json({ ok: true }); } catch { res.status(503).json({ error: 'Le moteur n\'a pas répondu.' }); }
   });
   router.post('/resume', async (req, res) => {
     if (!hashValide(req.body?.hash)) return res.status(400).json({ error: 'Torrent inconnu.' });
+    if (!await torrentJmh(req.body.hash)) return res.status(403).json({ error: 'Ce torrent ne vient pas de JMH : il n\'est pas touché.' });
     try { await createQbClient(config())('/api/v2/torrents/resume', { method: 'POST', forme: { hashes: req.body.hash } }); res.json({ ok: true }); } catch { res.status(503).json({ error: 'Le moteur n\'a pas répondu.' }); }
   });
   router.post('/remove', async (req, res) => {
     if (!hashValide(req.body?.hash)) return res.status(400).json({ error: 'Torrent inconnu.' });
+    if (!await torrentJmh(req.body.hash)) return res.status(403).json({ error: 'Ce torrent ne vient pas de JMH : il n\'est pas touché.' });
     try { await createQbClient(config())('/api/v2/torrents/delete', { method: 'POST', forme: { hashes: req.body.hash, deleteFiles: req.body?.files ? 'true' : 'false' } }); res.json({ ok: true }); } catch { res.status(503).json({ error: 'Le moteur n\'a pas répondu.' }); }
   });
 
@@ -228,9 +252,11 @@ function createTorrentRouter({ express, DATA_DIR, requireAuth, requirePermission
       const source = path.resolve(racine, fichier.name);
       if (!cheminSous(racine, source) || !fs.existsSync(source) || !fs.statSync(source).isFile()) continue;
       const genre = classerFichier(fichier.name, videoTypes);
-      const cible = nomLibre(dossierTelephone(path.resolve(storageRoot), { musique: 'Medias/Musique/Ajouts', film: 'Medias/Films/Ajouts', application: 'Applications', livre: 'Livres', fichier: 'Téléchargements' }[genre.type]), path.basename(fichier.name));
+      const cible = nomLibre(dossierTelephone(path.resolve(storageRoot), DOSSIERS_CLASSEMENT[genre.type]), path.basename(fichier.name));
       fs.renameSync(source, cible);
-      destinations.push({ fichier: path.basename(cible), type: genre.type });
+      // Les applications ne sont pas installées automatiquement : elles sont
+      // marquées « à vérifier » dans l'historique, avant toute ouverture.
+      destinations.push({ fichier: path.basename(cible), type: genre.type === 'application' ? 'à-vérifier' : genre.type });
       if (genre.type === 'musique' && importMusic) { try { await importMusic(cible, utilisateur); } catch (e) { destinations.push({ fichier: path.basename(cible), type: 'erreur-import-musique' }); } }
       if (genre.type === 'film' && importFilms) { try { await importFilms([cible], utilisateur); } catch (e) { destinations.push({ fichier: path.basename(cible), type: 'erreur-import-film' }); } }
     }
@@ -245,15 +271,32 @@ function createTorrentRouter({ express, DATA_DIR, requireAuth, requirePermission
     if (!moteurPrêt() || rangementEnCours.size) return;
     let torrents = [];
     try { torrents = (await createQbClient(config())('/api/v2/torrents/info')).filter(t => t.category === 'jmh'); } catch { return; }
-    const àRanger = torrents.filter(t => t.progress >= 1 && ['pausedUP', 'stoppedUP', 'uploading'].includes(t.state) && !rangementEnCours.has(t.hash));
+    // Garde-fou VPN : le tunnel est revérifié à chaque passage, pas seulement
+    // à l'ajout. S'il tombe en plein téléchargement, les torrents de JMH sont
+    // mis en pause (rien ne passe hors du tunnel), puis repris à son retour.
+    if (torrents.some(t => t.progress < 1)) {
+      const garde = await tunnelActif(lireControleTunnel(DATA_DIR));
+      if (!garde.ok && !vpnEnPause) {
+        const hashes = torrents.filter(t => t.progress < 1).map(t => t.hash);
+        try { await createQbClient(config())('/api/v2/torrents/pause', { method: 'POST', forme: { hashes: hashes.join('|') } }); hashesEnPauseVpn.clear(); hashes.forEach(h => hashesEnPauseVpn.add(h)); vpnEnPause = true; } catch {}
+      } else if (garde.ok && vpnEnPause && hashesEnPauseVpn.size) {
+        try { await createQbClient(config())('/api/v2/torrents/resume', { method: 'POST', forme: { hashes: [...hashesEnPauseVpn].join('|') } }); } catch {}
+        hashesEnPauseVpn.clear(); vpnEnPause = false;
+      }
+    }
+    const àRanger = torrents.filter(t => t.progress >= 1 && ['pausedUP', 'stoppedUP', 'uploading'].includes(t.state) && !rangementEnCours.has(t.hash) && !hashesEnPauseVpn.has(t.hash));
     for (const t of àRanger) {
       rangementEnCours.add(t.hash);
       ranger(t.hash, { username: 'system' }).catch(() => {}).finally(() => rangementEnCours.delete(t.hash));
     }
     if (!minuteur) return;
-    if (!torrents.some(t => t.progress < 1)) { clearInterval(minuteur); minuteur = null; }
+    if (!torrents.some(t => t.progress < 1) && !vpnEnPause) { clearInterval(minuteur); minuteur = null; }
   }
-  function démarrerSurveillance() { if (!minuteur) minuteur = setInterval(() => surveiller().catch(() => {}), 15000); }
+  // La surveillance tourne dès l'ouverture du routeur (pas seulement après un
+  // ajout) : si le serveur redémarre pendant un téléchargement, les torrents
+  // restent surveillés et rangés. .unref() : elle ne retient pas le processus.
+  function démarrerSurveillance() { if (!minuteur) { minuteur = setInterval(() => surveiller().catch(() => {}), intervalleSurveillanceMs); minuteur.unref?.(); } }
+  if (moteurPrêt()) setImmediate(démarrerSurveillance);
 
   router.post('/ranger', async (req, res) => {
     const hash = String(req.body?.hash || '');
@@ -268,4 +311,4 @@ function createTorrentRouter({ express, DATA_DIR, requireAuth, requirePermission
   return router;
 }
 
-module.exports = { createTorrentRouter, classerFichier, extraireSid, cheminSous };
+module.exports = { createTorrentRouter, classerFichier, extraireSid, cheminSous, DOSSIERS_CLASSEMENT };
