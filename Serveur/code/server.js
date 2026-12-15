@@ -388,6 +388,9 @@ app.get('/api/storage/open-info',requireAuth,requirePermission('canDownloadStora
  try{const relative=normalizeStoragePath(req.query.path||'');if(!canAccessStorage(req.session.user,relative))return res.status(403).json({error:'Accès refusé.'});const file=resolveStoragePath(relative);if(!fs.statSync(file).isFile())return res.status(404).json({error:'Fichier introuvable.'});const share=process.env.JMH_NAS_CLIENT_SHARE;res.set('Cache-Control','no-store').json({path:storageRelative(file),name:path.basename(file),size:fs.statSync(file).size,clientPath:share?share+'\\'+storageRelative(file).replace(/\//g,'\\'):null});}catch(e){res.status(400).json({error:e.message})}
 });
 app.use("/api/music-downloads",require("./music-downloads").createDownloadRouter({express,DATA_DIR,requireAuth,requireAdmin,storageRoot:getStorageRoot(),importFile:musicRouter.importDownloadedFile,covers:musicRouter.covers}));
+// Téléchargements torrent sur le NAS, forcés dans le tunnel VPN du NAS (cf. torrent-server.js).
+{const {VIDEO_TYPES}=require('./cinema-server');
+ app.use('/api/torrents',require('./torrent-server').createTorrentRouter({express,DATA_DIR,requireAuth,requirePermission,requireAdmin,storageRoot:getStorageRoot(),importMusic:musicRouter.importDownloadedFile,importFilms:cinemaRouter.importFiles,videoTypes:VIDEO_TYPES}));}
 
 app.use('/api/native-notes',require('./native-tools-server').createNativeToolsRouter({express,DATA_DIR,requireAuth}));
 app.use('/api/vpn',requireAuth,requirePermission('canUseVpn'),require('./vpn-server').createVpnRouter({express,DATA_DIR,requireAuth,requireAdmin,requirePermission}));
