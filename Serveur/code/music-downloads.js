@@ -44,14 +44,20 @@ function createDownloadRouter({express,requireAuth,requireAdmin,DATA_DIR,storage
   const binary=path.join(__dirname,'vendor','yt-dlp_linux');if(!spawnOverride&&(!fs.existsSync(binary)||process.platform!=='linux'))return res.status(503).json({error:'L’import YouTube est disponible sur le serveur NAS.'});
   const folder=require('./music-library-storage').centralMusicFolder(storageRoot),id=crypto.randomUUID();
   const job={id,status:'running',startedAt:new Date().toISOString()};persist(job);running=true;
-  try{
-   const cible=await telechargerAudio({videoId,dossier:folder,nomFichier:id,binaire:binary,spawnFn:spawnOverride||spawn,cacheDir:path.join(path.dirname(DATA_DIR),'download-cache')});
-   const imported=await importFile(cible,req.session.user);
-   job.status='complete';job.filename=id+'.mp3';
-   const trackId=imported?.tracks?.[0]?.id;if(covers&&trackId)void covers.remember(trackId,videoId);
-  }catch(e){job.status='failed';job.error=e.message;}
-  finally{job.finishedAt=new Date().toISOString();persist(job);running=false;}
+  const utilisateur=req.session?.user;
+  // Réponse immédiate : un téléchargement dure souvent plus longtemps que le
+  // délai d'attente du navigateur. Le travail continue en arrière-plan et la
+  // page suit son avancement via /status.
   res.status(202).json({ok:true,id});
+  void (async()=>{
+   try{
+    const cible=await telechargerAudio({videoId,dossier:folder,nomFichier:id,binaire:binary,spawnFn:spawnOverride||spawn,cacheDir:path.join(path.dirname(DATA_DIR),'download-cache')});
+    const imported=await importFile(cible,utilisateur);
+    job.status='complete';job.filename=id+'.mp3';
+    const trackId=imported?.tracks?.[0]?.id;if(covers&&trackId)void covers.remember(trackId,videoId);
+   }catch(e){job.status='failed';job.error=e.message||'L’import a échoué. Vérifie que ce titre public est accessible et réessaie.';}
+   finally{job.finishedAt=new Date().toISOString();persist(job);running=false;}
+  })();
  });return router;
 }
 module.exports={youtubeUrl,telechargerAudio,createDownloadRouter};
