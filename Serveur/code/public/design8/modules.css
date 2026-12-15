@@ -156,3 +156,14 @@
 .music-playlist-card > span { font-size: 22px; opacity: .85; }
 .music-playlist-card > strong { margin-top: auto; }
 .music-playlist-card > small { color: rgba(255, 255, 255, .82); }
+
+/* Téléchargements : torrents sur le NAS, dans le tunnel VPN. */
+.downloads-statut { padding: 12px 16px; border-radius: var(--radius); border: 1px solid var(--line); background: var(--surface-2); font-weight: 600; }
+.downloads-statut.ok { border-color: color-mix(in srgb, var(--ok) 40%, transparent); color: var(--ok); }
+.downloads-statut.attention { border-color: color-mix(in srgb, var(--warn) 45%, transparent); color: var(--warn); }
+.torrent-ligne { display: grid; gap: 6px; padding: 12px 0; border-bottom: 1px solid var(--line); }
+.torrent-ligne:last-child { border-bottom: 0; }
+.torrent-tête { display: flex; align-items: baseline; gap: 10px; min-width: 0; }
+.torrent-tête strong { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.torrent-info { color: var(--text-muted); }
+.torrent-actions { display: flex; flex-wrap: wrap; gap: 8px; }

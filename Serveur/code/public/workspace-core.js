@@ -155,6 +155,7 @@ const WORKSPACE_PAGES = {
   tasksPage:['Tâches','Un peu d’ordre pour tes projets.'],calendarPage:['Calendrier','Tes rendez-vous et événements.'],
   notificationsPage:['Notifications','Les dernières nouvelles.'],announcementsPage:['Annonces','Les informations à partager.'],
   trashPage:['Corbeille','Retrouver les fichiers supprimés.'],usersPage:['Utilisateurs','Les comptes et leurs accès.'],
+  torrentsPage:['Téléchargements','Des torrents sur le NAS, toujours dans le tunnel VPN.'],
   auditPage:['Journal','L’activité de ton espace.'],accountPage:['Mon compte','Ton profil et ton mot de passe.'],
   updatesPage:['Mises à jour','Les versions de l’application.'],settingsPage:['Paramètres','Un espace à ton image.']
 };
@@ -170,13 +171,14 @@ async function navigateWorkspace(pageId) {
   $('#pageTitle').textContent=WORKSPACE_PAGES[pageId][0];$('#pageSubtitle').textContent=WORKSPACE_PAGES[pageId][1];
   try{
     window.JMHEvolution?.onNavigate(pageId);
+    if(pageId!=='torrentsPage')window.JMHDownloads?.stop();
     window.JMHMusic?.onNavigate?.(pageId);
     await window.JMHTools?.onNavigate(pageId);
     if(pageId==='homePage')await window.JMHHome.load({api,user:me});
     if(pageId==='cinemaPage')await window.JMHCinema.load();
     if(pageId==='musicPage')await window.JMHMusic.load();
     if(pageId==='photosPage'||pageId==='personalVideosPage')await window.JMHGallery.load(pageId);
-    const loaders={dashboardPage:loadDashboard,tasksPage:loadTasks,calendarPage:loadEvents,notificationsPage:loadNotifications,announcementsPage:loadAnnouncements,storagePage:loadStorage,trashPage:loadTrash,usersPage:loadUsers,auditPage:loadAudit,updatesPage:loadUpdateStatus};
+    const loaders={dashboardPage:loadDashboard,tasksPage:loadTasks,calendarPage:loadEvents,notificationsPage:loadNotifications,announcementsPage:loadAnnouncements,storagePage:loadStorage,trashPage:loadTrash,usersPage:loadUsers,auditPage:loadAudit,updatesPage:loadUpdateStatus,torrentsPage:()=>window.JMHDownloads?.load()};
     if(loaders[pageId])await loaders[pageId]();
     if(pageId==='dashboardPage')await loadSystemStatus();
     if(pageId==='settingsPage')window.JMHPreferences?.load();if(pageId==='accountPage')await window.JMHProfile?.load();if(pageId==='homePage')void window.JMHHomeMemories?.load();

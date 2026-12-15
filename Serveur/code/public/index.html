@@ -70,6 +70,7 @@
 <button class="nav active" data-page="cinemaPage"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18v14H3z M3 9h18 M7 5l3 4 M13 5l3 4 M10 12l5 2-5 2z"/></svg><span>Cinéma</span></button>
 <button class="nav" data-page="musicPage"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l12-3v14 M9 8l12-3 M9 18a3 3 0 11-3-3c2 0 3 1 3 3z M21 16a3 3 0 11-3-3c2 0 3 1 3 3z"/></svg><span>Musiques</span></button>
 <button class="nav" data-page="storagePage"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h7l2 2h9v11H3z M3 7V4h7l2 3"/></svg><span>Mes fichiers</span></button>
+<button class="nav vpn-only" data-page="torrentsPage"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v11 M7 9l5 5 5-5 M4 21h16"/></svg><span>Téléchargements</span></button>
 <div class="nav-divider"><span>WORKSPACE</span></div>
 <button class="nav" data-page="dashboardPage"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z"/></svg><span>Vue d’ensemble</span></button>
 <button class="nav" data-page="chatPage"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v12H9l-5 4z M8 8h8 M8 12h5"/></svg><span>Messages</span></button>
@@ -264,6 +265,26 @@
       <section id="tasksPage" class="page hidden">
         <div class="panel"><h3>Créer une tâche</h3><form id="createTaskForm" class="task-form"><input id="taskTitle" placeholder="Titre de la tâche" required><select id="taskAssignedTo"></select><select id="taskPriority"><option value="normal">Priorité normale</option><option value="high">Priorité haute</option><option value="low">Priorité basse</option></select><input id="taskDueDate" type="date"><textarea id="taskDescription" placeholder="Description facultative"></textarea><button>Créer la tâche</button></form></div>
         <div class="panel"><div class="tasks-header"><h3>Liste des tâches</h3><select id="taskFilter"><option value="all">Toutes</option><option value="todo">À faire</option><option value="doing">En cours</option><option value="done">Terminées</option></select></div><div id="tasksList"></div></div>
+      </section>
+
+      <section id="torrentsPage" class="page hidden">
+        <div class="panel">
+          <div id="downloadsStatut" class="downloads-statut" role="status"></div>
+          <h3>Ajouter un téléchargement</h3>
+          <form id="torrentMagnetForm" class="task-form"><input id="torrentMagnet" placeholder="Colle un lien magnet (magnet:?xt=urn:btih:…)" autocomplete="off"><button>Télécharger</button></form>
+          <form id="torrentFichierForm" class="task-form"><input id="torrentFichier" type="file" accept=".torrent"><button>Ajouter un fichier .torrent</button></form>
+          <p class="muted-text">Chaque téléchargement passe obligatoirement par le tunnel VPN du NAS : si le VPN est arrêté, rien ne démarre. À la fin, les fichiers sont rangés tout seuls : musique → Musiques, films → Cinéma, applications → Applications, livres → Livres, le reste → Téléchargements dans Mes fichiers.</p>
+        </div>
+        <div class="panel"><h3>En cours</h3><div id="torrentsListe"></div></div>
+        <details id="torrentsReglages" class="admin-only"><summary>Réglages du moteur (administrateur)</summary>
+          <form id="torrentReglagesForm" class="task-form">
+            <input id="torrentEngineUrl" placeholder="Adresse du moteur sur le NAS (ex. http://192.168.1.27:8080)" autocomplete="off">
+            <input id="torrentEngineUser" placeholder="Identifiant du moteur" autocomplete="off">
+            <input id="torrentEnginePass" type="password" placeholder="Mot de passe du moteur (vide = conserver)" autocomplete="new-password">
+            <button>Enregistrer les réglages</button>
+          </form>
+        </details>
+        <div class="panel"><h3>Rangés automatiquement</h3><div id="torrentsHistorique"></div></div>
       </section>
 
       <section id="calendarPage" class="page hidden">
@@ -568,6 +589,7 @@
   <script src="/home.js"></script>
   <script src="/music-extras.js"></script>
   <script src="/tools.js"></script>
+  <script src="/downloads.js"></script>
   <script src="/studio.js"></script>
   <script src="/gallery.js"></script>
   <script src="/global-search.js"></script>

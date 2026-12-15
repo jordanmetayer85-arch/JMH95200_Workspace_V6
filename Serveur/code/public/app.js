@@ -759,6 +759,7 @@ async function enterApp(user) {
   $("#profileAvatar").textContent = user.username.slice(0, 2).toUpperCase();
   $("#roleBadge").textContent = user.role === "admin" ? "Administrateur" : "Compte personnel";
   $$(".admin-only").forEach(element => element.classList.toggle("hidden", user.role !== "admin"));
+  $$(".vpn-only").forEach(element => element.classList.toggle("hidden", !(user.role === "admin" || user.permissions?.canUseVpn)));
   applyMyPermissions();
   updateScreenToolsAvailability();
 
