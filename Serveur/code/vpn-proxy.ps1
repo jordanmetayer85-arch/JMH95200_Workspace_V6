@@ -8,7 +8,7 @@ $vpnRoot=Join-Path ([Environment]::GetFolderPath('LocalApplicationData')) 'JMH95
 $vpnStatePath=Join-Path $vpnRoot 'state.json'
 $vpnCredentialPath=Join-Path $vpnRoot 'proxy-credential.json'
 $vpnProfilePath=Join-Path $PSScriptRoot 'vpn-profile.json'
-$vpnHost='192.168.1.27';$vpnPort=8888;$vpnBypass='<local>;localhost;127.0.0.1;192.168.1.*;[::1]'
+$vpnHost='';$vpnPort=8888;$vpnBypass='<local>;localhost;127.0.0.1;[::1]'
 if(Test-Path -LiteralPath $vpnProfilePath){
  $profile=Get-Content -LiteralPath $vpnProfilePath -Raw|ConvertFrom-Json
  if($profile.host -notmatch '^[a-zA-Z0-9.:-]+$' -or [int]$profile.port -lt 1 -or [int]$profile.port -gt 65535){throw 'Configuration proxy invalide.'}
@@ -16,6 +16,7 @@ if(Test-Path -LiteralPath $vpnProfilePath){
  if($profile.bypass -match '[\r\n"''\\]'){throw 'Exclusions proxy invalides.'}
  if($profile.bypass){$vpnBypass=[string]$profile.bypass}
 }
+if(-not $vpnHost){throw 'Adresse du proxy NAS manquante : vpn-profile.json doit fournir « host ».'}
 $vpnEndpoint=if($vpnHost.Contains(':')){'['+$vpnHost+']:'+$vpnPort}else{$vpnHost+':'+$vpnPort}
 $vpnProxy='http://'+$vpnEndpoint
 $vpnExpected='http='+$vpnEndpoint+';https='+$vpnEndpoint

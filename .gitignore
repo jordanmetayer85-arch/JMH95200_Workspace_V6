@@ -60,3 +60,7 @@ Systeme/JMH-OS-Salon/dist/
 # Adresse du NAS de cette installation pour le client Windows (jamais publiée)
 Serveur/code/installation-defaults.local.json
 open-space-data/
+*.7z
+*.tar.gz
+graphify-out/
+.mcp.json

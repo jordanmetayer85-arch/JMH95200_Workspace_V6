@@ -27,6 +27,7 @@ const client = new Set([
   // Adresse du NAS de cette maison (fichier local, jamais publié) : embarquée si elle existe.
   ...(fs.existsSync(path.join(CODE, 'installation-defaults.local.json')) ? ['installation-defaults.local.json'] : []),
   'installation-wizard.html', 'connection-setup.html', 'connection-setup.css', 'connection-setup.js',
+  'connection-setup-page.css', 'connection-setup-client.js',
   // Lus directement par le client (sans require) : il plante au démarrage s'ils manquent.
   'windows-audio.cs', 'vpn-launcher.ps1', 'vpn-proxy.ps1',
   'public/assets/icon.png', 'public/assets/icon-512.png', 'public/assets/jmh-app-512.png',
@@ -60,6 +61,9 @@ execFileSync('tar', ['-czf', 'jmh-os-paquet.tar.gz', '-C', '_paquet', 'client', 
 const empreinte = crypto.createHash('sha256').update(fs.readFileSync(path.join(DIST, 'jmh-os-paquet.tar.gz'))).digest('hex');
 fs.writeFileSync(path.join(DIST, 'jmh-os-paquet.sha256'), empreinte + '\n');
 for (const f of ['preseed.cfg', 'jmh-os-setup.sh']) copier(path.join(RACINE, 'installation', f), path.join(DIST, f));
+// Fige l'empreinte du paquet dans le script d'installation copié (contrôle d'intégrité non TOFU).
+const setup = path.join(DIST, 'jmh-os-setup.sh');
+fs.writeFileSync(setup, fs.readFileSync(setup, 'utf8').replace('PAQUET_SHA256=""', 'PAQUET_SHA256="' + empreinte + '"'));
 fs.rmSync(TRAVAIL, { recursive: true, force: true });
 
 console.log(`JMH OS Salon : ${client.size} fichiers du client JMH, version ${require(path.join(CODE, 'build-info.json')).version}`);

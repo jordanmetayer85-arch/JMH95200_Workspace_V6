@@ -4,6 +4,9 @@
 set -eu
 
 SOURCE="${JMH_OS_SOURCE:?adresse des fichiers d'installation manquante}"
+# Empreinte du paquet JMH, figée par outils/fabriquer-paquet.js au moment de la fabrication :
+# un paquet ou un fichier .sha256 modifié sur le serveur d'installation est refusé.
+PAQUET_SHA256=""
 # Moteur : Electron de castLabs (ECS), identique à Electron avec en plus le module Widevine (Netflix, Spotify…).
 # L'empreinte de l'archive est figée ici : un fichier modifié sur le serveur est refusé.
 ELECTRON_VERSION="44.10.1+wvcus"
@@ -22,7 +25,11 @@ log "2/7 Paquet JMH (application et réglages du système)"
 tmp=$(mktemp -d)
 curl -fsSL "$SOURCE/jmh-os-paquet.tar.gz" -o "$tmp/paquet.tar.gz"
 curl -fsSL "$SOURCE/jmh-os-paquet.sha256" -o "$tmp/paquet.sha256"
-( cd "$tmp" && echo "$(cat paquet.sha256)  paquet.tar.gz" | sha256sum -c - )
+( cd "$tmp" && if [ -n "$PAQUET_SHA256" ]; then
+    echo "$PAQUET_SHA256  paquet.tar.gz" | sha256sum -c -
+  else
+    echo "$(cat paquet.sha256)  paquet.tar.gz" | sha256sum -c -
+  fi )
 rm -rf "$DEST/client" "$DEST/systeme"; mkdir -p "$DEST"
 tar -xzf "$tmp/paquet.tar.gz" -C "$DEST"
 cp "$tmp/paquet.sha256" "$DEST/paquet.sha256"

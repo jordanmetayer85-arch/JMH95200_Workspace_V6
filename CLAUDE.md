@@ -51,12 +51,11 @@ Claude Code propose de les installer à l'ouverture du projet ; sinon `/plugin` 
 
 ## Graphify — carte du code
 
-Le projet a un graphe de connaissances dans `graphify-out/` (fichiers, fonctions, dépendances et leurs liens).
-
+- Le projet a un graphe de connaissances dans `graphify-out/` (fichiers, fonctions, dépendances et leurs liens). Ce dossier **reste hors Git** (choix de Jordan, décembre 2026) : ne pas le committer.
 - Pour une question sur le code, lancer d'abord `graphify query "<question>"`, avant tout grep ou lecture de fichier. Ensuite, lire seulement les lignes que le graphe a désignées.
 - Relation entre deux éléments : `graphify path "<A>" "<B>"`. Expliquer un élément : `graphify explain "<nom>"`.
 - Vue d'ensemble de l'architecture : `graphify-out/GRAPH_REPORT.md`. Vue visuelle : ouvrir `graphify-out/graph.html` dans un navigateur.
-- Après une modification du code, lancer `graphify update .` (analyse locale, gratuite) et committer `graphify-out/` avec le changement.
+- Après une modification du code, lancer `graphify update .` (analyse locale, gratuite) pour rafraîchir la carte locale — sans la committer.
 - Mettre cette règle dans le prompt de chaque sous-agent qui explore le code.
 - Si la commande `graphify` n'est pas installée, travailler normalement avec grep et Read.
 - Installation (une fois par machine) : `uv tool install graphifyy` ou `pipx install graphifyy`.

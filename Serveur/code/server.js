@@ -15,7 +15,7 @@ const app = express();
 app.disable('x-powered-by');
 if (process.env.JMH_TRUST_PROXY) app.set('trust proxy', process.env.JMH_TRUST_PROXY.split(',').map(value=>value.trim()).filter(Boolean));
 const server = http.createServer(app);
-const io = new Server(server, { maxHttpBufferSize: 25e6 });
+const io = new Server(server, { maxHttpBufferSize: 1e6 });
 const onlineUsers = new Map();
 
 const PORT = Number(process.env.JMH_PORT || 3000);
@@ -280,10 +280,13 @@ if (!users.length) {
   users.push(admin);
   writeJson(USERS_FILE, users);
   audit("system", "Compte administrateur initial créé");
-  if (!process.env.JMH_INITIAL_ADMIN_PASSWORD) console.log(`
- Premier compte : admin · mot de passe provisoire : ${initialPassword}
- Il sera remplacé par ton mot de passe personnel à la première connexion (valable 7 jours).
-`);
+  if (!process.env.JMH_INITIAL_ADMIN_PASSWORD) {
+    // Audit m4 : le mot de passe provisoire ne passe plus par la console (il finirait dans les
+    // journaux du conteneur) ; il est écrit dans un fichier 0600 à lire une fois.
+    const initialPasswordFile = path.join(DATA_DIR, "initial-admin-password.txt");
+    fs.writeFileSync(initialPasswordFile, `admin : ${initialPassword}\n`, { mode: 0o600 });
+    console.log(`\n Premier compte : admin · mot de passe provisoire écrit dans ${initialPasswordFile}\n Il sera remplacé par ton mot de passe personnel à la première connexion (valable 7 jours).\n`);
+  }
 }
 backfillUserPermissions();
 credentialVault.purgePersonal(readJson(USERS_FILE));
@@ -385,10 +388,17 @@ app.get('/api/storage/open-info',requireAuth,requirePermission('canDownloadStora
  try{const relative=normalizeStoragePath(req.query.path||'');if(!canAccessStorage(req.session.user,relative))return res.status(403).json({error:'Accès refusé.'});const file=resolveStoragePath(relative);if(!fs.statSync(file).isFile())return res.status(404).json({error:'Fichier introuvable.'});const share=process.env.JMH_NAS_CLIENT_SHARE;res.set('Cache-Control','no-store').json({path:storageRelative(file),name:path.basename(file),size:fs.statSync(file).size,clientPath:share?share+'\\'+storageRelative(file).replace(/\//g,'\\'):null});}catch(e){res.status(400).json({error:e.message})}
 });
 app.use("/api/music-downloads",require("./music-downloads").createDownloadRouter({express,DATA_DIR,requireAuth,requireAdmin,storageRoot:getStorageRoot(),importFile:musicRouter.importDownloadedFile,covers:musicRouter.covers}));
+// Téléchargements torrent sur le NAS, forcés dans le tunnel VPN du NAS (cf. torrent-server.js).
+{const {VIDEO_TYPES}=require('./cinema-server');
+ app.use('/api/torrents',require('./torrent-server').createTorrentRouter({express,DATA_DIR,requireAuth,requirePermission,requireAdmin,storageRoot:getStorageRoot(),importMusic:musicRouter.importDownloadedFile,importFilms:cinemaRouter.importFiles,videoTypes:VIDEO_TYPES}));}
+
+// Synchronisation automatique d'une playlist vers le NAS (playlist-sync.js),
+// administrateur seulement : téléchargement par le même outil que l'import
+// manuel, dossier dédié, playlist du compte et .m3u8 pour Jellyfin.
+app.use('/api/playlist-sync',require('./playlist-sync').createPlaylistSyncRouter({express,DATA_DIR,requireAuth,requireAdmin,storageRoot:getStorageRoot(),telechargerAudio:require('./music-downloads').telechargerAudio,importMusic:musicRouter.importDownloadedFile,covers:musicRouter.covers,playlistJmh:musicRouter.ajouterAPlaylist}));
 
 app.use('/api/native-notes',require('./native-tools-server').createNativeToolsRouter({express,DATA_DIR,requireAuth}));
 app.use('/api/vpn',requireAuth,requirePermission('canUseVpn'),require('./vpn-server').createVpnRouter({express,DATA_DIR,requireAuth,requireAdmin,requirePermission}));
-app.use('/api/remote-access',require('./remote-access-server').createRemoteAccessRouter({express,DATA_DIR,requireAuth,requireAdmin}));
 app.use('/api/client-diagnostics',require('./client-diagnostics-server').createClientDiagnosticsRouter({express,DATA_DIR,requireAuth,requireAdmin}));
 app.get("/api/media-transfer", requireAuth, requirePermission("canAccessStorage"), (req, res) => {
   const empty = { status: "none", phase: "", totalBytes: 0, copiedBytes: 0, startedAt: null, updatedAt: null, films: 0, music: 0 };
@@ -1215,6 +1225,7 @@ app.get("/api/dashboard", requireAuth, (req, res) => {
   const announcements = readJson(ANNOUNCEMENTS_FILE);
   const visibleTasks = req.session.user.role === "admin" ? tasks : tasks.filter(task => task.assignedTo === req.session.user.username || task.createdBy === req.session.user.username);
   res.json({
+    serverVersion: (() => { try { return require("./build-info.json").version || require("./package.json").version; } catch { return require("./package.json").version; } })(),
     totalUsers: allUsers.filter(user => user.active).length,
     onlineUsers: [...onlineUsers.keys()].length,
     messagesToday: messages.filter(message => new Date(message.at).toDateString() === new Date().toDateString()).length,

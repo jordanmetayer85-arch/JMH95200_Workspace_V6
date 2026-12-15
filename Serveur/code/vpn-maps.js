@@ -1,8 +1,7 @@
 'use strict';
 const crypto=require('crypto');
 function createVpnMaps({BrowserWindow,session,net,icon}){
- let window=null,credentials=null,opening=false;
- const proxyHost='192.168.1.27',proxyPort=8888;
+ let window=null,credentials=null,opening=false,proxyHost=null,proxyPort=null;
  const isProxy=info=>info?.isProxy&&info.host===proxyHost&&Number(info.port)===proxyPort;
  function checkIp(ses,c){return new Promise((resolve,reject)=>{
   const req=net.request({url:'https://api4.ipify.org?format=json',session:ses,redirect:'error',credentials:'include'});let settled=false;
@@ -16,7 +15,9 @@ function createVpnMaps({BrowserWindow,session,net,icon}){
   authenticate(event,contents,info,callback){if(!this.owns(contents)||!isProxy(info))return false;event.preventDefault();credentials?.authentication?callback(credentials.username,credentials.password):callback();return true;},
   close(){if(window&&!window.isDestroyed())window.close();credentials=null;},
   async open(c,status){if(opening)return{ok:false,error:'Maps est déjà en préparation.'};opening=true;try{
-   if(c?.host!==proxyHost||Number(c.port)!==proxyPort||status?.tunnel!=='running'||!status.publicIp)throw Error('Le tunnel NAS doit être connecté avant d’ouvrir Maps.');
+   if(!c?.host||!c.port)throw Error('Les identifiants du proxy NAS sont incomplets.');
+   proxyHost=c.host;proxyPort=Number(c.port);
+   if(status?.tunnel!=='running'||!status.publicIp)throw Error('Le tunnel NAS doit être connecté avant d’ouvrir Maps.');
    if(window&&!window.isDestroyed()){window.close();window=null;}credentials=null;
    // No persisted Google account, location permission, cookies or JMH preload.
    const ses=session.fromPartition('jmh-vpn-maps-'+crypto.randomUUID());ses.setPermissionCheckHandler(()=>false);ses.setPermissionRequestHandler((_contents,_permission,callback)=>callback(false));ses.on('will-download',event=>event.preventDefault());

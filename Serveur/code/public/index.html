@@ -29,6 +29,7 @@
   <link rel="stylesheet" href="/design8/musique8.css">
   <link rel="stylesheet" href="/design8/etats.css">
   <link rel="stylesheet" href="/design8/halo.css">
+  <link rel="stylesheet" href="/design8/legacy.css">
 </head>
 <body>
   <div id="toast"></div>
@@ -69,6 +70,7 @@
 <button class="nav active" data-page="cinemaPage"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18v14H3z M3 9h18 M7 5l3 4 M13 5l3 4 M10 12l5 2-5 2z"/></svg><span>Cinéma</span></button>
 <button class="nav" data-page="musicPage"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l12-3v14 M9 8l12-3 M9 18a3 3 0 11-3-3c2 0 3 1 3 3z M21 16a3 3 0 11-3-3c2 0 3 1 3 3z"/></svg><span>Musiques</span></button>
 <button class="nav" data-page="storagePage"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h7l2 2h9v11H3z M3 7V4h7l2 3"/></svg><span>Mes fichiers</span></button>
+<button class="nav vpn-only" data-page="torrentsPage"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v11 M7 9l5 5 5-5 M4 21h16"/></svg><span>Téléchargements</span></button>
 <div class="nav-divider"><span>WORKSPACE</span></div>
 <button class="nav" data-page="dashboardPage"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z"/></svg><span>Vue d’ensemble</span></button>
 <button class="nav" data-page="chatPage"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v12H9l-5 4z M8 8h8 M8 12h5"/></svg><span>Messages</span></button>
@@ -195,7 +197,7 @@
       </dialog>
 
       <section id="musicPage" class="page music-page hidden" aria-labelledby="musicWordmark">
-        <div class="music-topline"><div class="music-brand"><span class="music-monogram" aria-hidden="true">♪</span><div><strong id="musicWordmark">JMH <span>MUSIQUES</span></strong><small>Le rythme de ta collection</small></div></div><div class="music-top-actions"><span id="musicCount">0 titre</span><button id="musicImportBtn" type="button" class="music-button music-primary">＋ Ajouter des musiques</button></div></div>
+        <div class="music-topline"><div class="music-brand"><span class="music-monogram" aria-hidden="true">♪</span><div><strong id="musicWordmark">JMH <span>MUSIQUES</span></strong><small>Le rythme de ta collection</small></div></div><div class="music-top-actions"><span id="musicCount">0 titre</span><button id="musicSyncBtn" type="button" class="music-text-button admin-only hidden">⇅ Playlists synchronisées</button><button id="musicImportBtn" type="button" class="music-button music-primary">＋ Ajouter des musiques</button></div></div>
         <div id="musicAccessMessage" class="music-access hidden" role="status">Ton compte n’a pas accès à la bibliothèque musicale.</div>
         <div id="musicContent">
           <div class="music-hero"><div class="music-hero-copy"><span class="music-eyebrow">VOTRE COLLECTION, À L’ÉCOUTE</span><h1>Le son de<br><span>ton univers.</span></h1><p>Les morceaux que tu aimes, réunis au même endroit. Parcours tes albums, compose tes playlists et retrouve ton rythme.</p><div class="music-hero-actions"><button id="musicHeroListen" class="music-button music-light" type="button">▶ Écouter la collection</button><button id="musicHeroImport" class="music-button music-glass" type="button">＋ Ajouter mes titres</button></div><div class="music-hero-stats"><span><b id="musicHeroTrackCount">0</b> titres</span><span><b id="musicHeroArtistCount">0</b> artistes</span><span><b id="musicHeroAlbumCount">0</b> albums</span></div></div><div class="music-hero-art" aria-hidden="true"><div class="music-art-orbit"></div><div class="music-art-orbit music-orbit-two"></div><div class="music-vinyl"><div class="music-vinyl-label"><span>JMH</span><b>COLLECTION<br>PERSONNELLE</b><i></i></div></div><div class="music-art-caption"><span>PRESS PLAY.</span><span>FIND YOUR RHYTHM.</span></div></div></div>
@@ -211,6 +213,8 @@
       <dialog id="musicDetailsDialog" class="music-dialog music-details-dialog" aria-labelledby="musicDetailsTitle"><button class="music-close music-floating-close" type="button" data-music-close="musicDetailsDialog" aria-label="Fermer la fiche du titre">×</button><div class="music-detail-top"><div id="musicDetailsArt" class="music-album-art" aria-hidden="true"><span>JMH</span><b>♪</b><small>PERSONAL COLLECTION</small></div><div><span class="music-eyebrow">DANS VOTRE COLLECTION</span><h2 id="musicDetailsTitle"></h2><p id="musicDetailsArtist"></p><div id="musicDetailsMeta" class="music-details-meta"></div><div class="music-detail-actions"><button id="musicDetailPlay" class="music-button music-light" type="button">▶ Écouter</button><button id="musicDetailFavorite" class="music-icon-button" type="button" aria-label="Ajouter à mes favoris" aria-pressed="false">♡</button></div></div></div><p id="musicDetailsDescription" class="music-description"></p><p id="musicDetailsAvailability" class="music-note"></p><a id="musicDetailDownload" class="music-text-link" download>Ouvrir / télécharger le fichier ↗</a><div class="music-add-playlist"><label>Ajouter à une playlist<select id="musicDetailPlaylist" aria-label="Playlist de destination"><option value="">Choisir une playlist</option></select></label><button id="musicAddToPlaylist" class="music-button music-glass" type="button">Ajouter</button><button id="musicDetailNewPlaylist" class="music-text-button" type="button">＋ Nouvelle playlist</button></div><div id="musicDetailStatus" class="music-inline-status" role="status"></div><details id="musicEditDetails" class="music-edit-details"><summary>Modifier et classer ce titre</summary><form id="musicEditForm"><label>Titre<input id="musicEditTitle" maxlength="200" required></label><div class="music-edit-pair"><label>Artiste<input id="musicEditArtist" maxlength="200" list="musicArtistsList"><datalist id="musicArtistsList"></datalist></label><label>Album<input id="musicEditAlbum" maxlength="200" list="musicAlbumsList"><datalist id="musicAlbumsList"></datalist></label></div><div class="music-edit-pair"><label>Genre<input id="musicEditGenre" maxlength="80" list="musicGenresList"><datalist id="musicGenresList"></datalist></label><label>Année<input id="musicEditYear" type="number" min="1888" max="2100" placeholder="Ex. 2024"></label></div><label>Description<textarea id="musicEditDescription" rows="3" maxlength="4000"></textarea></label><div id="musicEditStatus" class="music-inline-status" role="status"></div><button id="musicEditSubmit" class="music-button music-primary" type="submit">Enregistrer la fiche</button></form></details></dialog>
 
       <dialog id="musicPlaylistDialog" class="music-dialog music-playlist-dialog" aria-labelledby="musicPlaylistTitle"><div class="music-dialog-head"><div><span class="music-eyebrow">UNE AMBIANCE À VOUS</span><h2 id="musicPlaylistTitle">Une nouvelle playlist.</h2></div><button class="music-close" type="button" data-music-close="musicPlaylistDialog" aria-label="Fermer la création de playlist">×</button></div><p class="music-dialog-intro">Pour la route, pour se concentrer, pour ne rien faire. Tes playlists sont personnelles.</p><form id="musicPlaylistForm"><label>Nom de la playlist<input id="musicPlaylistName" maxlength="120" required placeholder="Ex. Les soirées tranquilles" autocomplete="off"></label><div id="musicPlaylistStatus" class="music-inline-status" role="status"></div><div class="music-dialog-actions"><button class="music-button music-glass" type="button" data-music-close="musicPlaylistDialog">Annuler</button><button id="musicPlaylistSubmit" class="music-button music-primary" type="submit">Créer ma playlist</button></div></form></dialog>
+
+      <dialog id="musicSyncDialog" class="music-dialog music-sync-dialog" aria-labelledby="musicSyncTitle"><div class="music-dialog-head"><div><span class="music-eyebrow">DU NOUVEAU, TOUT SEUL</span><h2 id="musicSyncTitle">Playlists synchronisées</h2></div><button class="music-close" type="button" id="musicSyncClose" aria-label="Fermer les playlists synchronisées">×</button></div><p class="music-dialog-intro">Les titres ajoutés aux playlists ci-dessous sont téléchargés tout seuls sur le NAS, dans <b>Medias / Musique</b>, puis apparaissent dans Jellyfin. Spotify n'est lu que pour la liste des titres : le son vient de YouTube.</p><div id="musicSyncÉtat" class="music-sync-etat" role="status" aria-live="polite"></div><div class="music-dialog-actions"><button id="musicSyncRun" class="music-button music-glass" type="button">Synchroniser maintenant</button></div><form id="musicSyncForm"><label>Lien de la playlist YouTube<input id="musicSyncYoutube" type="url" placeholder="https://www.youtube.com/playlist?list=…" autocomplete="off"></label><label>Lien de la playlist Spotify<input id="musicSyncSpotify" type="url" placeholder="https://open.spotify.com/playlist/…" autocomplete="off"></label><div class="music-edit-pair"><label>Client ID Spotify<input id="musicSyncClientId" maxlength="80" autocomplete="off" placeholder="developer.spotify.com"></label><label>Client Secret Spotify<input id="musicSyncSecret" type="password" maxlength="200" autocomplete="new-password" placeholder=""></label></div><label>Jeton de rafraîchissement Spotify (facultatif)<input id="musicSyncJeton" type="password" maxlength="300" autocomplete="new-password" placeholder=""></label><div class="music-edit-pair"><label>Adresse Jellyfin (facultatif)<input id="musicSyncJellyfinUrl" type="url" maxlength="300" autocomplete="off" placeholder="http://192.168.1.27:8096"></label><label>Clé API Jellyfin (facultatif)<input id="musicSyncJellyfinCle" type="password" maxlength="200" autocomplete="new-password" placeholder=""></label></div><div class="music-edit-pair"><label>Nom du dossier sur le NAS<input id="musicSyncDossier" maxlength="100" autocomplete="off" placeholder="Ex. 2022 JMH 95200"></label><label>Attendre YouTube (jours)<input id="musicSyncDelai" type="number" min="0" max="30" step="1"></label></div><p class="muted-text">Le Client Secret, le jeton et la clé Jellyfin ne s'affichent jamais une fois enregistrés. Laisse-les vides pour garder ceux déjà enregistrés.</p><div class="music-dialog-actions"><button class="music-button music-primary" type="submit">Enregistrer les réglages</button></div></form></dialog>
 
       <section id="dashboardPage" class="page dashboard-page">
         <div class="welcome-banner">
@@ -255,14 +259,34 @@
               <div><span>Mémoire</span><strong id="systemMemory">—</strong></div>
               <div><span>Stockage NAS</span><strong id="systemStorage">—</strong></div>
               <div><span>Uptime</span><strong id="systemUptime">—</strong></div>
-              <div><span>Version</span><strong>Cinéma</strong></div>
+              <div><span>Version</span><strong id="systemVersion">—</strong></div>
             </div>
           </div>
         </div>
       </section>
       <section id="tasksPage" class="page hidden">
-        <div class="panel"><h3>Creer une tache</h3><form id="createTaskForm" class="task-form"><input id="taskTitle" placeholder="Titre de la tache" required><select id="taskAssignedTo"></select><select id="taskPriority"><option value="normal">Priorite normale</option><option value="high">Priorite haute</option><option value="low">Priorite basse</option></select><input id="taskDueDate" type="date"><textarea id="taskDescription" placeholder="Description facultative"></textarea><button>Creer la tache</button></form></div>
-        <div class="panel"><div class="tasks-header"><h3>Liste des taches</h3><select id="taskFilter"><option value="all">Toutes</option><option value="todo">A faire</option><option value="doing">En cours</option><option value="done">Terminees</option></select></div><div id="tasksList"></div></div>
+        <div class="panel"><h3>Créer une tâche</h3><form id="createTaskForm" class="task-form"><input id="taskTitle" placeholder="Titre de la tâche" required><select id="taskAssignedTo"></select><select id="taskPriority"><option value="normal">Priorité normale</option><option value="high">Priorité haute</option><option value="low">Priorité basse</option></select><input id="taskDueDate" type="date"><textarea id="taskDescription" placeholder="Description facultative"></textarea><button>Créer la tâche</button></form></div>
+        <div class="panel"><div class="tasks-header"><h3>Liste des tâches</h3><select id="taskFilter"><option value="all">Toutes</option><option value="todo">À faire</option><option value="doing">En cours</option><option value="done">Terminées</option></select></div><div id="tasksList"></div></div>
+      </section>
+
+      <section id="torrentsPage" class="page hidden">
+        <div class="panel">
+          <div id="downloadsStatut" class="downloads-statut" role="status"></div>
+          <h3>Ajouter un téléchargement</h3>
+          <form id="torrentMagnetForm" class="task-form"><input id="torrentMagnet" placeholder="Colle un lien magnet (magnet:?xt=urn:btih:…)" autocomplete="off"><button>Télécharger</button></form>
+          <form id="torrentFichierForm" class="task-form"><input id="torrentFichier" type="file" accept=".torrent"><button>Ajouter un fichier .torrent</button></form>
+          <p class="muted-text">Chaque téléchargement passe obligatoirement par le tunnel VPN du NAS : si le VPN est arrêté, rien ne démarre. À la fin, les fichiers sont rangés tout seuls : musique → Musiques, films → Cinéma, applications → Applications, livres → Livres, le reste → Téléchargements dans Mes fichiers.</p>
+        </div>
+        <div class="panel"><h3>En cours</h3><div id="torrentsListe"></div></div>
+        <details id="torrentsReglages" class="admin-only"><summary>Réglages du moteur (administrateur)</summary>
+          <form id="torrentReglagesForm" class="task-form">
+            <input id="torrentEngineUrl" placeholder="Adresse du moteur sur le NAS (ex. http://adresse-du-nas:8080)" autocomplete="off">
+            <input id="torrentEngineUser" placeholder="Identifiant du moteur" autocomplete="off">
+            <input id="torrentEnginePass" type="password" placeholder="Mot de passe du moteur (vide = conserver)" autocomplete="new-password">
+            <button>Enregistrer les réglages</button>
+          </form>
+        </details>
+        <div class="panel"><h3>Rangés automatiquement</h3><div id="torrentsHistorique"></div></div>
       </section>
 
       <section id="calendarPage" class="page hidden">
@@ -566,7 +590,9 @@
   <script src="/music.js"></script>
   <script src="/home.js"></script>
   <script src="/music-extras.js"></script>
+  <script src="/music-sync.js"></script>
   <script src="/tools.js"></script>
+  <script src="/downloads.js"></script>
   <script src="/studio.js"></script>
   <script src="/gallery.js"></script>
   <script src="/global-search.js"></script>

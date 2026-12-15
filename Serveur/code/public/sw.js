@@ -1,7 +1,7 @@
 'use strict';
 // Cache only the explanatory offline page and public icons. No credentials,
 // library, API response, document, music or movie is stored by this worker.
-const CACHE='jmh-offline-v3-20261103';
+const CACHE='jmh-offline-v4-20261215';
 const PUBLIC=['/offline.html','/assets/jmh-app-192.png','/assets/jmh-app-512.png'];
 self.addEventListener('install',event=>event.waitUntil(caches.open(CACHE).then(c=>c.addAll(PUBLIC)).then(()=>self.skipWaiting())));
 self.addEventListener('activate',event=>event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('jmh-offline-')&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));

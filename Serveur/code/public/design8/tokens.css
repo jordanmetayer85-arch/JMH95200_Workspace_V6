@@ -70,7 +70,7 @@ html[data-design="halo"] {
   --accent-ink: #ffffff;
   --accent-soft: color-mix(in srgb, var(--accent) 14%, transparent);
   --accent-2: #8b5cf6;
-  --ok: #12a46b;
+  --ok: #0b8155;
   --warn: #d97706;
   --danger: #e0364f;
   --scrim: rgb(60 35 25 / .28);
