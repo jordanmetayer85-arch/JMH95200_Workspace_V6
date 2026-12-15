@@ -39,7 +39,7 @@ function lireControleTunnel(DATA_DIR) {
   } catch { return null; }
 }
 async function tunnelActif(controle) {
-  if (!controle) return { ok: false, erreur: 'Le VPN du NAS n\'est pas relié à ce serveur. Téléchargements disponibles sur l\'installation NAS.' };
+  if (!controle) return { ok: false, erreur: 'Le VPN du NAS n\'est pas encore relié à ce serveur : voir le guide « Téléchargements sur le NAS » (Documentation/NAS-TELECHARGEMENTS.md).' };
   try {
     const etat = await fetch(controle.base + '/v1/vpn/status', { headers: { 'X-API-Key': controle.key }, signal: AbortSignal.timeout(5000) });
     if (!etat.ok) throw Error('refus');
