@@ -62,10 +62,9 @@ function fauxYtDlpRéponse(sortieJson, options = {}) {
   };
 }
 
-(async () => {
+const section3 = (async () => {
   console.log('Boucle de synchronisation (YouTube seul) :');
-  const racine = fs.mkdtempSync(path.join(os.tmpdir(), 'jmh-playlist-'));
-  const dataDir = path.join(racine, 'data');
+  const racine = fs.mkdtempSync(path.join(os.tmpdir(), 'jmh-playlist-'));  const dataDir = path.join(racine, 'data');
   fs.mkdirSync(dataDir, { recursive: true });
   const téléchargés = [], playlists = [];
   const vidéos = [
@@ -159,12 +158,10 @@ function fauxYtDlpRéponse(sortieJson, options = {}) {
 
   serveur.close(); serveur.closeAllConnections?.();
   fs.rmSync(racine, { recursive: true, force: true });
-  console.log(process.exitCode ? '\nDes tests ont échoué.' : `\n${réussis} vérifications OK.`);
-  process.exit(process.exitCode || 0);
 })();
 
 // ---- 4. Spotify (liste seulement) : jeton, doublon, délai d'attente ---------
-(async () => {
+const section4 = (async () => {
   console.log('Spotify (liste seulement) :');
   // Faux API Spotify : jeton, playlist avec deux titres (l'un déjà sur YouTube).
   function fauxFetchSpotify({ refusJeton = false, tropDeDemandes = false, route = 'items' } = {}) {
@@ -263,20 +260,87 @@ function fauxYtDlpRéponse(sortieJson, options = {}) {
     const ligneAttente = (statutPage.attente || []).find(t => t.titre === 'Artiste Solo - Morceau Spotify Seul');
     test('état : titre en attente avec les jours restants', ligneAttente?.source === 'spotify' && /Attend YouTube encore [23] jours?\./.test(ligneAttente.message));
     test("état : le doublon téléchargé n'est pas en attente", !(statutPage.attente || []).some(t => t.titre === 'Daft Punk - Get Lucky'));
-    // Le délai est passé (premièreFois ancienne) : recherche + téléchargement.
-    enAttente.premiereFois = new Date(Date.now() - 4 * 864e5).toISOString();
+    // Le premier passage est bien terminé avant de toucher à l'état
+    // (sinon la seconde synchro répond 409 « déjà en cours »).
+    const limiteFin1 = Date.now() + 8000;
+    let statutR1;
+    do { await new Promise(r => setTimeout(r, 200)); statutR1 = await (await fetch(baseS + '/status', { headers: h })).json(); } while (statutR1.enCours && Date.now() < limiteFin1);
+    // Le délai est passé (premièreFois ancienne, sur l'horloge figée du
+    // routeur : 1700000000000) : recherche + téléchargement.
+    enAttente.premiereFois = new Date(1700000000000 - 4 * 864e5).toISOString();
     fs.writeFileSync(path.join(dataDir, 'playlist-sync-etat.json'), JSON.stringify(étatLu));
-    await fetch(baseS + '/run', { method: 'POST', headers: h });
+    rep = await fetch(baseS + '/run', { method: 'POST', headers: h });
+    test('seconde synchro lancée (202)', rep.status === 202);
     const limite2 = Date.now() + 8000;
     do { await new Promise(r => setTimeout(r, 200)); const e2 = JSON.parse(fs.readFileSync(path.join(dataDir, 'playlist-sync-etat.json'), 'utf8')); état = e2; } while (Date.now() < limite2 && !Object.values(état.spotify || {}).some(v => v.statut === 'ok'));
     test('après le délai : recherche YouTube lancée', recherches.some(x => x.includes('Artiste Solo - Morceau Spotify Seul')));
     test('le titre Spotify est téléchargé depuis YouTube', téléchargés.includes('ddddddddddd'));
     test('la durée collante est choisie (± 15 s)', Object.values(état.spotify || {}).find(v => v.titre === 'Morceau Spotify Seul')?.statut === 'ok');
+    // Le passage est bien terminé avant le ménage (le .m3u8 est écrit à la fin).
+    const limiteFin2 = Date.now() + 8000;
+    let statutR2;
+    do { await new Promise(r => setTimeout(r, 200)); statutR2 = await (await fetch(baseS + '/status', { headers: h })).json(); } while (statutR2.enCours && Date.now() < limiteFin2);
   } finally {
     globalThis.fetch = vraiFetch;
     serveurS.close(); serveurS.closeAllConnections?.();
     fs.rmSync(racine, { recursive: true, force: true });
-    console.log(process.exitCode ? '\nDes tests Spotify ont échoué.' : 'Spotify : scénarios OK.');
-    process.exit(process.exitCode || 0);
+    if (process.exitCode) console.log('\nDes tests Spotify ont échoué.');
   }
 })();
+
+// ---- 5. Jellyfin (facultatif) : balayage demandé après des ajouts -----------
+async function section5() {
+  console.log('Jellyfin (facultatif) :');
+  const racine = fs.mkdtempSync(path.join(os.tmpdir(), 'jmh-jellyfin-'));
+  const dataDir = path.join(racine, 'data');
+  fs.mkdirSync(dataDir, { recursive: true });
+  const balayages = [];
+  const fauxFetchJellyfin = async (url, options = {}) => {
+    if (String(url).endsWith('/Library/Refresh')) { balayages.push({ url: String(url), token: options.headers?.['X-Emby-Token'] }); return { ok: true, status: 204, json: async () => ({}) }; }
+    return { ok: false, status: 404, json: async () => ({}) };
+  };
+  const vidéos = [{ id: 'ccccccccccc', title: 'Mila & Sam - Route du soleil (Audio)', channel: 'Mila & Sam - Topic', duration: 200 }];
+  const appJ = express(); appJ.use(express.json());
+  appJ.use('/api/playlist-sync', createPlaylistSyncRouter({
+    express, DATA_DIR: dataDir, requireAuth: (q, s, n) => { q.session = { user: { username: 'admin', role: 'admin' } }; n(); },
+    requireAdmin: (q, s, n) => n(), storageRoot: racine,
+    telechargerAudio: async ({ videoId, dossier, nomFichier }) => path.join(dossier, nomFichier + '.mp3'),
+    importMusic: async () => ({ tracks: [{ id: 'piste' }] }),
+    spawnFn: fauxYtDlpRéponse(JSON.stringify({ entries: vidéos })), binaire: '/fake/yt-dlp', délaiMinimalMs: -5000,
+    fetchApi: fauxFetchJellyfin
+  }));
+  const serveurJ = appJ.listen(0, '127.0.0.1');
+  await new Promise(r => serveurJ.once('listening', r));
+  const baseJ = 'http://127.0.0.1:' + serveurJ.address().port + '/api/playlist-sync';
+  const hJ = { 'Content-Type': 'application/json' };
+  try {
+    let rep = await fetch(baseJ + '/settings', { method: 'PUT', headers: hJ, body: JSON.stringify({ youtube: 'PL2022jmh95200bb', jellyfinUrl: 'http://jellyfin.local:8096/', jellyfinApiKey: 'cle-jellyfin' }) });
+    test('réglages Jellyfin acceptés', rep.status === 200);
+    const réglagesJ = await (await fetch(baseJ + '/settings')).json();
+    test("la clé Jellyfin n'est jamais renvoyée", !JSON.stringify(réglagesJ).includes('cle-jellyfin') && réglagesJ.jellyfinCleEnregistrée === true);
+    rep = await fetch(baseJ + '/settings', { method: 'PUT', headers: hJ, body: JSON.stringify({ jellyfinUrl: 'ftp://non' }) });
+    test('adresse Jellyfin invalide refusée', rep.status === 400);
+    await fetch(baseJ + '/run', { method: 'POST', headers: hJ });
+    const limite = Date.now() + 8000;
+    let statutJ, étatJ;
+    do { await new Promise(r => setTimeout(r, 200)); statutJ = await (await fetch(baseJ + '/status', { headers: hJ })).json(); } while (statutJ.enCours && Date.now() < limite);
+    étatJ = JSON.parse(fs.readFileSync(path.join(dataDir, 'playlist-sync-etat.json'), 'utf8'));
+    test('balayage demandé après des ajouts', balayages.length === 1 && balayages[0].url === 'http://jellyfin.local:8096/Library/Refresh');
+    test('clé envoyée dans X-Emby-Token', balayages[0]?.token === 'cle-jellyfin');
+    const avant = balayages.length;
+    await fetch(baseJ + '/run', { method: 'POST', headers: hJ });
+    do { await new Promise(r => setTimeout(r, 200)); statutJ = await (await fetch(baseJ + '/status', { headers: hJ })).json(); } while (statutJ.enCours && Date.now() < limite);
+    test('rien de neuf → pas de balayage', balayages.length === avant);
+  } finally {
+    serveurJ.close(); serveurJ.closeAllConnections?.();
+    fs.rmSync(racine, { recursive: true, force: true });
+    if (process.exitCode) console.log('\nDes tests Jellyfin ont échoué.');
+  }
+}
+
+// Sections dans l'ordre, un seul résumé à la fin.
+section3
+  .then(section4)
+  .then(section5)
+  .then(() => { console.log(process.exitCode ? '\nDes tests ont échoué.' : '\n' + réussis + ' vérifications OK.'); process.exit(process.exitCode || 0); })
+  .catch(e => { console.error('Erreur inattendue :', e); process.exit(1); });

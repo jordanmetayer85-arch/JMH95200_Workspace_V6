@@ -159,7 +159,7 @@ function écrireJsonAtomique(fichier, valeur) {
 }
 
 function createPlaylistSyncRouter({ express, DATA_DIR, requireAuth, requireAdmin, storageRoot,
-  telechargerAudio, importMusic = null, covers = null, playlistJmh = null,
+  telechargerAudio, importMusic = null, covers = null, playlistJmh = null, fetchApi = fetch,
   spawnFn = spawn, binaire = null, horloge = Date.now, délaiMinimalMs = 0 }) {
   const router = express.Router();
   const réglagesFichier = path.join(DATA_DIR, 'playlist-sync.json');
@@ -173,6 +173,21 @@ function createPlaylistSyncRouter({ express, DATA_DIR, requireAuth, requireAdmin
   const noterErreur = (état, message) => { état.erreurs = [{ at: new Date(horloge()).toISOString(), message: String(message || '').slice(0, 300) }, ...(état.erreurs || [])].slice(0, HISTORIQUE_ERREURS); };
   const pause = ms => new Promise(r => setTimeout(r, ms));
 
+  // Jellyfin (facultatif) : demander un balayage de la bibliothèque après
+  // des ajouts. La clé API va dans les réglages, jamais dans le code ni les
+  // journaux.
+  async function rafraichirJellyfin(réglages) {
+    const adresse = String(réglages.jellyfinUrl || '').trim().replace(/\/+$/, '');
+    const clé = String(réglages.jellyfinApiKey || '');
+    if (!adresse || !clé) return;
+    if (!/^https?:\/\//.test(adresse)) throw Error('Adresse Jellyfin invalide (http ou https attendu).');
+    const rep = await fetchApi(adresse + '/Library/Refresh', {
+      method: 'POST', signal: AbortSignal.timeout(10000),
+      headers: { 'X-Emby-Token': clé }
+    });
+    if (!rep.ok) throw Error('Jellyfin a refusé le balayage (' + rep.status + ').');
+  }
+
   router.use(requireAuth, requireAdmin);
 
   // Réglages : liens des playlists, dossier, délai, application Spotify.
@@ -183,7 +198,8 @@ function createPlaylistSyncRouter({ express, DATA_DIR, requireAuth, requireAdmin
       configurée: Boolean(r.youtube || r.spotify), youtube: r.youtube || '', nomDossier: r.nomDossier || '',
       delaiJours: Number.isFinite(r.delaiJours) ? r.delaiJours : 3,
       spotify: r.spotify || '', spotifyClientId: r.spotifyClientId || '',
-      spotifySecretEnregistré: Boolean(r.spotifyClientSecret), spotifyJetonEnregistré: Boolean(r.spotifyRefreshToken)
+      spotifySecretEnregistré: Boolean(r.spotifyClientSecret), spotifyJetonEnregistré: Boolean(r.spotifyRefreshToken),
+      jellyfinUrl: r.jellyfinUrl || '', jellyfinCleEnregistrée: Boolean(r.jellyfinApiKey)
     });
   });
   router.put('/settings', async (req, res) => {
@@ -225,6 +241,15 @@ function createPlaylistSyncRouter({ express, DATA_DIR, requireAuth, requireAdmin
     const jeton = String(req.body?.spotifyRefreshToken || '');
     if (secret) suivants.spotifyClientSecret = secret;
     if (jeton) suivants.spotifyRefreshToken = jeton;
+    // Jellyfin (facultatif) : adresse rangée sans barre finale, clé jamais
+    // renvoyée ; vide = on garde celle déjà enregistrée.
+    const adresseJellyfin = String(req.body?.jellyfinUrl || '').trim().replace(/\/+$/, '');
+    if (adresseJellyfin) {
+      if (!/^https?:\/\/.+/.test(adresseJellyfin)) return res.status(400).json({ error: 'Adresse Jellyfin invalide : colle une adresse qui commence par http:// ou https://.' });
+      suivants.jellyfinUrl = adresseJellyfin;
+    }
+    const cléJellyfin = String(req.body?.jellyfinApiKey || '');
+    if (cléJellyfin) suivants.jellyfinApiKey = cléJellyfin;
     if (suivants.spotify && (req.body?.spotifyClientSecret != null || suivants.spotifyClientSecret)) {
       try {
         await jetonSpotify({ clientId: suivants.spotifyClientId, clientSecret: suivants.spotifyClientSecret, refreshToken: suivants.spotifyRefreshToken });
@@ -343,6 +368,7 @@ function createPlaylistSyncRouter({ express, DATA_DIR, requireAuth, requireAdmin
       }
       // 20 titres par passage au maximum, un seul téléchargement à la fois,
       // état écrit après chaque titre (rien de perdu si le NAS redémarre).
+      let ajouts = 0;
       for (const tâche of àFaire.slice(0, 20)) {
         try {
           let vidéo = tâche.vidéo;
@@ -358,6 +384,7 @@ function createPlaylistSyncRouter({ express, DATA_DIR, requireAuth, requireAdmin
             }
           }
           const résultat = await téléchargerUn(vidéo, dossier, réglages, état, utilisateur);
+          ajouts++;
           if (tâche.source === 'spotify') état.spotify[tâche.spotifyId] = { ...état.spotify[tâche.spotifyId], statut: 'ok', fichier: résultat.fichier, at: new Date(horloge()).toISOString() };
           else état.youtube[vidéo.id] = { statut: 'ok', cle: tâche.cle, fichier: résultat.fichier, at: new Date(horloge()).toISOString() };
           état.cles[tâche.cle] = { fichier: résultat.fichier, source: tâche.source, at: new Date(horloge()).toISOString() };
@@ -373,6 +400,12 @@ function createPlaylistSyncRouter({ express, DATA_DIR, requireAuth, requireAdmin
         await pause(5000 + Math.random() * 5000 + délaiMinimalMs);   // ne pas se faire bloquer par YouTube
       }
       écrireM3u8(dossier, nomDossierPlaylist(réglages.nomDossier || réglages.nom || 'Playlists synchronisées'), état.ordre || []);
+      // Des titres ont été ajoutés : prévenir Jellyfin de balayer la
+      // bibliothèque (facultatif, l'échec n'arrête pas la synchronisation).
+      if (ajouts && réglages.jellyfinUrl && réglages.jellyfinApiKey) {
+        try { await rafraichirJellyfin(réglages); }
+        catch (e) { noterErreur(état, 'Jellyfin : ' + e.message); }
+      }
       état.derniereSynchro = new Date(horloge()).toISOString();
       écrireÉtat(état);
     } finally { enCours = false; }

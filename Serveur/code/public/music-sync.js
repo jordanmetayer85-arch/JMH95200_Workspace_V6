@@ -41,6 +41,8 @@
     $('musicSyncClientId').value = réglages.spotifyClientId || '';
     $('musicSyncSecret').value = ''; $('musicSyncSecret').placeholder = réglages.spotifySecretEnregistré ? 'enregistré' : '';
     $('musicSyncJeton').value = ''; $('musicSyncJeton').placeholder = réglages.spotifyJetonEnregistré ? 'enregistré' : '';
+    $('musicSyncJellyfinUrl').value = réglages.jellyfinUrl || '';
+    $('musicSyncJellyfinCle').value = ''; $('musicSyncJellyfinCle').placeholder = réglages.jellyfinCleEnregistrée ? 'enregistré' : '';
     $('musicSyncDossier').value = réglages.nomDossier || '';
     $('musicSyncDelai').value = String(réglages.delaiJours ?? 3);
     rendreÉtat(état, réglages);
@@ -76,11 +78,11 @@
           body: JSON.stringify({
             youtube: $('musicSyncYoutube').value.trim(), spotify: $('musicSyncSpotify').value.trim(),
             spotifyClientId: $('musicSyncClientId').value.trim(), spotifyClientSecret: $('musicSyncSecret').value,
-            spotifyRefreshToken: $('musicSyncJeton').value, nomDossier: $('musicSyncDossier').value.trim(),
+            spotifyRefreshToken: $('musicSyncJeton').value, jellyfinUrl: $('musicSyncJellyfinUrl').value.trim(), jellyfinApiKey: $('musicSyncJellyfinCle').value, nomDossier: $('musicSyncDossier').value.trim(),
             delaiJours: Number($('musicSyncDelai').value)
           })
         });
-        $('musicSyncSecret').value = ''; $('musicSyncJeton').value = '';
+        $('musicSyncSecret').value = ''; $('musicSyncJeton').value = ''; $('musicSyncJellyfinCle').value = '';
         toast('Réglages enregistrés.'); void charger();
       } catch (e) { toast(e.message); }
       bouton.disabled = false;
