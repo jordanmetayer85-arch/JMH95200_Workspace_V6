@@ -33,7 +33,7 @@ outils/preparer-cle.js        prépare une clé USB Ventoy (installation sans le
 
 1. Sur ce PC : `node outils/fabriquer-paquet.js` puis `node outils/preparer-cle.js G: <image debian-13.x-amd64-netinst.iso>` (G: = la clé Ventoy). Rien n'est effacé sur la clé.
 2. Brancher la clé (et un câble réseau si possible) sur la machine, démarrer sur la clé (touche F12 sur un Dell).
-3. Dans le menu Ventoy, choisir « JMH OS Salon … : installation », puis **Install** dans le menu Debian. Langue et clavier AZERTY sont réglés d'office.
+3. Dans le menu Ventoy, choisir « JMH OS Salon … : installation », puis **Install** dans le menu Debian. Langue et clavier AZERTY sont réglés d'office (problème connu : le clavier reste en QWERTY au tout début de l'installation, et le Wi-Fi WPA3 de certaines box est refusé ; dans ce cas, brancher un câble réseau).
 4. L'installateur demande : le réseau Wi-Fi et sa clé (sans câble), le mot de passe de `jmhadmin`, le **disque** à utiliser (il sera effacé : ni la clé, ni un disque à garder). Un SSD externe convient : il démarre aussi avec F12.
 5. Internet est nécessaire pendant l'installation (paquets Debian et moteur Electron).
 
@@ -48,10 +48,18 @@ outils/preparer-cle.js        prépare une clé USB Ventoy (installation sans le
 
 Aucun mot de passe n'est écrit dans ces fichiers. Le mot de passe de ton compte JMH se tape dans JMH, comme sur Windows.
 
-## Limites de la version 0.1
+## Limites de la version 0.5
 
 - Les outils propres à Windows ne fonctionnent pas : réglage du son par Windows, dictée Windows, proxy VPN « mode Windows », page Ordinateur. Le reste de JMH fonctionne : films, musique, photos, fichiers, VPN « mode JMH ».
 - Le client JMH désactive l'accélération graphique (choix fait pour Windows). À réactiver sous Linux si la lecture des films 4K manque de fluidité.
-- Pas encore de bouton « Éteindre » dans JMH : le bouton d'alimentation de l'ordinateur éteint proprement la machine.
-- Le Wi-Fi se règle pour l'instant depuis la console de maintenance (`nmtui`). Un écran Wi-Fi dans JMH est prévu.
+- Le clavier est en QWERTY au tout début d'une installation par clé Ventoy, et le Wi-Fi WPA3 de certaines box est refusé pendant l'installation (un câble réseau évite les deux).
 - Pour une clé USB « qui s'installe toute seule » sans serveur sur le PC, une image ISO personnalisée sera fabriquée ensuite (par exemple avec GitHub Actions).
+
+## Depuis la version 0.3
+
+- Bureau sous Cage : plusieurs fenêtres possibles (JMH, navigateur), rendu par XWayland.
+- Son par PipeWire, Bluetooth (casques et enceintes), Wi-Fi géré par le compte du salon, pavé tactile du portable.
+- Widevine inclus dans le moteur (Electron castLabs) : Netflix, Spotify et les services qui l'exigent fonctionnent.
+- Bouton « Éteindre » dans JMH : le compte du salon peut éteindre et redémarrer sans mot de passe.
+- Trousseau de clés déverrouillé au démarrage (TPM si la machine en a un) : les identifiants retenus par JMH restent chiffrés.
+- Installation par clé USB Ventoy, sans le PC.
