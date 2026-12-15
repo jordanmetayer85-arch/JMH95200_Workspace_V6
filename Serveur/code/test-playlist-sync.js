@@ -258,6 +258,11 @@ function fauxYtDlpRéponse(sortieJson, options = {}) {
     const enAttente = Object.values(étatLu.spotify || {}).find(v => v.titre === 'Morceau Spotify Seul');
     test('le titre Spotify seul attend le délai', enAttente?.statut === 'attend');
     test('aucune recherche lancée pendant le délai', recherches.length === 0);
+    // La page d'état : détail des titres en attente avec les jours restants.
+    const statutPage = await (await fetch(baseS + '/status', { headers: h })).json();
+    const ligneAttente = (statutPage.attente || []).find(t => t.titre === 'Artiste Solo - Morceau Spotify Seul');
+    test('état : titre en attente avec les jours restants', ligneAttente?.source === 'spotify' && /Attend YouTube encore [23] jours?\./.test(ligneAttente.message));
+    test("état : le doublon téléchargé n'est pas en attente", !(statutPage.attente || []).some(t => t.titre === 'Daft Punk - Get Lucky'));
     // Le délai est passé (premièreFois ancienne) : recherche + téléchargement.
     enAttente.premiereFois = new Date(Date.now() - 4 * 864e5).toISOString();
     fs.writeFileSync(path.join(dataDir, 'playlist-sync-etat.json'), JSON.stringify(étatLu));

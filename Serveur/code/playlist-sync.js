@@ -238,9 +238,20 @@ function createPlaylistSyncRouter({ express, DATA_DIR, requireAuth, requireAdmin
   router.get('/status', (req, res) => {
     const état = lireÉtat(), réglages = lireRéglages();
     const ok = Object.values(état.youtube || {}).filter(v => v.statut === 'ok');
+    // Détail des titres en attente, pour la page (« attend YouTube encore 2 jours »).
+    const delai = (Number.isFinite(réglages.delaiJours) ? réglages.delaiJours : 3) * 864e5;
+    const attente = [
+      ...Object.values(état.youtube || {}).filter(v => v.statut === 'nouveau')
+        .map(v => ({ titre: (v.artiste ? v.artiste + ' - ' : '') + (v.titre || v.id), source: 'youtube', message: 'Sera téléchargé à la prochaine synchronisation.' })),
+      ...Object.values(état.spotify || {}).filter(v => v.statut === 'attend')
+        .map(v => {
+          const reste = Math.max(0, Math.ceil((Date.parse(v.premiereFois) + delai - horloge()) / 864e5));
+          return { titre: (v.artiste ? v.artiste + ' - ' : '') + v.titre, source: 'spotify', message: 'Attend YouTube encore ' + reste + ' jour' + (reste > 1 ? 's' : '') + '.' };
+        })
+    ];
     res.set('Cache-Control', 'no-store').json({
       enCours, configured: Boolean(réglages.youtube || réglages.spotify), derniereSynchro: état.derniereSynchro || null,
-      telecharges: ok.length, ordre: (état.ordre || []).slice(-100).reverse(),
+      telecharges: ok.length, ordre: (état.ordre || []).slice(-100).reverse(), attente,
       enAttente: Object.values(état.youtube || {}).filter(v => v.statut === 'nouveau').length
         + Object.values(état.spotify || {}).filter(v => v.statut === 'attend').length,
       introuvables: Object.entries(état.spotify || {}).filter(([, v]) => v.statut === 'introuvable').map(([id, v]) => ({ id, titre: v.titre, essais: v.essais })),

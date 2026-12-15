@@ -230,3 +230,13 @@ html[data-design="salon"] .music-tab.is-active { background: var(--accent); colo
   .music-dock { grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr) auto; gap: 14px; padding-left: 16px; padding-right: 16px; }
   .music-volume, .music-queue-position { display: none; }
 }
+
+/* Playlists synchronisées (admin) : état et réglages de la synchro YouTube/Spotify */
+.music-sync-dialog { width: min(680px, calc(100vw - 32px)); }
+.music-sync-etat { display: flex; flex-direction: column; gap: 8px; margin: 4px 0 12px; }
+.music-sync-apercu { color: var(--text-muted); font-size: var(--text-s); margin: 0; }
+.music-sync-ligne { display: flex; flex-direction: column; gap: 2px; padding: 10px 14px; border-radius: var(--radius); background: var(--surface-2); }
+.music-sync-ligne strong { font-size: var(--text-s); overflow-wrap: anywhere; }
+.music-sync-ligne small { color: var(--text-muted); overflow-wrap: anywhere; }
+.music-sync-ligne.attente { border-left: 3px solid var(--accent, #4aa3ff); }
+.music-sync-ligne.attention { border-left: 3px solid var(--warning, #e0a34a); }
