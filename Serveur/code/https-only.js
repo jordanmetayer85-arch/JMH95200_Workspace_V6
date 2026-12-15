@@ -2,7 +2,7 @@
 // Audit T2 : sur le NAS, quand le HTTPS est configuré, le réseau local n'utilise plus le HTTP en clair.
 // - Les pages et fichiers demandés en HTTP sont redirigés vers la même adresse en HTTPS (port JMH_TLS_PORT, 3443 par défaut).
 // - Les appels d'API (connexion, données privées) en HTTP sont refusés : aucun identifiant ne transite sans chiffrement.
-// Restent permis : la boucle locale (contrôle de santé du conteneur, accès à distance Tailscale qui chiffre lui-même) et /api/health.
+// Restent permis : la boucle locale (contrôle de santé du conteneur, accès à distance chiffré par le VPN du NAS) et /api/health.
 // Retour arrière sans modifier le code : variable d'environnement JMH_ALLOW_HTTP=1.
 const net = require('net');
 

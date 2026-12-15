@@ -391,7 +391,6 @@ app.use("/api/music-downloads",require("./music-downloads").createDownloadRouter
 
 app.use('/api/native-notes',require('./native-tools-server').createNativeToolsRouter({express,DATA_DIR,requireAuth}));
 app.use('/api/vpn',requireAuth,requirePermission('canUseVpn'),require('./vpn-server').createVpnRouter({express,DATA_DIR,requireAuth,requireAdmin,requirePermission}));
-app.use('/api/remote-access',require('./remote-access-server').createRemoteAccessRouter({express,DATA_DIR,requireAuth,requireAdmin}));
 app.use('/api/client-diagnostics',require('./client-diagnostics-server').createClientDiagnosticsRouter({express,DATA_DIR,requireAuth,requireAdmin}));
 app.get("/api/media-transfer", requireAuth, requirePermission("canAccessStorage"), (req, res) => {
   const empty = { status: "none", phase: "", totalBytes: 0, copiedBytes: 0, startedAt: null, updatedAt: null, films: 0, music: 0 };
