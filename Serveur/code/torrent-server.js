@@ -132,10 +132,18 @@ function createTorrentRouter({ express, DATA_DIR, requireAuth, requirePermission
 
   // Réglages du moteur (administrateur) : l'adresse du qBittorrent du NAS et ses identifiants.
   router.get('/settings', requireAdmin, (req, res) => res.set('Cache-Control', 'no-store').json({ configured: moteurPrêt(), url: config().url || '', username: config().username || '', hasPassword: Boolean(config().password) }));
+  // La connexion est testée avant l'enregistrement : une adresse fausse ne
+  // peut pas remplacer un réglage qui marche.
   router.put('/settings', requireAdmin, async (req, res) => {
-    const url = String(req.body?.url || '').trim();
+    const url = String(req.body?.url || '').trim(), username = String(req.body?.username || '').trim();
+    if (!url && username) return res.status(400).json({ error: 'Donne l\'adresse du moteur, ou vide aussi l\'identifiant.' });
     if (url && !/^https?:\/\//.test(url)) return res.status(400).json({ error: 'L\'adresse du moteur doit commencer par http:// ou https://.' });
-    ecrireConfig(configPath, { ...config(), url, username: String(req.body?.username || '').trim(), password: req.body?.password === '' ? undefined : String(req.body?.password || config().password || '') });
+    const candidat = { ...config(), url, username, password: req.body?.password === '' || req.body?.password == null ? undefined : String(req.body?.password || config().password || '') };
+    if (url) {
+      try { await createQbClient(candidat)('/api/v2/app/version'); }
+      catch { return res.status(503).json({ error: 'Le moteur ne répond pas à cette adresse (ou identifiants refusés). Vérifie et réessaie : rien n\'a été enregistré.' }); }
+    }
+    ecrireConfig(configPath, { ...config(), url, username, password: candidat.password });
     res.json({ ok: true });
   });
 
@@ -158,7 +166,7 @@ function createTorrentRouter({ express, DATA_DIR, requireAuth, requirePermission
 
   // Ajout : lien magnet (JSON) ou fichier .torrent (multipart).
   const ajouter = async (req, res, magnet) => {
-    if (!moteurPrêt()) return res.status(503).json({ error: 'Le moteur de téléchargement n\'est pas réglé. Demande à l\'administrateur (Paramètres → Téléchargements).' });
+    if (!moteurPrêt()) return res.status(503).json({ error: 'Le moteur de téléchargement n\'est pas réglé : remplis « Réglages du moteur » en bas de la page Téléchargements (administrateur).' });
     const garde = await tunnelActif(lireControleTunnel(DATA_DIR));
     if (!garde.ok) return res.status(423).json({ error: garde.erreur });
     const staging = dossierTelephone(path.resolve(storageRoot), DOSSIER_EN_COURS);

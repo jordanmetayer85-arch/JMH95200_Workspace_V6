@@ -11,7 +11,7 @@
 
   function statut(état) {
     const box = $('#downloadsStatut');
-    if (!état.configured) { box.className = 'downloads-statut attention'; box.textContent = 'Le moteur de téléchargement n\'est pas encore réglé sur le NAS (Paramètres → Téléchargements, administrateur).'; return; }
+    if (!état.configured) { box.className = 'downloads-statut attention'; box.textContent = me?.role === 'admin' ? 'Le moteur de téléchargement n\'est pas encore réglé : remplis « Réglages du moteur » en bas de cette page.' : 'Le moteur de téléchargement n\'est pas encore réglé. Demande à l\'administrateur de régler le moteur en bas de la page Téléchargements.'; return; }
     if (!état.vpn?.ok) { box.className = 'downloads-statut attention'; box.textContent = '🔒 ' + (état.vpn?.erreur || 'Le VPN du NAS est absent : téléchargements bloqués.'); return; }
     if (!état.moteur) { box.className = 'downloads-statut attention'; box.textContent = 'Le VPN du NAS est actif, mais le moteur de téléchargement ne répond pas.'; return; }
     box.className = 'downloads-statut ok'; box.textContent = '🔒 VPN du NAS actif · moteur prêt · les téléchargements ne sortent que par le tunnel.';
@@ -65,6 +65,9 @@
     let état;
     try { état = await api('/api/torrents/status'); } catch (e) { $('#downloadsStatut').className = 'downloads-statut attention'; $('#downloadsStatut').textContent = e.message; return; }
     dernierÉtat = état; statut(état);
+    // Réglages du moteur : valeurs rechargées ici (me est connu à ce moment),
+    // pas au chargement du document où la session n'est pas encore établie.
+    if (me?.role === 'admin') api('/api/torrents/settings').then(r => { $('#torrentEngineUrl').value = r.url || ''; $('#torrentEngineUser').value = r.username || ''; }).catch(() => {});
     const liste = $('#torrentsListe'); liste.replaceChildren();
     if (!état.torrents?.length) liste.textContent = 'Aucun téléchargement en cours.';
     for (const t of état.torrents) liste.append(ligneTorrent(t));
@@ -97,16 +100,16 @@
       catch (e) { toast(e.message); }
       bouton.disabled = false;
     });
-    // Réglages du moteur (administrateur) : adresse et identifiants du qBittorrent du NAS.
-    if (typeof me !== 'undefined' && me?.role === 'admin' && $('#torrentsReglages')) {
-      api('/api/torrents/settings').then(r => { $('#torrentEngineUrl').value = r.url || ''; $('#torrentEngineUser').value = r.username || ''; }).catch(() => {});
-      $('#torrentReglagesForm').addEventListener('submit', async event => {
-        event.preventDefault();
-        try {
-          await api('/api/torrents/settings', { method: 'PUT', body: JSON.stringify({ url: $('#torrentEngineUrl').value.trim(), username: $('#torrentEngineUser').value.trim(), password: $('#torrentEnginePass').value }) });
-          $('#torrentEnginePass').value = ''; toast('Réglages enregistrés.'); load();
-        } catch (e) { toast(e.message); }
-      });
-    }
+    // Réglages du moteur (administrateur) : le serveur vérifie lui-même le
+    // rôle de l'appelant, donc le formulaire est toujours branché ici.
+    $('#torrentReglagesForm')?.addEventListener('submit', async event => {
+      event.preventDefault();
+      const bouton = event.target.querySelector('button'); bouton.disabled = true;
+      try {
+        await api('/api/torrents/settings', { method: 'PUT', body: JSON.stringify({ url: $('#torrentEngineUrl').value.trim(), username: $('#torrentEngineUser').value.trim(), password: $('#torrentEnginePass').value }) });
+        $('#torrentEnginePass').value = ''; toast('Réglages enregistrés.'); load();
+      } catch (e) { toast(e.message); }
+      bouton.disabled = false;
+    });
   });
 })();
