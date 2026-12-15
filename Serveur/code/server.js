@@ -1220,6 +1220,7 @@ app.get("/api/dashboard", requireAuth, (req, res) => {
   const announcements = readJson(ANNOUNCEMENTS_FILE);
   const visibleTasks = req.session.user.role === "admin" ? tasks : tasks.filter(task => task.assignedTo === req.session.user.username || task.createdBy === req.session.user.username);
   res.json({
+    serverVersion: (() => { try { return require("./build-info.json").version || require("./package.json").version; } catch { return require("./package.json").version; } })(),
     totalUsers: allUsers.filter(user => user.active).length,
     onlineUsers: [...onlineUsers.keys()].length,
     messagesToday: messages.filter(message => new Date(message.at).toDateString() === new Date().toDateString()).length,

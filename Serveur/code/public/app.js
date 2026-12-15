@@ -607,7 +607,7 @@ async function loadDashboard(){
   const d=await api('/api/dashboard');
   $('#welcomeTitle').textContent='Bonjour, '+me.username+'.';
   $('#statUsers').textContent=d.totalUsers;$('#statOnline').textContent=d.onlineUsers;$('#statMessages').textContent=d.messagesToday;$('#statTasks').textContent=d.pendingTasks;
-  const versionNode=$('#systemVersion'); if(versionNode) versionNode.textContent=desktopAppVersion||'—';
+  const versionNode=$('#systemVersion'); if(versionNode) versionNode.textContent=desktopAppVersion||((d.serverVersion&&('v'+d.serverVersion))||'—');
   $('#dashboardOnlineUsers').innerHTML=d.currentOnlineUsers.length?d.currentOnlineUsers.map(u=>'<div class="online-user-row"><span>'+escapeHtml(u)+'</span><span>En ligne</span></div>').join(''):'<p class="muted-text">Personne en ligne pour le moment.</p>';
   $('#dashboardAnnouncements').innerHTML=d.latestAnnouncements.length?d.latestAnnouncements.map(a=>'<div class="dashboard-item"><b>'+escapeHtml(a.title)+'</b><small>'+formatDate(a.createdAt)+'</small></div>').join(''):'<p class="muted-text">Aucune annonce.</p>';
   $('#dashboardEvents').innerHTML=(d.upcomingEvents||[]).length?d.upcomingEvents.map(e=>'<div class="dashboard-item"><b>'+escapeHtml(e.title)+'</b><small>'+formatDate(e.startAt)+'</small></div>').join(''):'<p class="muted-text">Aucun événement prévu.</p>';

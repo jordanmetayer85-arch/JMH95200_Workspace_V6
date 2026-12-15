@@ -227,7 +227,7 @@ renderers.music = async () => {
   draw();
 };
 function trackRows(list) {
-  return '<div class="list">' + list.map((t, i) => '<button class="item' + (state.queue[state.queueIndex]?.id === t.id ? ' playing' : '') + '" data-t="' + i + '" data-id="' + t.id + '"><img class="thumb" src="/api/music/tracks/' + enc(t.id) + '/cover" alt="" loading="lazy"><div class="text"><strong>' + esc(t.title) + '</strong><span>' + esc(t.artist) + ' · ' + esc(t.album) + '</span></div><span class="side">' + (t.duration ? clock(t.duration) : '') + '</span></button>').join('') + '</div>';
+  return '<div class="list">' + list.map((t, i) => '<button class="item' + (state.queue[state.queueIndex]?.id === t.id ? ' playing' : '') + '" data-t="' + i + '" data-id="' + enc(t.id) + '"><img class="thumb" src="/api/music/tracks/' + enc(t.id) + '/cover" alt="" loading="lazy"><div class="text"><strong>' + esc(t.title) + '</strong><span>' + esc(t.artist) + ' · ' + esc(t.album) + '</span></div><span class="side">' + (t.duration ? clock(t.duration) : '') + '</span></button>').join('') + '</div>';
 }
 function bindTracks(list) {
   document.querySelectorAll('.item img.thumb').forEach(img => fallbackImage(img, '♪'));
