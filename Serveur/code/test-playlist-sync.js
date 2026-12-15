@@ -6,7 +6,7 @@
 const assert = require('assert');
 const fs = require('fs'), os = require('os'), path = require('path');
 const express = require('express');
-const { normaliser, cleTitre, nomFichierTitre, nomDossierPlaylist, createPlaylistSyncRouter } = require('./playlist-sync.js');
+const { normaliser, cleTitre, nomFichierTitre, nomDossierPlaylist, createPlaylistSyncRouter, listeSpotify, jetonSpotify, ID_SPOTIFY } = require('./playlist-sync.js');
 
 let réussis = 0;
 const test = (nom, cond) => { if (cond) { réussis++; console.log('  ✓ ' + nom); } else { console.error('  ✗ ' + nom); process.exitCode = 1; } };
@@ -161,4 +161,117 @@ function fauxYtDlpRéponse(sortieJson, options = {}) {
   fs.rmSync(racine, { recursive: true, force: true });
   console.log(process.exitCode ? '\nDes tests ont échoué.' : `\n${réussis} vérifications OK.`);
   process.exit(process.exitCode || 0);
+})();
+
+// ---- 4. Spotify (liste seulement) : jeton, doublon, délai d'attente ---------
+(async () => {
+  console.log('Spotify (liste seulement) :');
+  // Faux API Spotify : jeton, playlist avec deux titres (l'un déjà sur YouTube).
+  function fauxFetchSpotify({ refusJeton = false, tropDeDemandes = false, route = 'items' } = {}) {
+    const jetons = 0;
+    return async (url, options = {}) => {
+      if (String(url).startsWith('https://accounts.spotify.com/api/token')) {
+        if (refusJeton) return { ok: false, status: 401, json: async () => ({}) };
+        if (tropDeDemandes) return { ok: false, status: 429, json: async () => ({}) };
+        // Comme Spotify : un mauvais couple Client ID / Secret est refusé (401).
+        const auth = String(options.headers?.Authorization || '');
+        const secret = Buffer.from(auth.replace(/^Basic /, ''), 'base64').toString().split(':')[1];
+        if (secret === 'faux-secret') return { ok: false, status: 401, json: async () => ({}) };
+        return { ok: true, status: 200, json: async () => ({ access_token: 'jeton-faux' }) };
+      }
+      if (String(url).includes('/playlists/') && url.includes('/' + route)) {
+        return { ok: true, status: 200, next: null, json: async () => ({ items: [
+          { added_at: '2026-12-01T10:00:00Z', track: { id: 'S' + 'p'.repeat(21), name: 'Get Lucky', duration_ms: 249000, artists: [{ name: 'Daft Punk' }] } },
+          { added_at: '2026-12-01T10:01:00Z', track: { id: 'S' + 'q'.repeat(21), name: 'Morceau Spotify Seul', duration_ms: 200000, artists: [{ name: 'Artiste Solo' }] } },
+          { added_at: '2026-12-01T10:02:00Z', track: { id: 'local-123', name: 'Titre local', duration_ms: 100000, artists: [{ name: 'X' }] } }
+        ] }) };
+      }
+      return { ok: false, status: 404, json: async () => ({}) };
+    };
+  }
+  const h = { 'Content-Type': 'application/json' };
+
+  await (async () => {
+    try { await jetonSpotify({ clientId: '', clientSecret: '' }, { fetchApi: fauxFetchSpotify() }); test('identifiants absents refusés', false); }
+    catch (e) { test('identifiants absents refusés', /Client ID/.test(e.message)); }
+    try { await jetonSpotify({ clientId: 'id', clientSecret: 'sec' }, { fetchApi: fauxFetchSpotify({ refusJeton: true }) }); test('jeton refusé → message clair', false); }
+    catch (e) { test('jeton refusé → message clair', /refresh token/.test(e.message)); }
+    try { await jetonSpotify({ clientId: 'id', clientSecret: 'sec' }, { fetchApi: fauxFetchSpotify({ tropDeDemandes: true }) }); test('429 → « patienter »', false); }
+    catch (e) { test('429 → « patienter »', /patienter/.test(e.message)); }
+    try { await listeSpotify('court', { clientId: 'id', clientSecret: 'sec' }, { fetchApi: fauxFetchSpotify() }); test('identifiant Spotify invalide refusé', false); }
+    catch (e) { test('identifiant Spotify invalide refusé', /Identifiant de playlist Spotify invalide/.test(e.message)); }
+    const titres = await listeSpotify('S' + '1'.repeat(21), { clientId: 'id', clientSecret: 'sec' }, { fetchApi: fauxFetchSpotify() });
+    test('les titres locaux (id non Spotify) sont ignorés', titres.length === 2 && titres.every(t => ID_SPOTIFY.test(t.id)));
+    test('durée en secondes', titres[0].duree === 249);
+    // Repli sur l'ancienne route /tracks si /items renvoie 404.
+    const titresAnciens = await listeSpotify('S' + '1'.repeat(21), { clientId: 'id', clientSecret: 'sec' }, { fetchApi: fauxFetchSpotify({ route: 'tracks' }) });
+    test('repli sur l\'ancienne route /tracks', titresAnciens.length === 2);
+  })();
+
+  // Boucle complète : le titre déjà sur YouTube n'est PAS retéléchargé ;
+  // le titre Spotify seul attend le délai, puis est recherché et téléchargé.
+  const racine = fs.mkdtempSync(path.join(os.tmpdir(), 'jmh-spotify-'));
+  const dataDir = path.join(racine, 'data');
+  fs.mkdirSync(dataDir, { recursive: true });
+  const téléchargés = [], recherches = [];
+  const vidéosYouTube = [
+    { id: 'aaaaaaaaaaa', title: 'Daft Punk - Get Lucky (Official Video)', channel: 'Daft Punk - Topic', duration: 249 }
+  ];
+  const vidéosRecherche = [
+    { id: 'ddddddddddd', title: 'Artiste Solo - Morceau Spotify Seul (Audio)', channel: 'Artiste Solo', duration: 201 }
+  ];
+  const fauxFetch = fauxFetchSpotify();
+  const appS = express(); appS.use(express.json());
+  appS.use('/api/playlist-sync', createPlaylistSyncRouter({
+    express, DATA_DIR: dataDir, requireAuth: (q, s, n) => { q.session = { user: { username: 'admin', role: 'admin' } }; n(); },
+    requireAdmin: (q, s, n) => n(), storageRoot: racine,
+    telechargerAudio: async ({ videoId }) => { téléchargés.push(videoId); return path.join(racine, videoId + '.mp3'); },
+    importMusic: async () => ({ tracks: [{ id: 'piste-' + téléchargés.length }] }),
+    spawnFn: (b, args) => { if (args.some(a => String(a).startsWith('ytsearch5:'))) { recherches.push(String(args.find(a => String(a).startsWith('ytsearch5:')))); return fauxYtDlpRéponse(JSON.stringify({ entries: vidéosRecherche }))(b, args); } return fauxYtDlpRéponse(JSON.stringify({ entries: vidéosYouTube }))(b, args); },
+    binaire: '/fake/yt-dlp', horloge: () => 1700000000000, délaiMinimalMs: -5000
+  }));
+  // Les appels Spotify du routeur passent par le faux fetch (module injecté
+  // via les réglages : on remplace globalThis.fetch pendant les passages).
+  const vraiFetch = globalThis.fetch;
+  globalThis.fetch = (url, options) => (String(url).startsWith('https://api.spotify.com') || String(url).startsWith('https://accounts.spotify.com')) ? fauxFetch(url, options) : vraiFetch(url, options);
+  const serveurS = appS.listen(0, '127.0.0.1');
+  await new Promise(r => serveurS.once('listening', r));
+  const baseS = 'http://127.0.0.1:' + serveurS.address().port + '/api/playlist-sync';
+  try {
+    // Réglages avec secret : le jeton est testé avant enregistrement.
+    let rep = await fetch(baseS + '/settings', { method: 'PUT', headers: h, body: JSON.stringify({ youtube: 'PL2022jmh95200aa', spotify: 'S' + '2'.repeat(21), spotifyClientId: 'mon-id', spotifyClientSecret: 'mon-secret', nomDossier: '2022 JMH 95200', delaiJours: 3 }) });
+    test('réglages Spotify acceptés (jeton vérifié)', rep.status === 200);
+    const réglagesLus = await (await fetch(baseS + '/settings')).json();
+    test('les secrets ne sont jamais renvoyés', !JSON.stringify(réglagesLus).includes('mon-secret') && réglagesLus.spotifySecretEnregistré === true);
+    // Mauvais secret → refus, rien n'est enregistré.
+    rep = await fetch(baseS + '/settings', { method: 'PUT', headers: h, body: JSON.stringify({ spotifyClientId: 'autre', spotifyClientSecret: 'faux-secret', spotifyRefreshToken: 'jeton' }) });
+    test('secret refusé par Spotify → rien enregistré', rep.status === 400);
+    // Premier passage : le doublon Spotify (Get Lucky) n'est PAS retéléchargé ;
+    // le titre seul attend 3 jours (premièreFois = maintenant).
+    await fetch(baseS + '/run', { method: 'POST', headers: h });
+    const limite = Date.now() + 8000;
+    let état;
+    do { await new Promise(r => setTimeout(r, 200)); état = JSON.parse(fs.readFileSync(path.join(dataDir, 'playlist-sync-etat.json'), 'utf8')); } while (état.derniereSynchro && Date.now() < limite && (téléchargés.length < 1 || Object.values(état.spotify || {}).some(v => v.statut === 'attend' && !v.premiereFois)));
+    await new Promise(r => setTimeout(r, 800));
+    test('le doublon Spotify→YouTube n\'est pas retéléchargé', JSON.stringify(téléchargés) === JSON.stringify(['aaaaaaaaaaa']));
+    const étatLu = JSON.parse(fs.readFileSync(path.join(dataDir, 'playlist-sync-etat.json'), 'utf8'));
+    const enAttente = Object.values(étatLu.spotify || {}).find(v => v.titre === 'Morceau Spotify Seul');
+    test('le titre Spotify seul attend le délai', enAttente?.statut === 'attend');
+    test('aucune recherche lancée pendant le délai', recherches.length === 0);
+    // Le délai est passé (premièreFois ancienne) : recherche + téléchargement.
+    enAttente.premiereFois = new Date(Date.now() - 4 * 864e5).toISOString();
+    fs.writeFileSync(path.join(dataDir, 'playlist-sync-etat.json'), JSON.stringify(étatLu));
+    await fetch(baseS + '/run', { method: 'POST', headers: h });
+    const limite2 = Date.now() + 8000;
+    do { await new Promise(r => setTimeout(r, 200)); const e2 = JSON.parse(fs.readFileSync(path.join(dataDir, 'playlist-sync-etat.json'), 'utf8')); état = e2; } while (Date.now() < limite2 && !Object.values(état.spotify || {}).some(v => v.statut === 'ok'));
+    test('après le délai : recherche YouTube lancée', recherches.some(x => x.includes('Artiste Solo - Morceau Spotify Seul')));
+    test('le titre Spotify est téléchargé depuis YouTube', téléchargés.includes('ddddddddddd'));
+    test('la durée collante est choisie (± 15 s)', Object.values(état.spotify || {}).find(v => v.titre === 'Morceau Spotify Seul')?.statut === 'ok');
+  } finally {
+    globalThis.fetch = vraiFetch;
+    serveurS.close(); serveurS.closeAllConnections?.();
+    fs.rmSync(racine, { recursive: true, force: true });
+    console.log(process.exitCode ? '\nDes tests Spotify ont échoué.' : 'Spotify : scénarios OK.');
+    process.exit(process.exitCode || 0);
+  }
 })();

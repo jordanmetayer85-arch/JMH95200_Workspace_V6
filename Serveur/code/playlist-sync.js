@@ -71,6 +71,82 @@ function listeYoutube(playlistId, { spawnFn = spawn, binaire, fetchInactif } = {
   });
 }
 
+// ---- Lecture de la playlist Spotify (liste seulement, jamais de téléchargement
+// direct : les morceaux Spotify sont protégés, le son vient de YouTube) -------
+
+const ID_SPOTIFY = /^[A-Za-z0-9]{22}$/;
+// Jeton : le mode développement Spotify (2026) limite l'accès aux playlists
+// du compte connecté, donc on privilégie le refresh token du compte de
+// Jordan ; client credentials reste en secours pour une playlist publique.
+async function jetonSpotify(identifiants, { fetchApi = fetch } = {}) {
+  const { clientId, clientSecret, refreshToken } = identifiants || {};
+  if (!clientId || !clientSecret) throw Error('Renseigne le Client ID et le Client Secret de l\'application Spotify dans les réglages.');
+  const corps = refreshToken
+    ? 'grant_type=refresh_token&refresh_token=' + encodeURIComponent(refreshToken)
+    : 'grant_type=client_credentials';
+  const rep = await fetchApi('https://accounts.spotify.com/api/token', {
+    method: 'POST', signal: AbortSignal.timeout(10000),
+    headers: { 'Content-Type': 'application/x-www-form-urlencoded',
+      Authorization: 'Basic ' + Buffer.from(clientId + ':' + clientSecret).toString('base64') },
+    body: corps
+  });
+  if (rep.status === 429) throw Error('Spotify demande de patienter (trop de demandes).');
+  if (!rep.ok) throw Error(refreshToken ? 'Spotify a refusé le jeton : vérifie le Client ID, le Client Secret et le refresh token.' : 'Spotify a refusé les identifiants de l\'application. Si ta playlist est privée, il faut aussi un refresh token (mode développement 2026).');
+  return (await rep.json()).access_token;
+}
+async function listeSpotify(playlistId, identifiants, { fetchApi = fetch } = {}) {
+  if (!ID_SPOTIFY.test(playlistId || '')) throw Error('Identifiant de playlist Spotify invalide.');
+  const jeton = await jetonSpotify(identifiants, { fetchApi });
+  const titres = [];
+  // Route actuelle : /playlists/{id}/items (migration de février 2026) ;
+  // l'ancienne /tracks reste en repli pour les applications déjà validées.
+  let route = 'items';
+  let url = `https://api.spotify.com/v1/playlists/${playlistId}/${route}?limit=100&fields=next,items(added_at,track(id,name,duration_ms,artists(name)))`;
+  for (let page = 0; url && page < 50; page++) {
+    const rep = await fetchApi(url, { headers: { Authorization: 'Bearer ' + jeton }, signal: AbortSignal.timeout(10000) });
+    if (rep.status === 429) throw Error('Spotify demande de patienter.');
+    if (rep.status === 404 && route === 'items') {   // application créée avant la migration
+      route = 'tracks';
+      url = `https://api.spotify.com/v1/playlists/${playlistId}/tracks?limit=100&fields=next,items(added_at,track(id,name,duration_ms,artists(name)))`;
+      page--; continue;
+    }
+    if (!rep.ok) throw Error('Spotify n\'a pas donné la playlist (' + rep.status + '). Vérifie que la playlist est celle du compte de l\'application (mode développement 2026).');
+    const json = await rep.json();
+    for (const { added_at, track } of json.items || []) {
+      if (!track?.id || !ID_SPOTIFY.test(track.id)) continue;   // titres locaux, podcasts
+      titres.push({ id: track.id, titre: track.name, artiste: (track.artists || []).map(a => a.name).join(', '),
+        duree: Math.round((track.duration_ms || 0) / 1000), ajouteLe: added_at });
+    }
+    url = json.next && json.next.startsWith('https://api.spotify.com/') ? json.next : null;
+  }
+  return titres;
+}
+
+// Recherche YouTube d'un titre Spotify : même binaire et mêmes garde-fous.
+// On garde le premier résultat dont la durée colle (± 15 s).
+function rechercherSurYoutube(artiste, titre, { spawnFn = spawn, binaire, horloge = Date.now } = {}) {
+  const args = ['--ignore-config', '--no-plugin-dirs', '--no-cache-dir', '--no-update', '--flat-playlist',
+    '--dump-single-json', '--socket-timeout', '15', '--', 'ytsearch5:' + artiste + ' - ' + titre + ' audio'];
+  return new Promise((resolve, reject) => {
+    const enfant = spawnFn(binaire, args, { shell: false, stdio: ['ignore', 'pipe', 'pipe'] });
+    let sortie = '', erreurs = '';
+    const minuteur = setTimeout(() => enfant.kill('SIGKILL'), 60000);
+    enfant.stdout.on('data', b => { sortie += b; if (sortie.length > 20e6) enfant.kill('SIGKILL'); });
+    enfant.stderr.on('data', b => { erreurs = (erreurs + b).slice(-4000); });
+    enfant.once('error', () => { clearTimeout(minuteur); reject(Error('L\'outil de recherche n\'a pas démarré.')); });
+    enfant.once('close', code => {
+      clearTimeout(minuteur);
+      if (code !== 0) return reject(Error('La recherche YouTube n\'a pas répondu.'));
+      try {
+        const json = JSON.parse(sortie);
+        resolve((json.entries || []).filter(e => ID_VIDEO_YT.test(e?.id || '')).map(e => ({
+          id: e.id, titre: String(e.title || ''), artiste: String(e.channel || e.uploader || ''), duree: Number(e.duration) || null
+        })));
+      } catch { reject(Error('Réponse YouTube illisible.')); }
+    });
+  });
+}
+
 // ---- Stockage (réglages 0600, écriture atomique, comme ailleurs) ------------
 
 function lireJson(fichier, parDéfaut) {
@@ -99,13 +175,15 @@ function createPlaylistSyncRouter({ express, DATA_DIR, requireAuth, requireAdmin
 
   router.use(requireAuth, requireAdmin);
 
-  // Réglages : liens des playlists, dossier, délai. Le secret Spotify viendra
-  // avec l'étape Spotify ; il n'est jamais renvoyé au navigateur.
+  // Réglages : liens des playlists, dossier, délai, application Spotify.
+  // Les secrets ne sont jamais renvoyés au navigateur (seul « enregistré »).
   router.get('/settings', (req, res) => {
     const r = lireRéglages();
     res.set('Cache-Control', 'no-store').json({
-      configurée: Boolean(r.youtube), youtube: r.youtube || '', nomDossier: r.nomDossier || '',
-      delaiJours: Number.isFinite(r.delaiJours) ? r.delaiJours : 3
+      configurée: Boolean(r.youtube || r.spotify), youtube: r.youtube || '', nomDossier: r.nomDossier || '',
+      delaiJours: Number.isFinite(r.delaiJours) ? r.delaiJours : 3,
+      spotify: r.spotify || '', spotifyClientId: r.spotifyClientId || '',
+      spotifySecretEnregistré: Boolean(r.spotifyClientSecret), spotifyJetonEnregistré: Boolean(r.spotifyRefreshToken)
     });
   });
   router.put('/settings', async (req, res) => {
@@ -113,37 +191,65 @@ function createPlaylistSyncRouter({ express, DATA_DIR, requireAuth, requireAdmin
     const lien = String(req.body?.youtube || '').trim();
     let youtube = '';
     if (lien) {
-      try {
-        const u = new URL(lien);
-        const liste = u.searchParams.get('list') || (/^[A-Za-z0-9_-]{10,64}$/.test(lien) ? lien : '');
-        if (!liste || !ID_PLAYLIST_YT.test(liste)) throw Error();
-        youtube = liste;
-      } catch { return res.status(400).json({ error: 'Colle le lien de la playlist YouTube (…/playlist?list=…), publique ou non répertoriée.' }); }
+      // Lien complet (…/playlist?list=…) ou identifiant brut (PL…).
+      let liste = '';
+      try { liste = new URL(lien).searchParams.get('list') || ''; } catch { /* pas une URL : identifiant brut */ }
+      if (!liste && /^[A-Za-z0-9_-]{10,64}$/.test(lien)) liste = lien;
+      if (!liste || !ID_PLAYLIST_YT.test(liste)) return res.status(400).json({ error: 'Colle le lien de la playlist YouTube (…/playlist?list=…), publique ou non répertoriée.' });
+      youtube = liste;
     }
+    const spotify = String(req.body?.spotify || '').trim();
+    if (spotify && !ID_SPOTIFY.test(spotify)) {
+      // On accepte aussi un lien complet de playlist Spotify.
+      try { const u = new URL(spotify); const m = /\/playlist\/([A-Za-z0-9]{22})/.exec(u.pathname); if (!m) throw Error(); return await enregistrer(req, res, actuel, { youtube, spotify: m[1] }); }
+      catch { return res.status(400).json({ error: 'Colle le lien de la playlist Spotify ou son identifiant (22 lettres et chiffres).' }); }
+    }
+    return await enregistrer(req, res, actuel, { youtube, spotify });
+  });
+  async function enregistrer(req, res, actuel, { youtube, spotify }) {
     const nomDossierBrut = String(req.body?.nomDossier || '').trim();
     const delaiJours = Number(req.body?.delaiJours);
-    écrireRéglages({
-      ...actuel, youtube,
+    // Une playlist envoyée vide ne doit pas effacer celle déjà enregistrée
+    // (sinon un PUT qui ne change que les identifiants perd la playlist).
+    const suivants = {
+      ...actuel,
+      youtube: youtube || actuel.youtube || '',
+      spotify: spotify || actuel.spotify || '',
       nomDossier: nomDossierBrut ? nomDossierPlaylist(nomDossierBrut) : actuel.nomDossier || '',
-      delaiJours: Number.isFinite(delaiJours) && delaiJours >= 0 && delaiJours <= 30 ? delaiJours : (actuel.delaiJours ?? 3)
-    });
+      delaiJours: Number.isFinite(delaiJours) && delaiJours >= 0 && delaiJours <= 30 ? delaiJours : (actuel.delaiJours ?? 3),
+      spotifyClientId: String(req.body?.spotifyClientId || '').trim() || actuel.spotifyClientId || ''
+    };
+    // Les secrets ne sont remplacés que si une valeur est fournie ; jamais
+    // renvoyés ensuite. Une clé fournie est testée avant enregistrement.
+    const secret = String(req.body?.spotifyClientSecret || '');
+    const jeton = String(req.body?.spotifyRefreshToken || '');
+    if (secret) suivants.spotifyClientSecret = secret;
+    if (jeton) suivants.spotifyRefreshToken = jeton;
+    if (suivants.spotify && (req.body?.spotifyClientSecret != null || suivants.spotifyClientSecret)) {
+      try {
+        await jetonSpotify({ clientId: suivants.spotifyClientId, clientSecret: suivants.spotifyClientSecret, refreshToken: suivants.spotifyRefreshToken });
+      } catch (e) { return res.status(400).json({ error: e.message + ' Rien n\'a été enregistré.' }); }
+    }
+    écrireRéglages(suivants);
     res.json({ ok: true });
-  });
+  }
 
   // État : dernière synchro, titres sur le NAS, en attente, échecs.
   router.get('/status', (req, res) => {
     const état = lireÉtat(), réglages = lireRéglages();
     const ok = Object.values(état.youtube || {}).filter(v => v.statut === 'ok');
     res.set('Cache-Control', 'no-store').json({
-      enCours, configured: Boolean(réglages.youtube), derniereSynchro: état.derniereSynchro || null,
+      enCours, configured: Boolean(réglages.youtube || réglages.spotify), derniereSynchro: état.derniereSynchro || null,
       telecharges: ok.length, ordre: (état.ordre || []).slice(-100).reverse(),
-      enAttente: Object.values(état.youtube || {}).filter(v => v.statut === 'nouveau').length,
+      enAttente: Object.values(état.youtube || {}).filter(v => v.statut === 'nouveau').length
+        + Object.values(état.spotify || {}).filter(v => v.statut === 'attend').length,
+      introuvables: Object.entries(état.spotify || {}).filter(([, v]) => v.statut === 'introuvable').map(([id, v]) => ({ id, titre: v.titre, essais: v.essais })),
       echecs: Object.entries(état.youtube || {}).filter(([, v]) => v.statut === 'échec').map(([id, v]) => ({ id, titre: v.titre, raison: v.raison })),
       erreurs: état.erreurs || []
     });
   });
   router.post('/run', (req, res) => {
-    if (!lireRéglages().youtube) return res.status(400).json({ error: 'Règle d\'abord le lien de la playlist YouTube.' });
+    if (!lireRéglages().youtube && !lireRéglages().spotify) return res.status(400).json({ error: 'Règle d\'abord le lien d\'une playlist (YouTube ou Spotify).' });
     if (enCours) return res.status(409).json({ error: 'Une synchronisation est déjà en cours.' });
     res.status(202).json({ ok: true });
     void synchroniser();
@@ -193,9 +299,16 @@ function createPlaylistSyncRouter({ express, DATA_DIR, requireAuth, requireAdmin
     enCours = true;
     try {
       const réglages = lireRéglages(), état = lireÉtat();
-      if (!réglages.youtube) return;
+      if (!réglages.youtube && !réglages.spotify) return;
       const utilisateur = { username: 'system' };
-      const vidéos = await listeYoutube(réglages.youtube, { spawnFn, binaire: binaire || path.join(__dirname, 'vendor', 'yt-dlp_linux') }).catch(e => { noterErreur(état, e.message); return []; });
+      const outils = { spawnFn, binaire: binaire || path.join(__dirname, 'vendor', 'yt-dlp_linux'), horloge };
+      état.spotify ??= {};
+      const vidéos = réglages.youtube ? await listeYoutube(réglages.youtube, outils).catch(e => { noterErreur(état, e.message); return []; }) : [];
+      let titresSpotify = [];
+      if (réglages.spotify) {
+        try { titresSpotify = await listeSpotify(réglages.spotify, { clientId: réglages.spotifyClientId, clientSecret: réglages.spotifyClientSecret, refreshToken: réglages.spotifyRefreshToken }, outils); }
+        catch (e) { noterErreur(état, e.message); titresSpotify = []; }
+      }
       const dossier = dossierPlaylist(réglages);
       const àFaire = [];
       for (const v of vidéos) {
@@ -203,20 +316,46 @@ function createPlaylistSyncRouter({ express, DATA_DIR, requireAuth, requireAdmin
         const vu = état.youtube[v.id];
         if (vu?.statut === 'ok' || état.cles[cle]) { if (!vu) état.youtube[v.id] = { statut: 'deja', cle }; continue; }
         état.youtube[v.id] ??= { statut: 'nouveau', cle, titre: v.titre };
-        àFaire.push({ vidéo: v, cle });
+        àFaire.push({ vidéo: v, cle, source: 'youtube' });
+      }
+      // Spotify : la liste est lue, jamais téléchargée directement. Un titre
+      // absent du NAS attend le délai (le temps que Jordan l'ajoute sur
+      // YouTube), puis est recherché sur YouTube (durée à ± 15 s).
+      const delai = (Number.isFinite(réglages.delaiJours) ? réglages.delaiJours : 3) * 864e5;
+      for (const t of titresSpotify) {
+        const cle = cleTitre(t.artiste, t.titre);
+        if (état.cles[cle] || àFaire.some(a => a.cle === cle)) continue;
+        const vu = état.spotify[t.id] ??= { premiereFois: new Date(horloge()).toISOString(), essais: 0, cle, titre: t.titre, artiste: t.artiste, duree: t.duree };
+        if (horloge() - Date.parse(vu.premiereFois) < delai) { vu.statut = 'attend'; continue; }
+        if (vu.essais >= 3 || vu.statut === 'ok') continue;
+        àFaire.push({ source: 'spotify', cle, titre: t.titre, artiste: t.artiste, duree: t.duree, spotifyId: t.id });
       }
       // 20 titres par passage au maximum, un seul téléchargement à la fois,
       // état écrit après chaque titre (rien de perdu si le NAS redémarre).
       for (const tâche of àFaire.slice(0, 20)) {
         try {
-          const résultat = await téléchargerUn(tâche.vidéo, dossier, réglages, état, utilisateur);
-          état.youtube[tâche.vidéo.id] = { statut: 'ok', cle: tâche.cle, fichier: résultat.fichier, at: new Date(horloge()).toISOString() };
-          état.cles[tâche.cle] = { fichier: résultat.fichier, source: 'youtube', at: new Date(horloge()).toISOString() };
-          état.ordre = [...(état.ordre || []), { fichier: résultat.fichier, artiste: tâche.vidéo.artiste, titre: tâche.vidéo.titre, duree: tâche.vidéo.duree }];
+          let vidéo = tâche.vidéo;
+          if (tâche.source === 'spotify') {
+            const résultats = await rechercherSurYoutube(tâche.artiste, tâche.titre, outils);
+            vidéo = résultats.find(e => Math.abs((e.duree || 0) - (tâche.duree || 0)) <= 15);
+            if (!vidéo) {
+              const vu = état.spotify[tâche.spotifyId];
+              vu.essais++; vu.statut = vu.essais >= 3 ? 'introuvable' : 'attend';
+              écrireÉtat(état);
+              await pause(5000 + Math.random() * 5000 + délaiMinimalMs);
+              continue;
+            }
+          }
+          const résultat = await téléchargerUn(vidéo, dossier, réglages, état, utilisateur);
+          if (tâche.source === 'spotify') état.spotify[tâche.spotifyId] = { ...état.spotify[tâche.spotifyId], statut: 'ok', fichier: résultat.fichier, at: new Date(horloge()).toISOString() };
+          else état.youtube[vidéo.id] = { statut: 'ok', cle: tâche.cle, fichier: résultat.fichier, at: new Date(horloge()).toISOString() };
+          état.cles[tâche.cle] = { fichier: résultat.fichier, source: tâche.source, at: new Date(horloge()).toISOString() };
+          état.ordre = [...(état.ordre || []), { fichier: résultat.fichier, artiste: tâche.source === 'spotify' ? tâche.artiste : (vidéo.artiste || tâche.artiste), titre: tâche.source === 'spotify' ? tâche.titre : vidéo.titre, duree: tâche.source === 'spotify' ? tâche.duree : vidéo.duree }];
         } catch (e) {
-          const vu = état.youtube[tâche.vidéo.id] || { cle: tâche.cle, titre: tâche.vidéo.titre };
-          vu.statut = 'échec'; vu.raison = String(e.message || 'échec').slice(0, 200); vu.essais = (vu.essais || 0) + 1;
-          état.youtube[tâche.vidéo.id] = vu;
+          const vu = (tâche.source === 'spotify' ? état.spotify[tâche.spotifyId] : état.youtube[tâche.vidéo.id]) || { cle: tâche.cle, titre: tâche.titre };
+          vu.essais = (vu.essais || 0) + 1;
+          if (tâche.source === 'spotify') { vu.statut = vu.essais >= 3 ? 'introuvable' : 'attend'; vu.raison = String(e.message || '').slice(0, 200); }
+          else { vu.statut = 'échec'; vu.raison = String(e.message || 'échec').slice(0, 200); état.youtube[tâche.vidéo.id] = vu; }
           if (/sign in|bot|403|429/i.test(String(e.message))) { noterErreur(état, 'YouTube insiste : le passage s\'arrête ici, nouvel essai au prochain passage.'); break; }
         }
         écrireÉtat(état);
@@ -243,4 +382,4 @@ function createPlaylistSyncRouter({ express, DATA_DIR, requireAuth, requireAdmin
   return router;
 }
 
-module.exports = { createPlaylistSyncRouter, normaliser, cleTitre, nomFichierTitre, nomDossierPlaylist, ID_PLAYLIST_YT, ID_VIDEO_YT };
+module.exports = { createPlaylistSyncRouter, normaliser, cleTitre, nomFichierTitre, nomDossierPlaylist, ID_PLAYLIST_YT, ID_VIDEO_YT, listeSpotify, jetonSpotify, rechercherSurYoutube, ID_SPOTIFY };
