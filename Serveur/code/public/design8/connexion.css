@@ -51,9 +51,13 @@ body[data-jmh-login-clock="off"] .jmh-login-clock { display: none; }
 @media (max-width: 700px), (max-height: 600px) { .jmh-login-clock { display: none; } }
 @media (max-width: 760px) { .login-card { padding: 24px 20px; } }
 
-/* Halo est un thème clair : la carte de connexion en verre sombre rendrait le texte brun foncé illisible. */
-html[data-design="halo"] .login-card { border-color: var(--glass-line); background: var(--glass); backdrop-filter: blur(24px) saturate(150%); -webkit-backdrop-filter: blur(24px) saturate(150%); box-shadow: var(--shadow-l); }
+/* Halo est un thème clair : la carte de connexion en verre sombre rendrait le texte brun foncé illisible.
+   Le verre est renforcé (le bas de carte laissait voir le fond) et les textes discrets sont assombris :
+   sur le fond gris d'un téléphone, #7d6b63 et #6f5e57 tombaient sous le contraste WCAG AA (4,5:1). */
+html[data-design="halo"] .login-card { border-color: var(--glass-line); background: linear-gradient(155deg, rgb(255 255 255 / .92), rgb(255 255 255 / .78)); backdrop-filter: blur(24px) saturate(150%); -webkit-backdrop-filter: blur(24px) saturate(150%); box-shadow: var(--shadow-l); }
 html[data-design="halo"] .login-card :where(input:not([type=checkbox])) { background: rgb(255 255 255 / .75); border-color: var(--line-strong); }
+html[data-design="halo"] .login-private { color: #5a4a42; }
+html[data-design="halo"] .login-help { color: #5a4a42; }
 
 /* Verrouillage du poste (mode kiosque) */
 .jmh-kiosk-unlock { position: fixed; inset: 0; z-index: 2000; display: grid; place-items: center; background: var(--scrim); backdrop-filter: blur(10px); }
