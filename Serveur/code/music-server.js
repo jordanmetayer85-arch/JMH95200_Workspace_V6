@@ -525,6 +525,22 @@ function createMusicRouter({ express = require("express"), DATA_DIR, requireAuth
   });
   router.importDownloadedFile=(file,user)=>importReferences([absoluteExisting(file)],user);
   router.covers=covers;
+  // Synchronisation des playlists (playlist-sync.js) : crée la playlist du
+  // compte si besoin, puis ajoute les pistes dans l'ordre, sans doublon et
+  // sans jamais retirer ce que le compte a ajouté à la main. Même stockage et
+  // même écriture atomique que les routes /playlists ci-dessus.
+  router.ajouterAPlaylist=(utilisateur,nom,trackIds)=>{
+    if(!Array.isArray(trackIds)||!trackIds.length)return null;
+    const propre=String(nom||'').trim().slice(0,100);if(!propre)fail(400,"Nom de playlist invalide.");
+    const store=preferences(),account=ownAccount(store,utilisateur);
+    let playlist=account.playlists.find(item=>item.name===propre);
+    if(!playlist){playlist={id:crypto.randomUUID(),name:propre,trackIds:[],createdAt:new Date().toISOString(),updatedAt:new Date().toISOString()};account.playlists.push(playlist);}
+    const existants=new Set(playlist.trackIds);
+    for(const id of trackIds){if(typeof id==="string"&&id&&!existants.has(id)){playlist.trackIds.push(id);existants.add(id);}}
+    playlist.updatedAt=new Date().toISOString();
+    writeAtomic(preferencesFile,store);
+    return playlist;
+  };
   return router;
 }
 

@@ -392,6 +392,11 @@ app.use("/api/music-downloads",require("./music-downloads").createDownloadRouter
 {const {VIDEO_TYPES}=require('./cinema-server');
  app.use('/api/torrents',require('./torrent-server').createTorrentRouter({express,DATA_DIR,requireAuth,requirePermission,requireAdmin,storageRoot:getStorageRoot(),importMusic:musicRouter.importDownloadedFile,importFilms:cinemaRouter.importFiles,videoTypes:VIDEO_TYPES}));}
 
+// Synchronisation automatique d'une playlist vers le NAS (playlist-sync.js),
+// administrateur seulement : téléchargement par le même outil que l'import
+// manuel, dossier dédié, playlist du compte et .m3u8 pour Jellyfin.
+app.use('/api/playlist-sync',require('./playlist-sync').createPlaylistSyncRouter({express,DATA_DIR,requireAuth,requireAdmin,storageRoot:getStorageRoot(),telechargerAudio:require('./music-downloads').telechargerAudio,importMusic:musicRouter.importDownloadedFile,covers:musicRouter.covers,playlistJmh:musicRouter.ajouterAPlaylist}));
+
 app.use('/api/native-notes',require('./native-tools-server').createNativeToolsRouter({express,DATA_DIR,requireAuth}));
 app.use('/api/vpn',requireAuth,requirePermission('canUseVpn'),require('./vpn-server').createVpnRouter({express,DATA_DIR,requireAuth,requireAdmin,requirePermission}));
 app.use('/api/client-diagnostics',require('./client-diagnostics-server').createClientDiagnosticsRouter({express,DATA_DIR,requireAuth,requireAdmin}));
