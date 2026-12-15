@@ -50,13 +50,20 @@ async function tunnelActif(controle) {
   } catch { return { ok: false, erreur: 'Le VPN du NAS ne répond pas : téléchargement refusé.' }; }
 }
 
+// Cookie de session du moteur : « SID=… » classique ou « QBT_SID_<port>=… »
+// (qBittorrent récent avec la protection CSRF activée).
+function extraireSid(entête) {
+  const m = String(entête || '').match(/(?:^|;)\s*(?:QBT_)?SID(?:_\d+)?=([^;]+)/);
+  return m ? m[1] : null;
+}
+
 // Client qBittorrent (API WebUI v2, aucune dépendance).
 function createQbClient(cfg) {
   let sid = null;
   async function connexion() {
     const rep = await fetch(cfg.url + '/api/v2/auth/login', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: `username=${encodeURIComponent(cfg.username || '')}&password=${encodeURIComponent(cfg.password || '')}`, signal: AbortSignal.timeout(8000) });
     if (!rep.ok) throw Error('refus');
-    sid = (rep.headers.get('set-cookie') || '').match(/SID=([^;]+)/)?.[1] || null;
+    sid = extraireSid(rep.headers.get('set-cookie'));
     if (!sid) throw Error('Identifiants du moteur de téléchargement refusés.');
   }
   return async function qb(route, { method = 'GET', forme, brut, type } = {}) {
@@ -77,6 +84,12 @@ function dossierTelephone(root, relatif) {
   const dir = path.join(root, relatif);
   fs.mkdirSync(dir, { recursive: true });
   return dir;
+}
+// Vrai si `chemin` est `dossier` lui-même ou vit dedans (anti-sortie de dossier).
+function cheminSous(dossier, chemin) {
+  const dedans = path.resolve(chemin);
+  const racine = path.resolve(dossier);
+  return dedans === racine || dedans.startsWith(racine + path.sep);
 }
 function nomLibre(dir, nom) {
   let cible = path.join(dir, nom);
@@ -174,22 +187,38 @@ function createTorrentRouter({ express, DATA_DIR, requireAuth, requirePermission
     return ajouter(req, res, null);
   });
 
-  router.post('/pause', async (req, res) => { try { await createQbClient(config())('/api/v2/torrents/pause', { method: 'POST', forme: { hashes: String(req.body?.hash || '') } }); res.json({ ok: true }); } catch { res.status(503).json({ error: 'Le moteur n\'a pas répondu.' }); } });
-  router.post('/resume', async (req, res) => { try { await createQbClient(config())('/api/v2/torrents/resume', { method: 'POST', forme: { hashes: String(req.body?.hash || '') } }); res.json({ ok: true }); } catch { res.status(503).json({ error: 'Le moteur n\'a pas répondu.' }); } });
-  router.post('/remove', async (req, res) => { try { await createQbClient(config())('/api/v2/torrents/delete', { method: 'POST', forme: { hashes: String(req.body?.hash || ''), deleteFiles: req.body?.files ? 'true' : 'false' } }); res.json({ ok: true }); } catch { res.status(503).json({ error: 'Le moteur n\'a pas répondu.' }); } });
+  // Les routes d'action n'acceptent qu'un hash de torrent (40 caractères
+  // hexadécimaux) : jamais de valeur libre passée au moteur.
+  const hashValide = hash => /^[a-f0-9]{40}$/i.test(String(hash || ''));
+  router.post('/pause', async (req, res) => {
+    if (!hashValide(req.body?.hash)) return res.status(400).json({ error: 'Torrent inconnu.' });
+    try { await createQbClient(config())('/api/v2/torrents/pause', { method: 'POST', forme: { hashes: req.body.hash } }); res.json({ ok: true }); } catch { res.status(503).json({ error: 'Le moteur n\'a pas répondu.' }); }
+  });
+  router.post('/resume', async (req, res) => {
+    if (!hashValide(req.body?.hash)) return res.status(400).json({ error: 'Torrent inconnu.' });
+    try { await createQbClient(config())('/api/v2/torrents/resume', { method: 'POST', forme: { hashes: req.body.hash } }); res.json({ ok: true }); } catch { res.status(503).json({ error: 'Le moteur n\'a pas répondu.' }); }
+  });
+  router.post('/remove', async (req, res) => {
+    if (!hashValide(req.body?.hash)) return res.status(400).json({ error: 'Torrent inconnu.' });
+    try { await createQbClient(config())('/api/v2/torrents/delete', { method: 'POST', forme: { hashes: req.body.hash, deleteFiles: req.body?.files ? 'true' : 'false' } }); res.json({ ok: true }); } catch { res.status(503).json({ error: 'Le moteur n\'a pas répondu.' }); }
+  });
 
   // Classement automatique : à la fin d'un torrent, chaque fichier rejoint sa
   // destination (musique et films importés dans leurs bibliothèques).
+  // Sécurité : on ne déplace que des fichiers qui se trouvent déjà dans le
+  // dossier de téléchargement du NAS (jamais ailleurs sur le disque, même si
+  // le moteur annonce un autre chemin).
   async function ranger(hash, utilisateur) {
-    const cfg = config(), staging = path.join(path.resolve(storageRoot), DOSSIER_EN_COURS), qb = createQbClient(cfg);
+    const cfg = config(), racineAnnoncée = path.resolve(storageRoot, DOSSIER_EN_COURS), qb = createQbClient(cfg);
     const [info] = await qb('/api/v2/torrents/info').then(liste => liste.filter(t => t.hash === hash && t.progress >= 1));
     if (!info) return false;
+    const racine = info.save_path ? path.resolve(info.save_path) : racineAnnoncée;
+    if (!cheminSous(racineAnnoncée, racine)) return false;
     const fichiers = await qb('/api/v2/torrents/files?hash=' + hash);
-    const racine = info.save_path && fs.existsSync(info.save_path) ? info.save_path : staging;
     const destinations = [];
     for (const fichier of fichiers) {
-      const source = path.join(racine, fichier.name);
-      if (!fs.existsSync(source) || !fs.statSync(source).isFile()) continue;
+      const source = path.resolve(racine, fichier.name);
+      if (!cheminSous(racine, source) || !fs.existsSync(source) || !fs.statSync(source).isFile()) continue;
       const genre = classerFichier(fichier.name, videoTypes);
       const cible = nomLibre(dossierTelephone(path.resolve(storageRoot), { musique: 'Medias/Musique/Ajouts', film: 'Medias/Films/Ajouts', application: 'Applications', livre: 'Livres', fichier: 'Téléchargements' }[genre.type]), path.basename(fichier.name));
       fs.renameSync(source, cible);
@@ -197,7 +226,7 @@ function createTorrentRouter({ express, DATA_DIR, requireAuth, requirePermission
       if (genre.type === 'musique' && importMusic) { try { await importMusic(cible, utilisateur); } catch (e) { destinations.push({ fichier: path.basename(cible), type: 'erreur-import-musique' }); } }
       if (genre.type === 'film' && importFilms) { try { await importFilms([cible], utilisateur); } catch (e) { destinations.push({ fichier: path.basename(cible), type: 'erreur-import-film' }); } }
     }
-    const restants = fs.existsSync(racine) && racine.startsWith(staging) ? parcourir(racine).length : 0;
+    const restants = fs.existsSync(racine) ? parcourir(racine).length : 0;
     if (!restants) await qb('/api/v2/torrents/delete', { method: 'POST', forme: { hashes: hash, deleteFiles: 'false' } }).catch(() => {});
     const historique = lireHistorique();
     historique.unshift({ hash, nom: info.name, destinations, utilisateur: utilisateur?.username || '?', at: new Date(horloge()).toISOString() });
@@ -220,7 +249,7 @@ function createTorrentRouter({ express, DATA_DIR, requireAuth, requirePermission
 
   router.post('/ranger', async (req, res) => {
     const hash = String(req.body?.hash || '');
-    if (!/^[a-f0-9]{40}$/i.test(hash)) return res.status(400).json({ error: 'Torrent inconnu.' });
+    if (!hashValide(hash)) return res.status(400).json({ error: 'Torrent inconnu.' });
     if (rangementEnCours.has(hash)) return res.status(409).json({ error: 'Classement déjà en cours.' });
     rangementEnCours.add(hash);
     try { const fait = await ranger(hash, req.session.user); res.json({ ok: fait }); }
@@ -231,4 +260,4 @@ function createTorrentRouter({ express, DATA_DIR, requireAuth, requirePermission
   return router;
 }
 
-module.exports = { createTorrentRouter, classerFichier };
+module.exports = { createTorrentRouter, classerFichier, extraireSid, cheminSous };

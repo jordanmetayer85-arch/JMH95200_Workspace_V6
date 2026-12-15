@@ -28,11 +28,22 @@
     const actions = document.createElement('div'); actions.className = 'torrent-actions';
     const enCours = ['downloading', 'stalledDL', 'uploadDL', 'queuedDL', 'metaDL'].includes(t.état);
     const pause = document.createElement('button'); pause.type = 'button'; pause.className = 'secondary'; pause.textContent = enCours ? 'Pause' : 'Reprendre';
-    pause.onclick = async () => { await api('/api/torrents/' + (enCours ? 'pause' : 'resume'), { method: 'POST', body: JSON.stringify({ hash: t.hash }) }); load(); };
+    pause.onclick = async () => {
+      pause.disabled = true;
+      try { await api('/api/torrents/' + (enCours ? 'pause' : 'resume'), { method: 'POST', body: JSON.stringify({ hash: t.hash }) }); }
+      catch (e) { toast(e.message); }
+      load();
+    };
     const ranger = document.createElement('button'); ranger.type = 'button'; ranger.className = 'secondary'; ranger.textContent = 'Ranger maintenant';
-    ranger.onclick = async () => { ranger.disabled = true; try { await api('/api/torrents/ranger', { method: 'POST', body: JSON.stringify({ hash: t.hash }) }); toast('Fichiers rangés.'); } catch (e) { toast(e.message); } load(); };
+    ranger.onclick = async () => { ranger.disabled = true; try { await api('/api/torrents/ranger', { method: 'POST', body: JSON.stringify({ hash: t.hash }) }); toast('Fichiers rangés.'); } catch (e) { toast(e.message); ranger.disabled = false; } load(); };
     const supprimer = document.createElement('button'); supprimer.type = 'button'; supprimer.className = 'secondary'; supprimer.textContent = 'Supprimer';
-    supprimer.onclick = async () => { if (!confirm('Supprimer ce torrent et ses fichiers du NAS ?')) return; await api('/api/torrents/remove', { method: 'POST', body: JSON.stringify({ hash: t.hash, files: true }) }); load(); };
+    supprimer.onclick = async () => {
+      if (!confirm('Supprimer ce torrent et ses fichiers du NAS ?')) return;
+      supprimer.disabled = true;
+      try { await api('/api/torrents/remove', { method: 'POST', body: JSON.stringify({ hash: t.hash, files: true }) }); }
+      catch (e) { toast(e.message); supprimer.disabled = false; }
+      load();
+    };
     actions.append(pause, ranger, supprimer);
     ligne.append(tête, barre, info, actions);
     return ligne;
@@ -71,16 +82,20 @@
   document.addEventListener('DOMContentLoaded', () => {
     $('#torrentMagnetForm').addEventListener('submit', async event => {
       event.preventDefault();
+      const bouton = event.target.querySelector('button'); bouton.disabled = true;
       try { await api('/api/torrents/add-magnet', { method: 'POST', body: JSON.stringify({ magnet: $('#torrentMagnet').value.trim() }) }); $('#torrentMagnet').value = ''; toast('Torrent ajouté : téléchargement via le VPN du NAS.'); load(); }
       catch (e) { toast(e.message); }
+      bouton.disabled = false;
     });
     $('#torrentFichierForm').addEventListener('submit', async event => {
       event.preventDefault();
       const fichier = $('#torrentFichier').files[0];
       if (!fichier) return toast('Choisis un fichier .torrent.');
+      const bouton = event.target.querySelector('button'); bouton.disabled = true;
       const données = new FormData(); données.append('torrent', fichier);
       try { await api('/api/torrents/add-fichier', { method: 'POST', body: données }); $('#torrentFichier').value = ''; toast('Torrent ajouté : téléchargement via le VPN du NAS.'); load(); }
       catch (e) { toast(e.message); }
+      bouton.disabled = false;
     });
     // Réglages du moteur (administrateur) : adresse et identifiants du qBittorrent du NAS.
     if (typeof me !== 'undefined' && me?.role === 'admin' && $('#torrentsReglages')) {
